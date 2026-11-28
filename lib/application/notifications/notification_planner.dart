@@ -73,7 +73,7 @@ class NotificationPlanner implements ScheduleChangeListener {
   Future<void> onSchedulesChanged() => replan();
 
   /// Plans the next wake-ups. [force] schedules them all again, after the
-  /// exact alarm permission changed or the phone restarted.
+  /// phone restarted or the app was force-stopped.
   Future<void> replan({bool force = false}) async {
     final now = _clock();
     final cards = await _cards.getAll();
@@ -95,10 +95,9 @@ class NotificationPlanner implements ScheduleChangeListener {
         await _alarms.cancel(id);
       }
     }
-    final exact = await _alarms.canScheduleExact();
     for (final MapEntry(key: id, value: wakeUp) in wanted.entries) {
       if (force || planned[id] != wakeUp) {
-        await _alarms.schedule(id, wakeUp, exact: exact);
+        await _alarms.schedule(id, wakeUp);
       }
     }
     await _store.save(wanted);

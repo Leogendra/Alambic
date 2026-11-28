@@ -52,7 +52,6 @@ void main() {
     await startedCard();
     await startedCard();
     expect(scheduledMoments(), [DateTime(2026, 11, 10, 12)]);
-    expect(harness.alarms.exactById.values, everyElement(isTrue));
   });
 
   test(
@@ -81,13 +80,6 @@ void main() {
           source: ReviewSource.session,
         );
     expect(harness.presenter.prompts, isEmpty);
-  });
-
-  test('falls back to inexact alarms without the permission', () async {
-    await startedCard();
-    harness.alarms.exactAllowed = false;
-    await harness.read(notificationPlannerProvider).replan(force: true);
-    expect(harness.alarms.exactById.values, everyElement(isFalse));
   });
 
   test('schedules only what changed, unless forced', () async {

@@ -12,12 +12,10 @@ import 'onboarding_page.dart';
 
 /// Third screen: a card notification as it arrives, the time of the
 /// reminders, a button showing such a notification at once, and the button
-/// asking for the right to post notifications, then for exact alarms.
+/// asking for the right to post notifications.
 ///
-/// Exact alarms are allowed from a system settings page, opened only while
-/// they are refused; the screen moves on without waiting for the user to
-/// come back from it. A time picked is written at once into the schedule of
-/// the app, so that "Skip" keeps it.
+/// A time picked is written at once into the schedule of the app, so that
+/// "Skip" keeps it.
 class PermissionsPage extends ConsumerStatefulWidget {
   const PermissionsPage({required this.onNext, super.key});
 
@@ -47,10 +45,6 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
   Future<void> _allow() async {
     setState(() => _isAsking = true);
     await ref.read(notificationPresenterProvider).requestPermission();
-    final alarms = ref.read(alarmSchedulerProvider);
-    if (!await alarms.canScheduleExact()) {
-      await alarms.requestExactPermission();
-    }
     if (mounted) {
       widget.onNext();
     }

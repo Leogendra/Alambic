@@ -13,7 +13,6 @@ import '../../application/notifications/notification_presenter.dart';
 import '../../application/notifications/notification_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../pauses/global_pause_dialog.dart';
-import 'exact_alarms_row.dart';
 import 'notification_mode_screen.dart';
 import 'notifications_permission_row.dart';
 import 'open_settings_screen.dart';
@@ -22,8 +21,7 @@ import 'settings_page.dart';
 
 /// Everything that decides when and how the app notifies: the schedule, the
 /// notification mode and the global pause of the distillations, then under
-/// "Permissions" the notifications themselves, the exact alarms and a test
-/// notification.
+/// "Permissions" the notifications themselves and a test notification.
 class NotificationSettingsScreen extends StatelessWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -44,8 +42,6 @@ class _NotificationsPanel extends ConsumerWidget {
     final pausedAt = ref.watch(globalPauseProvider).value;
     final notificationsKnown =
         ref.watch(notificationsAllowedProvider).value != null;
-    final exactAlarmsKnown =
-        ref.watch(exactAlarmsAllowedProvider).value != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -86,7 +82,6 @@ class _NotificationsPanel extends ConsumerWidget {
         SettingsGroup(
           children: [
             if (notificationsKnown) const NotificationsPermissionRow(),
-            if (exactAlarmsKnown) const ExactAlarmsRow(),
             PanelRow(
               title: strings.testNotification,
               subtitle: strings.settingsTestNotificationHint,

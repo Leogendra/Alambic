@@ -2,6 +2,12 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Reminders no longer use exact alarms, so one may arrive a few minutes late. The welcome screens and Settings no longer ask for the exact alarm permission.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

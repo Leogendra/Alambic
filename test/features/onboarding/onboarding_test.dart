@@ -23,13 +23,11 @@ import '../../support/test_screen.dart';
 
 void main() {
   late AlambicDatabase database;
-  late FakeAlarmScheduler alarms;
   late FakePresenter presenter;
   late FakeInterfaceSettingsStore store;
 
   setUp(() {
     database = openTestDatabase();
-    alarms = FakeAlarmScheduler()..exactAllowed = false;
     presenter = FakePresenter();
     store = FakeInterfaceSettingsStore();
   });
@@ -38,7 +36,7 @@ void main() {
 
   List<Override> overrides({bool onboardingDone = false}) => [
     ...screenOverrides(database, sampleNow),
-    alarmSchedulerProvider.overrideWithValue(alarms),
+    alarmSchedulerProvider.overrideWithValue(FakeAlarmScheduler()),
     notificationPresenterProvider.overrideWithValue(presenter),
     interfaceSettingsStoreProvider.overrideWithValue(store),
     initialInterfaceSettingsProvider.overrideWithValue(
@@ -130,7 +128,6 @@ void main() {
 
     await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
     expect(presenter.notificationPermissionRequests, 1);
-    expect(alarms.permissionRequests, 1);
 
     expect(find.text('Capitals'), findsOneWidget);
     expect(find.text('197 cards'), findsOneWidget);
@@ -170,19 +167,6 @@ void main() {
     expect(store.saved.onboardingDone, isTrue);
     expect(presenter.notificationPermissionRequests, 0);
     expect(find.byType(MainShell), findsOneWidget);
-  });
-
-  testScreen('exact alarms already allowed, the system page is not opened', (
-    tester,
-  ) async {
-    alarms.exactAllowed = true;
-    await pumpApp(tester);
-    await reachPermissions(tester);
-    await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
-
-    expect(presenter.notificationPermissionRequests, 1);
-    expect(alarms.permissionRequests, 0);
-    expect(find.text(l10n.onboardingSampleTitle), findsOneWidget);
   });
 
   testScreen('"Back" returns to the previous screen, absent on the first', (

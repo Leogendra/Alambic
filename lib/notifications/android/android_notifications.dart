@@ -80,7 +80,7 @@ abstract final class AndroidNotifications {
   /// The Android implementations of the notification interfaces, and the
   /// planner as the listener of every schedule change.
   static List<Override> overrides() => [
-    alarmSchedulerProvider.overrideWithValue(AndroidAlarmScheduler(_plugin)),
+    alarmSchedulerProvider.overrideWithValue(const AndroidAlarmScheduler()),
     notificationPresenterProvider.overrideWith(
       (ref) => AndroidNotificationPresenter(
         _plugin,

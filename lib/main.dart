@@ -38,6 +38,6 @@ Future<void> main() async {
   // start of the day) is processed now.
   await container.read(distillationServiceProvider).advance();
   // Scheduled again at each launch: alarms are lost when the app is
-  // force-stopped, and the exact alarm permission may have changed.
+  // force-stopped.
   await container.read(notificationPlannerProvider).replan(force: true);
 }

@@ -26,7 +26,6 @@ void main() {
     const NotificationSettingsScreen(),
     overrides: [
       ...screenOverrides(database, sampleNow),
-      alarmSchedulerProvider.overrideWithValue(FakeAlarmScheduler()),
       notificationPresenterProvider.overrideWithValue(presenter),
     ],
   );
@@ -49,8 +48,7 @@ void main() {
   testScreen('only says so once notifications are allowed', (tester) async {
     await pumpSettings(tester);
     expect(find.text(l10n.settingsNotificationsPermissionOn), findsOneWidget);
-    // Exact alarms are allowed too: one check mark each, no button.
-    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.text(l10n.settingsPermissionAllow), findsNothing);
   });
 }

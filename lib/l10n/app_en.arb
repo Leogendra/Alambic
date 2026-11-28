@@ -695,9 +695,6 @@
       }
     }
   },
-  "settingsExactAlarms": "Reminders on the dot",
-  "settingsExactAlarmsOn": "Reminders arrive on the minute.",
-  "settingsExactAlarmsOff": "Reminders may arrive a few minutes late. Allow exact alarms so that they arrive on time.",
   "settingsPermissionAllow": "Allow",
   "settingsNotificationsPermission": "Notifications",
   "settingsNotificationsPermissionOff": "Allow notifications to receive your reminders.",
@@ -810,7 +807,7 @@
   },
   "onboardingDistillHint": "Learn the cards at your own pace rather than all at once.",
   "onboardingPermissionsTitle": "You review straight from the notification.",
-  "onboardingPermissionsBody": "Allow notifications to get your cards. Android then asks for exact alarms, so each one arrives on time.",
+  "onboardingPermissionsBody": "Allow notifications to get your cards.",
   "onboardingNotificationSource": "Alambic · Capitals",
   "onboardingNotificationQuestion": "What is the capital of Peru?",
   "onboardingNotificationAnswer": "Lima",

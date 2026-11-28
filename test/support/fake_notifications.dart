@@ -24,32 +24,19 @@ import 'fixed_clock.dart';
 import 'fixed_random.dart';
 import 'test_images.dart';
 
-/// Alarms kept in memory: what is scheduled, and whether exactly.
+/// Alarms kept in memory: what is scheduled.
 class FakeAlarmScheduler implements AlarmScheduler {
-  bool exactAllowed = true;
   final Map<int, DateTime> scheduled = {};
-  final Map<int, bool> exactById = {};
   int scheduleCount = 0;
-  int permissionRequests = 0;
 
   @override
-  Future<bool> canScheduleExact() async => exactAllowed;
-
-  @override
-  Future<void> requestExactPermission() async => permissionRequests++;
-
-  @override
-  Future<void> schedule(int id, DateTime at, {required bool exact}) async {
+  Future<void> schedule(int id, DateTime at) async {
     scheduled[id] = at;
-    exactById[id] = exact;
     scheduleCount++;
   }
 
   @override
-  Future<void> cancel(int id) async {
-    scheduled.remove(id);
-    exactById.remove(id);
-  }
+  Future<void> cancel(int id) async => scheduled.remove(id);
 }
 
 /// Notifications kept in memory, as a notification shade would hold them.

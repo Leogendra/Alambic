@@ -34,7 +34,7 @@ class AlambicColors extends ThemeExtension<AlambicColors> {
     textPrimary: Color(0xFF0A0A0A),
     textSecondary: Color(0xFF56565D),
     textTertiary: Color(0xFF3A3A40),
-    accent: Color(0xFF1052D5),
+    accent: Color(0xFF2E6BF0),
     onAccent: Color(0xFFFFFFFF),
     accentText: Color(0xFF1052D5),
     accentTint: Color(0xFFE3E9FF),

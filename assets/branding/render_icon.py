@@ -1,13 +1,25 @@
 import xml.etree.ElementTree as ET
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 from datetime import datetime
 
 BRANDING = Path(__file__).resolve().parent
 SVG = BRANDING / "icon.svg"
 RES = BRANDING.parents[1] / "android" / "app" / "src" / "main" / "res"
+FONTS = BRANDING.parents[1] / "assets" / "fonts"
+SHOTS = BRANDING.parents[1] / "build" / "shots_x3"
+STORE = BRANDING / "store"
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 SUPERSAMPLING = 8
+STORE_SUPERSAMPLING = 4
+SCREENSHOTS = [
+    ("onboarding_permissions", "Review straight from the notification"),
+    ("session_back", "Reveal, then answer in one tap"),
+    ("onboarding_distillation", "Distill what you learn, one drop at a time"),
+    ("group_detail", "Organize your cards in groups"),
+    ("home_light", "See what is coming up"),
+    ("settings_notifications", "Choose when your cards arrive"),
+]
 TIMESTAMP = datetime.now().isoformat(sep=" ", timespec="seconds")
 HEADER = f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated from assets/branding/icon.svg at {TIMESTAMP}. -->\n'
 
@@ -72,6 +84,97 @@ def write(path, content):
     print(f"Wrote {path.relative_to(BRANDING.parents[1])}")
 
 
+def font(weight, size):
+    return ImageFont.truetype(str(FONTS / f"DMSans-{weight}.ttf"), size)
+
+
+def draw_dots(image, circles, origin, scale):
+    for cx, cy, r, fill, opacity in circles:
+        layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        x, y, rr = origin[0] + cx * scale, origin[1] + cy * scale, r * scale
+        ImageDraw.Draw(layer).ellipse((x - rr, y - rr, x + rr, y + rr), fill=rgba(fill, opacity))
+        image.alpha_composite(layer)
+
+
+def store_icon(background, circles, canvas):
+    # Full square: Google Play applies its own rounded mask.
+    size = 512
+    big = size * STORE_SUPERSAMPLING
+    image = Image.new("RGBA", (big, big), background)
+    draw_dots(image, circles, (0, 0), big / canvas)
+    return image.resize((size, size), Image.LANCZOS).convert("RGB")
+
+
+def feature_graphic(background, circles, canvas):
+    w, h = 1024, 500
+    big = Image.new("RGBA", (w * STORE_SUPERSAMPLING, h * STORE_SUPERSAMPLING), background)
+    scale = 3.6 * STORE_SUPERSAMPLING
+    draw_dots(big, circles, (40 * STORE_SUPERSAMPLING, (h * STORE_SUPERSAMPLING - canvas * scale) / 2), scale)
+    image = big.resize((w, h), Image.LANCZOS)
+    draw = ImageDraw.Draw(image)
+    x = 430
+    draw.text((x, 115), "Alambic", font=font("Bold", 120), fill="white")
+    draw.text((x, 262), "Spaced repetition,\nright from the notification.",
+              font=font("Medium", 40), fill=(255, 255, 255, 220), spacing=10)
+    return image.convert("RGB")
+
+
+def rounded(image, radius):
+    mask = Image.new("L", image.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, *image.size), radius, fill=255)
+    image = image.convert("RGBA")
+    image.putalpha(mask)
+    return image
+
+
+def wrap(text, fnt, width):
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if fnt.getlength(trial) <= width or not line:
+            line = trial
+        else:
+            lines.append(line)
+            line = word
+    return lines + [line]
+
+
+def store_screenshot(background, name, title):
+    # 1080 x 1920 (9:16): title on top, the whole screen below.
+    w, h = 1080, 1920
+    canvas = Image.new("RGBA", (w, h), background)
+    draw = ImageDraw.Draw(canvas)
+    fnt = font("Bold", 76)
+    y = 90
+    for line in wrap(title, fnt, w - 160):
+        draw.text((w / 2, y), line, font=fnt, fill="white", anchor="mt")
+        y += 94
+    top = 330
+    shot = Image.open(SHOTS / f"{name}.png").convert("RGB")
+    height = h - top - 70
+    shot = shot.resize((round(shot.width * height / shot.height), height), Image.LANCZOS)
+    canvas.alpha_composite(rounded(shot, 56), ((w - shot.width) // 2, top))
+    return canvas.convert("RGB")
+
+
+def save(image, path):
+    image.save(path)
+    print(f"Wrote {path.relative_to(BRANDING.parents[1])}")
+
+
+def store_assets(background, circles, canvas):
+    # The background is the accent of icon.svg. The screenshots need the x3 captures:
+    # flutter test --dart-define=shots=true --dart-define=shotScale=3 test/app test/features
+    STORE.mkdir(exist_ok=True)
+    save(store_icon(background, circles, canvas), STORE / "icon_512.png")
+    save(feature_graphic(background, circles, canvas), STORE / "feature_graphic_1024x500.png")
+    if not SHOTS.is_dir():
+        print(f"Skipped the Play Store screenshots: {SHOTS.relative_to(BRANDING.parents[1])} is missing")
+        return
+    for index, (name, title) in enumerate(SCREENSHOTS, 1):
+        save(store_screenshot(background, name, title), STORE / f"phone_{index}_{name}.png")
+
+
 if __name__ == "__main__":
     root = ET.parse(SVG).getroot()
     canvas = float(root.get("viewBox").split()[2])
@@ -99,3 +202,5 @@ if __name__ == "__main__":
     viewport = round(max(right - left, bottom - top)) + 4
     write(RES / "drawable" / "ic_notification.xml",
           vector(circles, 24, viewport, (viewport / 2 - (left + right) / 2, viewport / 2 - (top + bottom) / 2), "#FFFFFF"))
+
+    store_assets(rgba(background, 1), circles, canvas)

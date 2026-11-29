@@ -76,6 +76,10 @@ Future<void> expectNoOverflow(WidgetTester tester) async {
 /// Whether this run writes the screen captures: `--dart-define=shots=true`.
 const bool writeShots = bool.fromEnvironment('shots');
 
+/// The pixel ratio of the captures: `--dart-define=shotScale=3`. Above 1, they
+/// go to `build/shots_x<scale>/` so as not to replace the ones of the docs.
+const int shotScale = int.fromEnvironment('shotScale', defaultValue: 1);
+
 /// Writes the image of the widget found by [finder] to `build/shots/[name].png`
 /// when the run asks for it ([writeShots]), and does nothing otherwise. The
 /// captures are for looking at the screens, not for comparing them: nothing
@@ -92,10 +96,15 @@ Future<void> captureShot(
   }
   final layer = renderObject.debugLayer! as OffsetLayer;
   await tester.runAsync(() async {
-    final image = await layer.toImage(renderObject.paintBounds);
+    final image = await layer.toImage(
+      renderObject.paintBounds,
+      pixelRatio: shotScale.toDouble(),
+    );
     final bytes = await image.toByteData(format: ImageByteFormat.png);
     image.dispose();
-    final file = File('build/shots/$name.png');
+    final file = File(
+      '${shotScale == 1 ? 'build/shots' : 'build/shots_x$shotScale'}/$name.png',
+    );
     await file.parent.create(recursive: true);
     await file.writeAsBytes(bytes!.buffer.asUint8List());
   });

@@ -2,7 +2,11 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-11-27
+## [1.1.1] - 2026-11-29
+
+### Changed
+
+- The app icon and the accent color of the light theme use a lighter blue, so the theme matches the icon.
 
 ### Added
 

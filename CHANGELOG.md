@@ -8,6 +8,8 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 - The app icon and the accent color of the light theme use a lighter blue, so the theme matches the icon.
 
+## [1.0.0] - 2026-11-27
+
 ### Added
 
 - Three tabs, Home, Groups and Settings, and a card creation button, in a flat light and dark theme.

@@ -12,7 +12,7 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 - `material_ui`: the Material widgets and their localizations, which replace `package:flutter/material.dart`, deprecated since Flutter 3.47.
 - `flutter_riverpod`: state and dependency injection.
 - `drift` and `drift_flutter`: local SQLite database (groups, cards, distillations, reviews, presets). `drift_dev` and `build_runner` generate code during development.
-- `shared_preferences`: interface preferences.
+- `shared_preferences`: interface preferences, the planned wake-ups and the payloads of the notifications on screen.
 - `flutter_local_notifications`: notifications with action buttons handled in the background.
 - `android_alarm_manager_plus`: wakes the app up at a due moment, including after a phone restart.
 - `image_picker`: picks a card image from the phone gallery, scaled down on the way.
@@ -50,6 +50,7 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 - `flutter_local_notifications` 23 requires `compileSdk` 37. With AGP 9, SDK 37 installs under the name `android-37.0`: `compileSdk = 37` fails with "Failed to find target with hash string 'android-37'". The `compileSdk { version = release(37) { minorApiLevel = 0 } }` syntax of `android/app/build.gradle.kts` is needed.
 - On Windows, the pub cache must be on the same drive as the project. Otherwise the Kotlin incremental caches of the plugins fail with "Could not close incremental caches", since the plugin sources live in the pub cache. The default cache is on C:; with the project on D:, set the `PUB_CACHE` environment variable to a folder on D: and run `flutter pub get` again.
 - `android_alarm_manager_plus` does not fall back to an inexact alarm without the exact alarm permission: it logs an error and drops the alarm. Ask for an exact alarm only when `canScheduleExactNotifications` allows it.
+- On Android, `getActiveNotifications` of `flutter_local_notifications` returns the id, tag, title and text of each notification, never its payload: `ActiveNotification.payload` is always `null`. The presenter keeps its own record of the payloads, by notification id.
 - Notification buttons without user interface are always delivered to the background handler of `flutter_local_notifications`, even when the app is open.
 - flutter_test unmounts the widgets of a test only when it passes. A failed test leaves its screen mounted with its drift streams open, and a database closed under them never finishes closing. `testScreen` unmounts the screen even on failure, before the `tearDown`. `closeTestDatabase` bounds the close to 5 s, so a test that misses the rule fails with a `TimeoutException` in `closeTestDatabase` instead of hanging the run.
 - No test compares pixels. Rendered images depend on the machine, the Flutter version and the pinned `material_ui` (Material is no longer part of the SDK, so its fixes arrive through a bump of `pubspec.yaml`): exact image comparisons (goldens) failed on the antialiasing of the glyphs alone between machines, and were dropped for the captures written on demand. The `environment` of `pubspec.yaml` still sets the minimum Flutter version, so that an older SDK refuses `pub get` instead of rewriting `pubspec.lock`.

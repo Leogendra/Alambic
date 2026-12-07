@@ -21,6 +21,7 @@ import 'android_alarm_scheduler.dart';
 import 'android_notification_presenter.dart';
 import 'background_entry_points.dart';
 import 'notification_payload.dart';
+import 'shown_payload_store.dart';
 
 /// Wiring of the Android notification layer, shared by the app and by the
 /// background tasks, which each run in their own isolate.
@@ -93,6 +94,7 @@ abstract final class AndroidNotifications {
           ref.watch(schedulingCalendarProvider),
         ),
         ref.watch(imageStoreProvider),
+        ShownPayloadStore(),
       ),
     ),
     plannedAlarmStoreProvider.overrideWithValue(SharedPreferencesAlarmStore()),

@@ -16,13 +16,19 @@ import '../../domain/cards/card_side.dart';
 import '../../domain/reviews/review_outcome.dart';
 import '../review_texts.dart';
 import 'notification_payload.dart';
+import 'shown_payload_store.dart';
 
 /// Review notifications on Android: the group in the header, the asked face
 /// as title, the answer as text once revealed, and the answer buttons
 /// handled in the background without opening the app. A face with an image
 /// shows it once the notification is expanded.
 class AndroidNotificationPresenter implements NotificationPresenter {
-  AndroidNotificationPresenter(this._plugin, this._texts, this._images);
+  AndroidNotificationPresenter(
+    this._plugin,
+    this._texts,
+    this._images,
+    this._payloads,
+  );
 
   static const String channelId = 'reviews';
 
@@ -39,6 +45,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   final AndroidFlutterLocalNotificationsPlugin _plugin;
   final ReviewTexts _texts;
   final ImageStore _images;
+  final ShownPayloadStore _payloads;
 
   @override
   Future<bool> requestPermission() async =>
@@ -55,7 +62,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   Future<void> showPrompt(ReviewPrompt prompt) {
     final title = _textOf(prompt.prompt);
     final answer = _textOf(prompt.answer);
-    return _plugin.show(
+    return _show(
       id: _idOf(prompt.key),
       title: title,
       body: prompt.isRevealed ? answer : null,
@@ -136,7 +143,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     final chained = verdict.key.chain != null;
     final title = _texts.verdict(verdict);
     final answer = _textOf(verdict.answer);
-    return _plugin.show(
+    return _show(
       id: _idOf(verdict.key),
       title: title,
       body: answer,
@@ -169,7 +176,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   Future<void> showConfirmation(AnswerConfirmation confirmation) {
     final title = _texts.confirmation(confirmation);
     final answer = _textOf(confirmation.answer);
-    return _plugin.show(
+    return _show(
       id: _idOf(confirmation.key),
       title: title,
       body: answer,
@@ -193,7 +200,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   @override
   Future<void> showTestPrompt({bool isRevealed = false, bool alert = true}) {
     final answer = _texts.testAnswer;
-    return _plugin.show(
+    return _show(
       id: _testId,
       title: _texts.testQuestion,
       body: isRevealed ? answer : null,
@@ -215,7 +222,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     required DateTime answeredAt,
   }) {
     final answer = _texts.testAnswer;
-    return _plugin.show(
+    return _show(
       id: _testId,
       title: _texts.answered(outcome, dueAt: dueAt, answeredAt: answeredAt),
       body: answer,
@@ -232,17 +239,16 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   }
 
   @override
-  Future<void> dismiss(ReviewNotificationKey key) =>
-      _plugin.cancel(id: _idOf(key));
+  Future<void> dismiss(ReviewNotificationKey key) => _cancel(_idOf(key));
 
   @override
   Future<List<ReviewNotificationKey>> shownPrompts() async => [
-    for (final notification in await _plugin.getActiveNotifications())
-      ?NotificationPayload.decodePrompt(notification.payload),
+    for (final payload in await _shownPayloads())
+      ?NotificationPayload.decodePrompt(payload),
   ];
 
   @override
-  Future<void> showGroupReminder(GroupReminder reminder) => _plugin.show(
+  Future<void> showGroupReminder(GroupReminder reminder) => _show(
     id: _groupIdOf(reminder.key),
     title: _texts.groupReminderTitle(reminder),
     payload: NotificationPayload.encodeGroup(reminder),
@@ -268,17 +274,17 @@ class AndroidNotificationPresenter implements NotificationPresenter {
 
   @override
   Future<void> dismissGroupReminder(GroupReminderKey key) =>
-      _plugin.cancel(id: _groupIdOf(key));
+      _cancel(_groupIdOf(key));
 
   @override
   Future<Map<GroupReminderKey, int>> shownGroupReminders() async => {
-    for (final notification in await _plugin.getActiveNotifications())
-      ?NotificationPayload.decodeGroup(notification.payload):
-          NotificationPayload.decodeGroupCount(notification.payload),
+    for (final payload in await _shownPayloads())
+      ?NotificationPayload.decodeGroup(payload):
+          NotificationPayload.decodeGroupCount(payload),
   };
 
   @override
-  Future<void> showDigest(NotificationDigest digest) => _plugin.show(
+  Future<void> showDigest(NotificationDigest digest) => _show(
     id: _digestId,
     title: _texts.digestTitle(digest),
     body: _texts.digestDetail(digest),
@@ -297,13 +303,51 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   );
 
   @override
-  Future<void> dismissDigest() => _plugin.cancel(id: _digestId);
+  Future<void> dismissDigest() => _cancel(_digestId);
 
   @override
   Future<int?> shownDigestCount() async => [
-    for (final notification in await _plugin.getActiveNotifications())
-      ?NotificationPayload.decodeDigestCount(notification.payload),
+    for (final payload in await _shownPayloads())
+      ?NotificationPayload.decodeDigestCount(payload),
   ].firstOrNull;
+
+  /// Records the payload before showing: a notification without one is
+  /// invisible to the planner, a payload without a notification is dropped
+  /// by the next [_shownPayloads].
+  Future<void> _show({
+    required int id,
+    String? title,
+    String? body,
+    required String payload,
+    required AndroidNotificationDetails notificationDetails,
+  }) async {
+    await _payloads.put(id, payload);
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      payload: payload,
+      notificationDetails: notificationDetails,
+    );
+  }
+
+  Future<void> _cancel(int id) async {
+    await _plugin.cancel(id: id);
+    await _payloads.remove(id);
+  }
+
+  /// The payloads of the notifications on screen. Android lists them
+  /// without payload, so they come from the store, which forgets the ones
+  /// closed meanwhile, by the user or after their timeout.
+  Future<List<String>> _shownPayloads() async {
+    final ids = {
+      for (final notification in await _plugin.getActiveNotifications())
+        ?notification.id,
+    };
+    await _payloads.retain(ids);
+    final payloads = await _payloads.load();
+    return [for (final id in ids) ?payloads[id]];
+  }
 
   /// A card chained in a grouped reminder takes the place of the reminder.
   static int _idOf(ReviewNotificationKey key) {

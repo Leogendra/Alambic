@@ -135,7 +135,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - [x] A face with an image shows it in the expanded notification, text only when collapsed; so does an answer face with an image once revealed.
 - [x] "Correct" and "Again" record the answer from the notification, revealed or not, and replace it with the next review ("Correct, next in 3 d", "To review, next in 1 d") above the answer face, even when it was not revealed; it closes by itself, a bonus review only closes it.
 - [x] "Reveal" shows the answer alone in place, silently, with "Again", "Hide" and "Correct", and records nothing; "Hide" asks the card again, silently.
-- [x] A card reviewed in the app before its slot is not notified, and a notification already shown is withdrawn.
+- [x] A card reviewed in the app before its slot is not notified, and a notification already shown is withdrawn, however many other notifications are on screen.
 - [x] A notification that could not be shown at its moment is shown when the phone is back on, whatever the delay, outside the quiet hours.
 - [x] A notification ignored or swiped is sent again the next day at the [daily slot](../lexicon.md#daily-slot), without any effect on the step.
 - [x] Without the exact alarm permission, reminders are still planned as inexact alarms, and Settings offers to allow exact alarms.
@@ -173,7 +173,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - `lib/domain/reviews/typed_answer_match.dart` — comparison of a typed answer.
 - `lib/application/notifications/` — the platform interfaces, the planner, the dispatcher, the grouped reminders, the action handler and their providers.
 - `lib/notifications/` — notification texts and the store of planned wake-ups.
-- `lib/notifications/android/` — Android implementations, wiring and background entry points.
+- `lib/notifications/android/` — Android implementations, wiring, background entry points and the record of the payloads shown.
 - `lib/features/settings/` — the Notifications screen, with the notification, exact alarm and test notification rows, the schedule and notification mode screens, with the quiet hours and the auto grouping.
 - `lib/data/repositories/notification_settings_repository.dart` — the schedule, the mode and the safeguards.
 - `lib/app/shell/main_shell.dart` — opens the session of a touched notification.
@@ -181,7 +181,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 
 ## Technical details
 
-The alarm id of a wake-up is its minute since the epoch, so two plannings agree on the id of a moment without sharing state. The notification id of a card is its card id; the digest of a moment uses 2,000,000,000; the grouped reminder of a group uses the negative id `-1 - groupId`, and the cards chained in it take the same id, so that each one replaces the previous. A notification carries its key (card, chained group, prompt or answer, the [asked side](../lexicon.md#asked-side), or the group and count of a grouped reminder) in its payload, which is how the planner finds the notifications shown and how a pressed button finds what it answers.
+The alarm id of a wake-up is its minute since the epoch, so two plannings agree on the id of a moment without sharing state. The notification id of a card is its card id; the digest of a moment uses 2,000,000,000; the grouped reminder of a group uses the negative id `-1 - groupId`, and the cards chained in it take the same id, so that each one replaces the previous. A notification carries its key (card, chained group, prompt or answer, the [asked side](../lexicon.md#asked-side), or the group and count of a grouped reminder) in its payload, which is how the planner finds the notifications shown and how a pressed button finds what it answers. Android lists the notifications on screen without their payload, so the presenter writes each payload into the preferences (`ShownPayloadStore`), by notification id, before showing the notification. Listing the notifications shown means reading the ids Android reports and looking each one up in that record; the entries of closed notifications are dropped at the same time. The preferences are read by every isolate, so the app and the background tasks see the same record.
 
 "Open the app" and touching a grouped reminder launch the app instead of a background isolate: the plugin hands the response to the running app, or to the launch details when the notification started it. `notificationTargetsProvider` turns both into a stream of `NotificationTarget`, read from the payload, which the main shell follows each time it is built (again after the onboarding is replayed): only its first listener gets the launch target; `NotificationSession` turns a target into the items of the session. The due cards are read from the database, not from the screens' providers, which are still loading when a notification launches the app.
 

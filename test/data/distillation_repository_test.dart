@@ -78,7 +78,7 @@ void main() {
     );
     await distillations.saveSettings(
       groupId,
-      const DistillationSettings(cardsPerBatch: 5),
+      const DistillationSettings(cardsPerBatch: 5, prioritizeReviews: true),
     );
     final distillation = (await distillations.find(groupId))!;
     expect(distillation.cardsPerBatch, 5);

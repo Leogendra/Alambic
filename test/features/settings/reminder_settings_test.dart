@@ -100,22 +100,64 @@ void main() {
     expect((await stored(tester))!.rangeEnd, const ClockTime(11, 0));
   });
 
-  testScreen('the quiet hours are turned off from the schedule', (
-    tester,
-  ) async {
+  testScreen('the quiet hours are turned on from the schedule', (tester) async {
     await pumpScreen(
       tester,
       const ReminderScheduleScreen(),
       overrides: screenOverrides(database, sampleNow),
     );
-    expect(find.text(l10n.guardsQuietFrom), findsOneWidget);
+    expect(find.text(l10n.guardsQuietFrom), findsNothing);
     await tester.runAsync(() async {
       await tester.tap(find.byType(Switch));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect((await storedGuards(tester))!.quietHoursEnabled, isFalse);
-    expect(find.text(l10n.guardsQuietFrom), findsNothing);
+    expect((await storedGuards(tester))!.quietHoursEnabled, isTrue);
+    expect(find.text(l10n.guardsQuietFrom), findsOneWidget);
+  });
+
+  testScreen('a reminder time inside the quiet hours is flagged', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final repository = NotificationSettingsRepository(database);
+      await repository.saveGuards(
+        NotificationGuards.defaults.copyWith(quietHoursEnabled: true),
+      );
+      await repository.saveReminderSettings(
+        ReminderSettings.defaults.copyWith(fixedTime: const ClockTime(7, 0)),
+      );
+    });
+    await pumpScreen(
+      tester,
+      const ReminderScheduleScreen(),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    expect(
+      find.text('07:00 falls in Do not disturb: reminders arrive at 08:00.'),
+      findsOneWidget,
+    );
+    await captureShot(
+      tester,
+      find.byType(ReminderScheduleScreen),
+      'schedule_quiet_warning',
+    );
+
+    // Noon is outside them, and so is a schedule with the quiet hours off.
+    await tester.runAsync(() async {
+      await tester.tap(find.text(l10n.scheduleFixedTime));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '9');
+    await tester.enterText(find.byType(TextField).last, '00');
+    await tester.tap(find.text('OK'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('falls in Do not disturb'), findsNothing);
   });
 
   testScreen('the auto grouping is turned off from the notification mode', (

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/domain/cards/card_state.dart';
-import 'package:alambic/domain/groups/sequence_end.dart';
 import 'package:alambic/domain/scheduling/sequence_step.dart';
 import 'package:alambic/domain/scheduling/step_target.dart';
 
@@ -34,7 +33,7 @@ void main() {
 
   test('the end of the sequence follows the group', () {
     expect(
-      const SequenceEndTarget().reached(standardPreset, SequenceEnd.standard),
+      const SequenceEndTarget().reached(standardPreset, remanence()),
       isA<RemanenceReached>(),
     );
     expect(

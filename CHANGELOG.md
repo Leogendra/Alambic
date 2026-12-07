@@ -4,6 +4,14 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ## [1.2.0] - To be released
 
+### Added
+
+- With "Do not disturb" on, the Schedule screen says when the reminder time falls inside it and at what time those reminders arrive.
+
+### Changed
+
+- New installs start with "Do not disturb" off, "Prioritize reviews" off on a new distillation, "After the last step" set to "Learned" in a new group instead of remanence, and notifications merged into one beyond 10 at the same moment instead of 5. "Cards per day" now brings that many cards a day unless "Prioritize reviews" is turned on. Settings already saved are kept.
+
 ### Fixed
 
 - Notifications of cards answered in the app, from a session opened by touching a notification, are now removed from the notification drawer. Before, only the touched one went away.

@@ -32,7 +32,7 @@ void main() {
       await samples.card('犬', 'dog', groupId: japanese);
       await samples.distillations.activate(
         japanese,
-        const DistillationSettings(),
+        const DistillationSettings(prioritizeReviews: true),
       );
       final cards = await CardRepository(database).getCardsOfGroup(capitals);
       samples.clock.now = DateTime(2026, 11, 10, 12, 5);
@@ -111,7 +111,7 @@ void main() {
       }
       await samples.distillations.activate(
         vocabulary,
-        const DistillationSettings(),
+        const DistillationSettings(prioritizeReviews: true),
       );
     });
     await pumpScreen(

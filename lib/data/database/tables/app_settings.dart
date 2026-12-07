@@ -38,7 +38,7 @@ class AppSettings extends Table {
   BoolColumn get smoothDueDates =>
       boolean().withDefault(const Constant(false))();
   BoolColumn get quietHoursEnabled =>
-      boolean().withDefault(const Constant(true))();
+      boolean().withDefault(const Constant(false))();
   IntColumn get quietStart => integer()
       .map(const ClockTimeConverter())
       .withDefault(const Constant(22 * 60))();
@@ -48,7 +48,7 @@ class AppSettings extends Table {
   BoolColumn get autoGroupEnabled =>
       boolean().withDefault(const Constant(true))();
   IntColumn get autoGroupThreshold =>
-      integer().withDefault(const Constant(5))();
+      integer().withDefault(const Constant(10))();
 
   /// Start of the global pause, `null` when it is off. It holds every
   /// distillation and every notification back.

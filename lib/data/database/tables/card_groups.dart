@@ -15,7 +15,7 @@ class CardGroups extends Table {
   TextColumn get askedSides =>
       textEnum<AskedSides>().withDefault(Constant(AskedSides.front.name))();
   TextColumn get afterLastStep => textEnum<AfterLastStep>().withDefault(
-    Constant(AfterLastStep.remanence.name),
+    Constant(AfterLastStep.acquired.name),
   )();
   TextColumn get remanenceInterval => textEnum<RemanenceInterval>().withDefault(
     Constant(RemanenceInterval.sixMonths.name),

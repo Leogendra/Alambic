@@ -12,9 +12,10 @@ class SequenceEnd {
     required this.remanenceInterval,
   });
 
-  /// Remanence every 6 months: the end of a new group.
+  /// Learned after the last step: the end of a new group. Its remanence
+  /// interval, 6 months, is the one offered when remanence is chosen.
   static const SequenceEnd standard = SequenceEnd(
-    afterLastStep: AfterLastStep.remanence,
+    afterLastStep: AfterLastStep.acquired,
     remanenceInterval: RemanenceInterval.sixMonths,
   );
 

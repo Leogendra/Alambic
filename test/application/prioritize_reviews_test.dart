@@ -102,7 +102,7 @@ void main() {
     await schedule(1, DateTime(2026, 11, 10), DateTime(2026, 11, 9));
     await services.distillations.activate(
       groupId,
-      const DistillationSettings(),
+      const DistillationSettings(prioritizeReviews: true),
     );
     expect(await introduced(), [0, 1]);
     expect(await dueAt(0), DateTime(2026, 11, 10, 12));
@@ -112,7 +112,7 @@ void main() {
   test('overdue cards and cards introduced but not answered count', () async {
     await services.distillations.activate(
       groupId,
-      const DistillationSettings(cardsPerBatch: 2),
+      const DistillationSettings(cardsPerBatch: 2, prioritizeReviews: true),
     );
     clock.now = DateTime(2026, 11, 11, 9);
     await services.distillations.advance();
@@ -125,7 +125,7 @@ void main() {
     await schedule(0, DateTime(2026, 11, 10), DateTime(2026, 11, 3));
     await services.distillations.activate(
       groupId,
-      const DistillationSettings(cardsPerBatch: 2),
+      const DistillationSettings(cardsPerBatch: 2, prioritizeReviews: true),
     );
     expect(await introduced(), [0, 1]);
     await answer(0, ReviewOutcome.correct);

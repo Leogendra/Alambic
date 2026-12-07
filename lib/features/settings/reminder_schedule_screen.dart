@@ -68,6 +68,7 @@ class ReminderScheduleScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                _QuietHoursWarning(reminders),
                 const SizedBox(height: 24),
                 const _QuietHoursSetting(),
               ],
@@ -148,6 +149,48 @@ Widget _timeRow(
     }
   },
 );
+
+/// Says when the reminder time falls in the quiet hours, whose notifications
+/// arrive at their end instead.
+class _QuietHoursWarning extends ConsumerWidget {
+  const _QuietHoursWarning(this.reminders);
+
+  final ReminderSettings reminders;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guards = ref.watch(notificationGuardsProvider).value;
+    if (guards == null) {
+      return const SizedBox.shrink();
+    }
+    final strings = AppLocalizations.of(context);
+    final end = guards.quietEnd.toString();
+    final String? message;
+    if (reminders.spreadsOverRange) {
+      message = guards.overlapsQuiet(reminders.rangeStart, reminders.rangeEnd)
+          ? strings.scheduleQuietRange(end)
+          : null;
+    } else {
+      message = guards.isQuiet(reminders.dailySlot)
+          ? strings.scheduleQuietFixed(reminders.dailySlot.toString(), end)
+          : null;
+    }
+    if (message == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+      child: Text(
+        message,
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.4,
+          color: AlambicColors.of(context).textSecondary,
+        ),
+      ),
+    );
+  }
+}
 
 /// "Ne pas déranger": the quiet hours, which move a notification falling
 /// inside to their end. They may span midnight, unlike a range.

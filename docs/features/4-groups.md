@@ -63,7 +63,7 @@ The group page has a "Hide the back" button, which becomes "Show the back" once 
 
 A group carries two more options:
 
-- After the last step, set from the "Distill" screen ([Feature 8](8-distillation.md#screens)): [remanence](../lexicon.md#remanence) (the default) at an interval of 3 months, 6 months (the default) or 1 year, or [acquired](../lexicon.md#acquired). They belong to the group rather than to the preset, so that two groups can share a rhythm and end it differently. Their effect on the cards, including switching from one to the other, is in [Feature 1](1-scheduling.md#after-the-last-step).
+- After the last step, set from the "Distill" screen ([Feature 8](8-distillation.md#screens)): [acquired](../lexicon.md#acquired) (the default, "Learned"), or [remanence](../lexicon.md#remanence) at an interval of 3 months, 6 months (the default once chosen) or 1 year. They belong to the group rather than to the preset, so that two groups can share a rhythm and end it differently. Their effect on the cards, including switching from one to the other, is in [Feature 1](1-scheduling.md#after-the-last-step).
 - The [typed answer](../lexicon.md#typed-answer), set in its settings, off by default: the cards of the group whose answer face has text are answered by typing it, in the notification ([Feature 7](7-notifications.md#typed-answer)) as in a session ([Feature 5](5-session.md#typed-answer)), with the same comparison.
 
 ### Group settings
@@ -98,7 +98,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - [x] "New" creates an empty group named by the user, or a sample group in any of its languages, whatever the language of the app, then opens it; a sample group whose name is already taken opens that group unchanged.
 - [x] Deleting a group deletes its cards and their history.
 - [x] A group whose distillation is paused is shown as such in the tab.
-- [x] A new group comes back in remanence every 6 months after the last step, without typed answer.
+- [x] A new group is learned after the last step, with a remanence of 6 months ready to choose, and without typed answer.
 - [x] The group settings set the typed answer; they show neither the preset nor the end of sequence.
 
 ## Test strategy

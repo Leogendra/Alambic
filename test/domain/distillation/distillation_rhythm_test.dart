@@ -45,7 +45,10 @@ void main() {
 
   group('new cards of a batch', () {
     test('with "Prioritize reviews", each due card takes a place', () {
-      const settings = DistillationSettings(cardsPerBatch: 3);
+      const settings = DistillationSettings(
+        cardsPerBatch: 3,
+        prioritizeReviews: true,
+      );
       expect(rhythm.newCards(settings, dueCards: 0), 3);
       expect(rhythm.newCards(settings, dueCards: 1), 2);
       expect(rhythm.newCards(settings, dueCards: 5), 0);
@@ -93,7 +96,10 @@ void main() {
     final now = DateTime(2026, 11, 10, 9);
     final today = DateTime(2026, 11, 10);
     final lastWeek = DateTime(2026, 11, 3, 12);
-    const settings = DistillationSettings(cardsPerBatch: 3);
+    const settings = DistillationSettings(
+      cardsPerBatch: 3,
+      prioritizeReviews: true,
+    );
     const withoutPriority = DistillationSettings(
       cardsPerBatch: 3,
       prioritizeReviews: false,
@@ -162,11 +168,17 @@ void main() {
         DateTime(2026, 11, 12): 3,
         DateTime(2026, 11, 14): 3,
       });
-      expect(forecast(const DistillationSettings(cardsPerBatch: 1), queue(3)), {
-        DateTime(2026, 11, 10): 1,
-        DateTime(2026, 11, 12): 1,
-        DateTime(2026, 11, 14): 1,
-      });
+      expect(
+        forecast(
+          const DistillationSettings(cardsPerBatch: 1, prioritizeReviews: true),
+          queue(3),
+        ),
+        {
+          DateTime(2026, 11, 10): 1,
+          DateTime(2026, 11, 12): 1,
+          DateTime(2026, 11, 14): 1,
+        },
+      );
     });
 
     test('the reviews planned on a batch day take places', () {
@@ -186,7 +198,7 @@ void main() {
       // its own reviews, 1, 3 and 7 days later.
       expect(
         forecast(
-          const DistillationSettings(cardsPerBatch: 1),
+          const DistillationSettings(cardsPerBatch: 1, prioritizeReviews: true),
           cards,
           preset: preset,
         ),
@@ -243,7 +255,7 @@ void main() {
 
     test('a group saturated with reviews stops at the horizon', () {
       final arrivals = forecast(
-        const DistillationSettings(cardsPerBatch: 1),
+        const DistillationSettings(cardsPerBatch: 1, prioritizeReviews: true),
         queue(1000),
       );
       // One arrival every other day: its review takes the day after.

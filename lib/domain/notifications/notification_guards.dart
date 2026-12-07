@@ -13,11 +13,11 @@ class NotificationGuards {
 
   static const NotificationGuards defaults = NotificationGuards(
     smoothDueDates: false,
-    quietHoursEnabled: true,
+    quietHoursEnabled: false,
     quietStart: ClockTime(22, 0),
     quietEnd: ClockTime(8, 0),
     autoGroupEnabled: true,
-    autoGroupThreshold: 5,
+    autoGroupThreshold: 10,
   );
 
   /// Whether an answer giving an interval of 15 days or more may move the due
@@ -44,6 +44,16 @@ class NotificationGuards {
     } else {
       return time.compareTo(quietStart) >= 0 || time.compareTo(quietEnd) < 0;
     }
+  }
+
+  /// Whether the span from [start] to [end], which does not run past
+  /// midnight, has a moment in the quiet hours.
+  bool overlapsQuiet(ClockTime start, ClockTime end) {
+    if (!quietHoursEnabled || quietStart == quietEnd) {
+      return false;
+    }
+    return isQuiet(start) ||
+        (quietStart.compareTo(start) >= 0 && quietStart.compareTo(end) <= 0);
   }
 
   /// Whether [count] notifications at the same moment are replaced by one.

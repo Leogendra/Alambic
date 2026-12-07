@@ -33,8 +33,8 @@ If the sequence was shortened, or the card moved to a shorter preset, the engine
 
 A success at the last step puts the card past its sequence. What follows is the end of sequence of the group, an option of the group rather than of the preset:
 
-- **remanence** (the default) brings the card back forever at a fixed interval: 3 months, 6 months (the default) or 1 year, chosen by the group. When the last step of the preset is longer, the last step is waited instead, so that a preset with long steps never comes back sooner in remanence than in its sequence. A short preset does not shorten the remanence: Intensive (last step 1 week) comes back after 6 months.
-- **acquired** stops the reminders: the card has no due date any more.
+- **remanence** brings the card back forever at a fixed interval: 3 months, 6 months (the default once chosen) or 1 year, chosen by the group. When the last step of the preset is longer, the last step is waited instead, so that a preset with long steps never comes back sooner in remanence than in its sequence. A short preset does not shorten the remanence: Intensive (last step 1 week) comes back after 6 months.
+- **acquired** (the default, "Learned") stops the reminders: the card has no due date any more.
 
 The remanence is one more step after the last one of the preset: a success in remanence stays in remanence, and a failure follows the failure behaviour like any other step ([On failure](#on-failure)).
 

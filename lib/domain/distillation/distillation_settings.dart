@@ -2,7 +2,7 @@
 class DistillationSettings {
   const DistillationSettings({
     this.cardsPerBatch = 1,
-    this.prioritizeReviews = true,
+    this.prioritizeReviews = false,
   }) : assert(cardsPerBatch > 0);
 
   /// N in "N cards a day".

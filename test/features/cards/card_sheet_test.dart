@@ -40,6 +40,7 @@ void main() {
       final clock = FixedClock(sampleNow);
       final samples = SampleServices(database, clock);
       final capitals = await samples.groups.create('Capitals');
+      await samples.groups.setAfterLastStep(capitals, AfterLastStep.remanence);
       cardId = await samples.card('Peru', 'Lima', groupId: capitals);
       await samples.introduceAll(capitals);
       Future<void> answer(DateTime at, ReviewOutcome outcome) async {

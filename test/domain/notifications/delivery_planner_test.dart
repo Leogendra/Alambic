@@ -140,7 +140,9 @@ void main() {
   });
 
   group('quiet hours', () {
-    const guards = NotificationGuards.defaults;
+    final guards = NotificationGuards.defaults.copyWith(
+      quietHoursEnabled: true,
+    );
 
     Map<int, DateTime> guarded(List<Flashcard> cards, DateTime now) =>
         planner.plan(cards, now: now, reminders: fixed, guards: guards);
@@ -180,14 +182,49 @@ void main() {
       });
     });
 
-    test('are ignored when turned off', () {
+    test('are off by default', () {
       final moments = planner.plan(
         [card(1, DateTime(2026, 11, 10, 23, 10))],
         now: DateTime(2026, 11, 10, 21),
         reminders: fixed,
-        guards: guards.copyWith(quietHoursEnabled: false),
+        guards: NotificationGuards.defaults,
       );
       expect(moments[1], DateTime(2026, 11, 10, 23, 10));
+    });
+
+    test('overlap a span of the day', () {
+      const morning = ClockTime(7, 0);
+      const noon = ClockTime(12, 0);
+      // 22:00 to 08:00: a span ending in them, starting in them, or holding
+      // their start overlaps; a span between 08:00 and 22:00 does not.
+      expect(guards.overlapsQuiet(morning, noon), isTrue);
+      expect(guards.overlapsQuiet(noon, const ClockTime(23, 0)), isTrue);
+      expect(guards.overlapsQuiet(noon, const ClockTime(21, 59)), isFalse);
+      expect(
+        guards.overlapsQuiet(const ClockTime(8, 0), const ClockTime(22, 0)),
+        isTrue,
+      );
+      expect(
+        guards.overlapsQuiet(const ClockTime(8, 0), const ClockTime(21, 59)),
+        isFalse,
+      );
+      // Within a day: a span holding the whole quiet interval overlaps.
+      final nap = guards.copyWith(
+        quietStart: const ClockTime(13, 0),
+        quietEnd: const ClockTime(14, 0),
+      );
+      expect(
+        nap.overlapsQuiet(const ClockTime(9, 0), const ClockTime(18, 0)),
+        isTrue,
+      );
+      expect(
+        nap.overlapsQuiet(const ClockTime(9, 0), const ClockTime(12, 59)),
+        isFalse,
+      );
+      expect(
+        guards.copyWith(quietHoursEnabled: false).overlapsQuiet(morning, noon),
+        isFalse,
+      );
     });
 
     test('may stay within a day', () {
@@ -206,6 +243,7 @@ void main() {
       now: DateTime(2026, 11, 10, 18),
       reminders: fixed,
       guards: NotificationGuards.defaults.copyWith(
+        quietHoursEnabled: true,
         quietStart: const ClockTime(22, 0),
         quietEnd: const ClockTime(13, 0),
       ),

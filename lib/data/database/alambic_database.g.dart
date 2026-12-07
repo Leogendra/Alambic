@@ -363,7 +363,7 @@ class $AppSettingsTable extends AppSettings
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'CHECK ("quiet_hours_enabled" IN (0, 1))',
     ),
-    defaultValue: const Constant(true),
+    defaultValue: const Constant(false),
   );
   @override
   late final GeneratedColumnWithTypeConverter<ClockTime, int> quietStart =
@@ -409,7 +409,7 @@ class $AppSettingsTable extends AppSettings
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(5),
+    defaultValue: const Constant(10),
   );
   static const VerificationMeta _pausedAtMeta = const VerificationMeta(
     'pausedAt',
@@ -1280,7 +1280,7 @@ class $CardGroupsTable extends CardGroups
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(AfterLastStep.remanence.name),
+    defaultValue: Constant(AfterLastStep.acquired.name),
   ).withConverter<AfterLastStep>($CardGroupsTable.$converterafterLastStep);
   @override
   late final GeneratedColumnWithTypeConverter<RemanenceInterval, String>

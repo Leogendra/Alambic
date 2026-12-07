@@ -83,6 +83,12 @@ void main() {
     });
 
     test('holds a late notification during the quiet hours', () async {
+      await NotificationSettingsRepository(database).saveGuards(
+        NotificationGuards.defaults.copyWith(
+          quietHoursEnabled: true,
+          autoGroupEnabled: false,
+        ),
+      );
       await dispatchAt(DateTime(2026, 11, 10, 23));
       expect(harness.presenter.prompts, isEmpty);
       expect(
@@ -394,7 +400,9 @@ void main() {
     test(
       'gathers the notifications of a moment beyond the threshold',
       () async {
-        await setGuards(NotificationGuards.defaults);
+        await setGuards(
+          NotificationGuards.defaults.copyWith(autoGroupThreshold: 5),
+        );
         await dispatchAt(DateTime(2026, 11, 10, 12));
         expect(harness.presenter.prompts, isEmpty);
         final digest = harness.presenter.digest!;
@@ -420,6 +428,7 @@ void main() {
     test('moves a notification out of the quiet hours', () async {
       await setGuards(
         NotificationGuards.defaults.copyWith(
+          quietHoursEnabled: true,
           quietStart: const ClockTime(11, 0),
           quietEnd: const ClockTime(13, 0),
           autoGroupEnabled: false,

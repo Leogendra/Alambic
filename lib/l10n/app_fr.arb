@@ -78,6 +78,8 @@
   "scheduleRangeEnd": "Fin",
   "scheduleRangeHint": "Les notifs du jour sont réparties dans la plage.",
   "scheduleRangeUnordered": "La fin de la plage ne peut pas précéder son début.",
+  "scheduleQuietFixed": "{time} tombe dans Ne pas déranger : les rappels arrivent à {end}.",
+  "scheduleQuietRange": "Une partie de cette plage tombe dans Ne pas déranger : ces rappels arrivent à {end}.",
   "notificationModePerCard": "Une par carte",
   "notificationModeGrouped": "Rappel groupé",
   "notificationModePerCardHint": "Chaque carte due arrive seule, avec À revoir / Révéler / Correct.",

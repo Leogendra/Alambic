@@ -49,7 +49,7 @@ void main() {
       if (activate) {
         await samples.distillations.activate(
           japaneseId,
-          const DistillationSettings(),
+          const DistillationSettings(prioritizeReviews: true),
         );
       }
     });
@@ -62,7 +62,7 @@ void main() {
       DistillScreen(groupId: japaneseId),
       overrides: screenOverrides(database, sampleNow),
     );
-    final estimate = find.text('6 cards · last one arrives around November 23');
+    final estimate = find.text('6 cards · last one arrives around November 15');
     await tester.scrollUntilVisible(estimate, 200);
     expect(estimate, findsOne);
     await captureShot(tester, find.byType(DistillScreen), 'distill_activate');
@@ -220,6 +220,11 @@ void main() {
     tester,
   ) async {
     await seed(tester, activate: false);
+    await tester.runAsync(
+      () =>
+          GroupRepository(database)
+              .setAfterLastStep(japaneseId, AfterLastStep.remanence),
+    );
     await pumpScreen(
       tester,
       DistillScreen(groupId: japaneseId),
@@ -268,9 +273,11 @@ void main() {
     );
     await tester.tap(find.byTooltip(l10n.distillMoreCards));
     await tester.pumpAndSettle();
-    final estimate = find.text('6 cards · last one arrives around November 14');
+    final estimate = find.text('6 cards · last one arrives around November 12');
     await tester.scrollUntilVisible(estimate, 200);
     expect(estimate, findsOne);
+    await tester.ensureVisible(find.text(l10n.distillActivate));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.distillActivate));
     await tester.pumpAndSettle();
     final distillations = await tester.runAsync(
@@ -342,7 +349,7 @@ void main() {
       tester,
       DistillScreen(
         groupId: japaneseId,
-        currentSettings: const DistillationSettings(),
+        currentSettings: const DistillationSettings(prioritizeReviews: true),
       ),
       overrides: screenOverrides(database, sampleNow),
     );

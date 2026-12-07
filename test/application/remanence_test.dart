@@ -68,15 +68,19 @@ void main() {
     await presets.update(global.copyWith(failureBehavior: behavior));
   }
 
-  test('a new group comes back in remanence every 6 months, without typed '
-      'answer', () async {
+  test('a new group is learned after its last step, with a remanence of 6 '
+      'months to choose, without typed answer', () async {
     final group = (await GroupRepository(database).find(groupId))!;
-    expect(group.afterLastStep, AfterLastStep.remanence);
+    expect(group.afterLastStep, AfterLastStep.acquired);
     expect(group.remanenceInterval, RemanenceInterval.sixMonths);
     expect(group.typedAnswer, isFalse);
   });
 
   group('remanence', () {
+    setUp(
+      () => samples.groups.setAfterLastStep(groupId, AfterLastStep.remanence),
+    );
+
     test('a success at the last step enters the remanence, at the interval '
         'of the group, and the history records it', () async {
       await samples.groups.setRemanenceInterval(
@@ -145,6 +149,10 @@ void main() {
   });
 
   group('switched to acquired', () {
+    setUp(
+      () => samples.groups.setAfterLastStep(groupId, AfterLastStep.remanence),
+    );
+
     test('a success at the last step acquires the card', () async {
       await samples.groups.setAfterLastStep(groupId, AfterLastStep.acquired);
       final card = await answer(await cardAtLastStep(), ReviewOutcome.correct);

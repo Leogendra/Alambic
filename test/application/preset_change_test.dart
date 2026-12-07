@@ -3,6 +3,7 @@ import 'package:alambic/application/presets/preset_service.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
+import 'package:alambic/domain/groups/after_last_step.dart';
 import 'package:alambic/data/repositories/preset_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/cards/flashcard.dart';
@@ -118,6 +119,8 @@ void main() {
     });
 
     test('answers from the last step', () async {
+      await GroupRepository(database)
+          .setAfterLastStep(groupId, AfterLastStep.remanence);
       final cardId = await cardAtStep(4);
       clock.now = DateTime(2026, 11, 20, 12, 5);
       await samples.reviews.answer(

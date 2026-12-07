@@ -268,6 +268,8 @@ void main() {
     });
 
     test('the end of the sequence is the remanence of the group', () async {
+      await GroupRepository(database)
+          .setAfterLastStep(groupId, AfterLastStep.remanence);
       final cardId = await introduced();
       await service.setStep(cardId, const SequenceEndTarget());
       await expectSchedule(

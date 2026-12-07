@@ -21,6 +21,7 @@ import '../../domain/reviews/review_record.dart';
 import '../../domain/reviews/review_source.dart';
 import '../../domain/scheduling/clock_time.dart';
 import 'converters/clock_time_converter.dart';
+import 'alambic_database.steps.dart';
 import 'converters/preset_interval_list_converter.dart';
 import 'preset_companions.dart';
 import 'tables/app_settings.dart';
@@ -60,11 +61,35 @@ class AlambicDatabase extends _$AlambicDatabase {
   /// version (`dart run drift_dev make-migrations`). Without one, drift
   /// refuses to open an older file rather than lose its data.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: _create,
+    onUpgrade: (migrator, from, to) async {
+      // Rebuilding `card_groups` would cascade into the distillations of its
+      // groups with foreign keys enforced: they are off for the migration,
+      // then checked.
+      await customStatement('PRAGMA foreign_keys = OFF');
+      await transaction(
+        () => migrator.runMigrationSteps(
+          from: from,
+          to: to,
+          steps: migrationSteps(
+            // Only column defaults change (quiet hours off, auto grouping
+            // threshold 10, groups learned after their last step): the
+            // tables are rebuilt with their rows as they are, so existing
+            // installs keep their values.
+            from1To2: (migrator, schema) async {
+              await migrator.alterTable(TableMigration(schema.appSettings));
+              await migrator.alterTable(TableMigration(schema.cardGroups));
+            },
+          ),
+        ),
+      );
+      final brokenLinks = await customSelect('PRAGMA foreign_key_check').get();
+      assert(brokenLinks.isEmpty, '${brokenLinks.map((row) => row.data)}');
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

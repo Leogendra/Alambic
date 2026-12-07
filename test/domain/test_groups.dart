@@ -23,7 +23,7 @@ CardGroup testGroup({
   int id = 1,
   String name = 'Capitals',
   AskedSides askedSides = AskedSides.front,
-  AfterLastStep afterLastStep = AfterLastStep.remanence,
+  AfterLastStep afterLastStep = AfterLastStep.acquired,
   RemanenceInterval remanenceInterval = RemanenceInterval.sixMonths,
   bool typedAnswer = false,
   bool backHidden = false,

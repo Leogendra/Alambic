@@ -7,6 +7,7 @@ import 'package:alambic/data/repositories/preset_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/domain/groups/after_last_step.dart';
+import 'package:alambic/domain/groups/asked_sides.dart';
 import 'package:alambic/domain/presets/failure_behavior.dart';
 import 'package:alambic/domain/presets/interval_unit.dart';
 import 'package:alambic/domain/presets/preset.dart';
@@ -111,6 +112,36 @@ void main() {
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.text(label));
   }
+
+  testScreen('the card sheet leads with the back when the back is asked', (
+    tester,
+  ) async {
+    final cardId = await seedReviewedCard(tester, sampleNow);
+    await tester.runAsync(() async {
+      final card = await CardRepository(database).findCard(cardId);
+      await GroupRepository(database)
+          .setAskedSides(card!.groupId, AskedSides.back);
+    });
+    await pumpSheet(tester, cardId);
+    expect(find.text('Lima'), findsOneWidget);
+    expect(find.text('Peru'), findsNothing);
+    await tester.tap(find.text('Show the answer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Peru'), findsOneWidget);
+  });
+
+  testScreen('the card sheet leads with the front when the asked side is '
+      'random', (tester) async {
+    final cardId = await seedReviewedCard(tester, sampleNow);
+    await tester.runAsync(() async {
+      final card = await CardRepository(database).findCard(cardId);
+      await GroupRepository(database)
+          .setAskedSides(card!.groupId, AskedSides.random);
+    });
+    await pumpSheet(tester, cardId);
+    expect(find.text('Peru'), findsOneWidget);
+    expect(find.text('Lima'), findsNothing);
+  });
 
   for (final (brightness, suffix) in [
     (Brightness.light, ''),

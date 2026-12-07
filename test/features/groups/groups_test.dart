@@ -504,6 +504,49 @@ void main() {
     expect(find.text('Lima'), findsOneWidget);
   });
 
+  for (final (askedSides, leads) in [
+    (AskedSides.front, 'Peru'),
+    (AskedSides.back, 'Lima'),
+    (AskedSides.random, 'Peru'),
+  ]) {
+    testScreen(
+      'the group page leads with the ${leads == 'Peru' ? 'front' : 'back'} '
+      'when the asked side is ${askedSides.name}',
+      (tester) async {
+        await seed(tester);
+        await tester.runAsync(
+          () => samples.groups.setAskedSides(capitalsId, askedSides),
+        );
+        await pumpScreen(
+          tester,
+          GroupDetailScreen(groupId: capitalsId),
+          overrides: screenOverrides(database, sampleNow),
+        );
+        final other = leads == 'Peru' ? 'Lima' : 'Peru';
+        expect(
+          tester.getTopLeft(find.text(leads)).dy,
+          lessThan(tester.getTopLeft(find.text(other)).dy),
+        );
+      },
+    );
+  }
+
+  testScreen('"Hide the back" keeps the asked face alone when the back is '
+      'asked', (tester) async {
+    await seed(tester);
+    await tester.runAsync(() async {
+      await samples.groups.setAskedSides(capitalsId, AskedSides.back);
+      await samples.groups.setBackHidden(capitalsId, hidden: true);
+    });
+    await pumpScreen(
+      tester,
+      GroupDetailScreen(groupId: capitalsId),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    expect(find.text('Lima'), findsOneWidget);
+    expect(find.text('Peru'), findsNothing);
+  });
+
   testScreen('"Distill" opens the activation of the distillation', (
     tester,
   ) async {

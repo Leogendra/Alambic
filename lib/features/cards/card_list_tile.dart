@@ -1,18 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/alambic_colors.dart';
+import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import 'card_image.dart';
 import 'card_status_formatter.dart';
 
-/// A card in a list: its front, its back unless [showBack] is off, and where
-/// it stands ("4 d", "learned"), in accent when it is a date. A front image
-/// shows as a thumbnail; a face without text reads "Image".
+/// A card in a list: the face it leads with ([side]), the other face under it
+/// unless [showBack] is off, and where it stands ("4 d", "learned"), in
+/// accent when it is a date. The image of the leading face shows as a
+/// thumbnail; a face without text reads "Image".
 class CardListTile extends StatelessWidget {
   const CardListTile({
     required this.card,
     required this.formatter,
     required this.onTap,
+    this.side = CardSide.front,
     this.mark,
     this.showStanding = true,
     this.showBack = true,
@@ -23,7 +26,10 @@ class CardListTile extends StatelessWidget {
   final CardStatusFormatter formatter;
   final VoidCallback onTap;
 
-  /// Whether to show the back under the front.
+  /// The face on the first line, the other one being the second.
+  final CardSide side;
+
+  /// Whether to show the face that is not [side] under it.
   final bool showBack;
 
   /// Whether to say where the card stands; a [mark] is shown regardless.
@@ -38,17 +44,18 @@ class CardListTile extends StatelessWidget {
     final colors = AlambicColors.of(context);
     final highlighted = mark == null && formatter.hasDate(card);
     final imageOnly = formatter.strings.cardImageOnly;
-    final back = card.backText ?? imageOnly;
-    final frontImage = card.frontImagePath;
+    final leading = card.face(side);
+    final second = card.face(side.opposite).text ?? imageOnly;
+    final leadingImage = leading.imagePath;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            if (frontImage != null) ...[
+            if (leadingImage != null) ...[
               CardImage.stored(
-                frontImage,
+                leadingImage,
                 width: 44,
                 height: 44,
                 fit: BoxFit.cover,
@@ -62,7 +69,7 @@ class CardListTile extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(
-                    card.frontText ?? imageOnly,
+                    leading.text ?? imageOnly,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -72,7 +79,7 @@ class CardListTile extends StatelessWidget {
                   ),
                   if (showBack)
                     Text(
-                      back,
+                      second,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

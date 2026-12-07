@@ -53,9 +53,11 @@ The session is also a pre-test of the [queue](../lexicon.md#queue): a pending ca
 
 The asked sides of a group decide which face each display of its cards asks (session, notification, typed answer): "Front", the default; "Back", answered with the front; or "Random", the front or the back, one chance in two, drawn again at every display. The progression of the card is the same whichever face is asked. The option is set in the group settings.
 
+The card lists of the group page and the [card sheet](3-cards.md#card-sheet) follow it too, since they have no display to draw for: they lead with the back when the group asks the back, and with the front otherwise, "Random" included. The other face comes second.
+
 ### Hiding the backs
 
-The group page has a "Hide the back" button, which becomes "Show the back" once pressed (`CardGroup.backHidden`, stored with the group). While the backs are hidden, the card lists of the group page show the front of each card alone. Nothing else changes: the card sheet, the search results, sessions and notifications still show the backs, the stored cards are untouched, and the [asked sides](#asked-sides) are independent.
+The group page has a "Hide the back" button, which becomes "Show the back" once pressed (`CardGroup.backHidden`, stored with the group). While the backs are hidden, the card lists of the group page show the leading face of each card alone, the front unless the group [asks the back](#asked-sides), in which case the second line that goes away is the front. Nothing else changes: the card sheet, the search results, sessions and notifications are unchanged, and the stored cards are untouched.
 
 ### Sequence end and typed answer
 
@@ -90,7 +92,8 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - [x] "Review all" asks the due cards first, then the other introduced cards, then the pending ones, all but the due ones as bonus reviews, and leaves acquired cards out.
 - [x] In "Review all", a pending card answered "Again" goes to the head of the queue at once, the last one missed first.
 - [x] The asked sides are chosen from the group settings: front, back or random.
-- [x] "Hide the back" on a group page hides the back line of every card of its lists, and "Show the back" brings it back; the card sheet, the search and the sessions are unchanged.
+- [x] The group page lists lead with the back when the group asks the back, with the front when it asks the front or at random; "Hide the back" then leaves the leading face alone.
+- [x] "Hide the back" on a group page hides the second line of every card of its lists, and "Show the back" brings it back; the card sheet, the search and the sessions are unchanged.
 - [x] A group is created, renamed, changes preset; a new group follows the global preset of the moment.
 - [x] "New" creates an empty group named by the user, or a sample group in any of its languages, whatever the language of the app, then opens it; a sample group whose name is already taken opens that group unchanged.
 - [x] Deleting a group deletes its cards and their history.
@@ -105,7 +108,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - The order of "Review all" is tested as pure logic (due, introduced, pending, acquired), then on the group page, down to the session it opens.
 - Raising a missed pending card is tested on an in-memory database with the queue as the distillation reads it: one card, several, a correct answer, a forced bonus, a card added afterwards, the next introduction; and through a session left after one answer.
 - The group service is tested for creation, renaming, refusal of an empty name, the asked sides, the hiding of the backs, the end of sequence (the cards past their last step, switched in both directions) and deletion with its cards.
-- The tab (list with a distilled group, with a paused distillation, and search), the group page and its settings are covered by screen tests with a capture on a sample data set, with a fixed clock; the group page (all three sections) and its settings in light and dark theme. The section titles and the "next" mark are checked on the page, and the acquired section is unfolded and folded again by touch. The queue is driven by touch, read back from the database each time: a long press dragged to the head, the head and end buttons of the reordering mode (captured in light and dark theme), a shuffle cancelled then confirmed with a seeded random generator, the "next" mark after each move, and the place of the title buttons on a group without card in progress. The settings screen is driven to change the asked sides and the typed answer, read back from the database. "New" is driven on the tab, read back from the database: the choices offered (captured), an empty group named, a sample group in another language than the app created and opened, and a sample group whose name is taken opened unchanged.
+- The tab (list with a distilled group, with a paused distillation, and search), the group page and its settings are covered by screen tests with a capture on a sample data set, with a fixed clock; the group page (all three sections) and its settings in light and dark theme. The section titles and the "next" mark are checked on the page, and the acquired section is unfolded and folded again by touch. The queue is driven by touch, read back from the database each time: a long press dragged to the head, the head and end buttons of the reordering mode (captured in light and dark theme), a shuffle cancelled then confirmed with a seeded random generator, the "next" mark after each move, and the place of the title buttons on a group without card in progress. The settings screen is driven to change the asked sides and the typed answer, read back from the database. The leading face of the page is checked for each asked side. "New" is driven on the tab, read back from the database: the choices offered (captured), an empty group named, a sample group in another language than the app created and opened, and a sample group whose name is taken opened unchanged.
 
 ## File mapping
 

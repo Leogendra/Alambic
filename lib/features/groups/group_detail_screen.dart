@@ -12,6 +12,7 @@ import '../../application/groups/group_sections.dart';
 import '../../application/clock.dart';
 import '../../application/reviews/whole_group_review.dart';
 import '../../application/scheduling/scheduling_providers.dart';
+import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/add_cards_button.dart';
@@ -125,6 +126,7 @@ class _GroupBody extends ConsumerWidget {
                 sections: sections,
                 reordering: reordering,
                 onReorderingChanged: onReorderingChanged,
+                side: summary.group.askedSides.shownSide,
                 showBack: !summary.group.backHidden,
                 distilling:
                     ref.watch(groupDistillationProvider(summary.groupId)) !=
@@ -172,6 +174,7 @@ class _CardSections extends ConsumerWidget {
     required this.sections,
     required this.reordering,
     required this.onReorderingChanged,
+    required this.side,
     required this.showBack,
     required this.distilling,
     required this.reviewAll,
@@ -180,6 +183,7 @@ class _CardSections extends ConsumerWidget {
   final GroupSections sections;
   final bool reordering;
   final ValueChanged<bool> onReorderingChanged;
+  final CardSide side;
   final bool showBack;
   final bool distilling;
   final Widget? reviewAll;
@@ -219,6 +223,7 @@ class _CardSections extends ConsumerWidget {
             reordering: reordering,
             onReorderingChanged: onReorderingChanged,
             formatter: formatter,
+            side: side,
             showBack: showBack,
             distilling: distilling,
             reviewAll: sections.ongoing.isEmpty ? reviewAll : null,
@@ -253,6 +258,7 @@ class _CardSections extends ConsumerWidget {
         CardListTile(
           card: card,
           formatter: formatter,
+          side: side,
           showBack: showBack,
           onTap: () => openCard(context, card.id),
         ),

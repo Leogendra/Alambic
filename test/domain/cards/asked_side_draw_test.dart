@@ -33,6 +33,12 @@ void main() {
     expect(sides, contains(CardSide.back));
   });
 
+  test('lists lead with the back only when the back is always asked', () {
+    expect(AskedSides.front.shownSide, CardSide.front);
+    expect(AskedSides.back.shownSide, CardSide.back);
+    expect(AskedSides.random.shownSide, CardSide.front);
+  });
+
   test('the answer is the face opposite the asked one', () {
     expect(CardSide.front.opposite, CardSide.back);
     expect(CardSide.back.opposite, CardSide.front);

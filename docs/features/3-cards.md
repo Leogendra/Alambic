@@ -46,7 +46,7 @@ Cards are created in a single transaction, in the order shown, at the end of the
 
 ### Where a card stands
 
-No status and no step is shown. A list shows each card's front, its back below, and on the right where it stands:
+No status and no step is shown. A list shows each card's leading face, the other one below ([Feature 4](4-groups.md#asked-sides)), and on the right where it stands:
 
 - the time left before it is due, in days up to 29 ("1 d", "3 d"), then rounded to the month ("3 mo") and, from 365 days, to the year ("2 yr"), or "Due"; it is in the accent colour;
 - "waiting" or "learned" for a card without a next date.
@@ -55,7 +55,7 @@ No status and no step is shown. A list shows each card's front, its back below, 
 
 Touching a card in a list opens its sheet. The top bar gives the name of the group, the edit button, which opens the card editor, and a menu whose only entry deletes the card after a confirmation. Below come three panels, and "Review now" stays at the bottom of the screen.
 
-The first panel shows the front. The back is hidden behind "Show the answer", so that the sheet does not give the answer away before a review; touching it shows the back until the sheet is left. Nothing is recorded.
+The first panel shows the face the group [asks](../lexicon.md#asked-sides): the front, or the back when the group asks the back ("Random" shows the front). The other face is hidden behind "Show the answer", so that the sheet does not give the answer away before a review; touching it shows that face until the sheet is left. Nothing is recorded.
 
 The second panel says where the card stands, in one line and a detail:
 
@@ -92,7 +92,7 @@ Every operation that touches due dates or the queue notifies the notification pl
 - [x] The bulk-add separator is editable; changing it rereads every line.
 - [x] The step sheet puts a card at any step of its preset, at the end of its sequence, or back at the end of its queue after a confirmation; a step counts from now, a pending card chosen a step is introduced, and no history entry is written.
 - [x] Lists show the time left in days, months or years, in accent, or "waiting", "learned": no status and no step.
-- [x] The card sheet hides the back until "Show the answer", says when the card comes back or why it does not, shows the track of its steps with the remanence as a dot, and its last "Correct" and "Again".
+- [x] The card sheet leads with the face its group asks (the front, unless the back is asked) and hides the other until "Show the answer", says when the card comes back or why it does not, shows the track of its steps with the remanence as a dot, and its last "Correct" and "Again".
 - [x] A pending card shows its rank in the queue and when it should come out, or why no date can be given, and moves to the head or the end of the queue.
 - [x] "Review now" stays at the bottom and opens a one-card session, a bonus review when the card is not due; a pending card keeps its place; the answer comes back to the sheet without the end screen.
 

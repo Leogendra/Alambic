@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../application/distillation/distillation_providers.dart';
 import '../../application/randomness.dart';
+import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
@@ -25,6 +26,7 @@ class QueueSection extends ConsumerStatefulWidget {
     required this.reordering,
     required this.onReorderingChanged,
     required this.formatter,
+    required this.side,
     required this.showBack,
     required this.distilling,
     this.reviewAll,
@@ -39,6 +41,9 @@ class QueueSection extends ConsumerStatefulWidget {
   final bool reordering;
   final ValueChanged<bool> onReorderingChanged;
   final CardStatusFormatter formatter;
+
+  /// The face the rows lead with.
+  final CardSide side;
   final bool showBack;
 
   /// Whether the group distills; only then is the head of the queue marked
@@ -155,6 +160,7 @@ class _QueueSectionState extends ConsumerState<QueueSection> {
           if (widget.reordering)
             _CompactRow(
               card: card,
+              side: widget.side,
               index: index,
               onHead: index == 0 ? null : () => _move(cards, card, 0),
               onEnd: index == cards.length - 1
@@ -165,6 +171,7 @@ class _QueueSectionState extends ConsumerState<QueueSection> {
             CardListTile(
               card: card,
               formatter: widget.formatter,
+              side: widget.side,
               showBack: widget.showBack,
               mark: widget.distilling && index == 0
                   ? strings.groupNextCard
@@ -235,18 +242,20 @@ class _QueueSectionState extends ConsumerState<QueueSection> {
   );
 }
 
-/// A card of the queue while reordering: its front alone, the buttons that
-/// send it to the head or the end, off where it already is, and the handle
-/// that drags it at once.
+/// A card of the queue while reordering: its leading face alone, the buttons
+/// that send it to the head or the end, off where it already is, and the
+/// handle that drags it at once.
 class _CompactRow extends StatelessWidget {
   const _CompactRow({
     required this.card,
+    required this.side,
     required this.index,
     required this.onHead,
     required this.onEnd,
   });
 
   final Flashcard card;
+  final CardSide side;
   final int index;
   final VoidCallback? onHead;
   final VoidCallback? onEnd;
@@ -259,7 +268,7 @@ class _CompactRow extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            card.frontText ?? strings.cardImageOnly,
+            card.face(side).text ?? strings.cardImageOnly,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),

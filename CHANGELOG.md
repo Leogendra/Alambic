@@ -7,6 +7,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 ### Fixed
 
 - Skipping the welcome screens no longer creates the sample group. It stays available from "New" in the Groups tab.
+- With the asked side set to "Back", the group page and the card sheet now lead with the back and keep the front for the answer. "Random" still leads with the front.
 
 ## [1.1.1] - 2026-11-29
 

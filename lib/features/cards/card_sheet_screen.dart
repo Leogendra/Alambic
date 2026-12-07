@@ -10,6 +10,7 @@ import '../../application/notifications/guard_providers.dart';
 import '../../application/presets/preset_providers.dart';
 import '../../application/scheduling/scheduling_providers.dart';
 import '../../domain/cards/card_face.dart';
+import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/groups/sequence_end.dart';
 import '../../domain/presets/preset.dart';
@@ -54,7 +55,8 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
         dailySlot == null) {
       return Scaffold(appBar: AppBar());
     }
-    final groupName = ref.watch(groupProvider(card.groupId)).value?.name ?? '';
+    final group = ref.watch(groupProvider(card.groupId)).value;
+    final groupName = group?.name ?? '';
     final preset = catalog.presetForGroup(card.groupId);
     final end = catalog.sequenceEndForGroup(card.groupId);
     return Scaffold(
@@ -95,6 +97,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
         children: [
           _FacesPanel(
             card: card,
+            side: group?.askedSides.shownSide ?? CardSide.front,
             backRevealed: _backRevealed,
             onReveal: () => setState(() => _backRevealed = true),
           ),
@@ -225,16 +228,18 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
       false;
 }
 
-/// The front, then the back under a divider, hidden behind "Show the
-/// answer" until [backRevealed].
+/// The face the group asks ([side]), then the other one under a divider,
+/// hidden behind "Show the answer" until [backRevealed].
 class _FacesPanel extends StatelessWidget {
   const _FacesPanel({
     required this.card,
+    required this.side,
     required this.backRevealed,
     required this.onReveal,
   });
 
   final Flashcard card;
+  final CardSide side;
   final bool backRevealed;
   final VoidCallback onReveal;
 
@@ -252,10 +257,14 @@ class _FacesPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _face(strings.cardFront, card.front, colors),
+          _face(_label(side, strings), card.face(side), colors),
           Divider(height: 1, color: colors.divider),
           if (backRevealed)
-            _face(strings.cardBack, card.back, colors)
+            _face(
+              _label(side.opposite, strings),
+              card.face(side.opposite),
+              colors,
+            )
           else
             InkWell(
               onTap: onReveal,
@@ -268,7 +277,7 @@ class _FacesPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 10,
                   children: [
-                    _label(strings.cardBack, colors),
+                    _faceLabel(_label(side.opposite, strings), colors),
                     Row(
                       spacing: 8,
                       children: [
@@ -304,7 +313,7 @@ class _FacesPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        _label(label, colors),
+        _faceLabel(label, colors),
         if (face.hasText)
           Text(
             face.text!,
@@ -319,7 +328,12 @@ class _FacesPanel extends StatelessWidget {
     ),
   );
 
-  Widget _label(String label, AlambicColors colors) => Text(
+  String _label(CardSide side, AppLocalizations strings) => switch (side) {
+    CardSide.front => strings.cardFront,
+    CardSide.back => strings.cardBack,
+  };
+
+  Widget _faceLabel(String label, AlambicColors colors) => Text(
     label.toUpperCase(),
     style: TextStyle(
       fontSize: 12,

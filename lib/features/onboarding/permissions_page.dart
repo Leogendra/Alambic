@@ -8,6 +8,7 @@ import '../../application/notifications/notification_providers.dart';
 import '../../domain/notifications/reminder_settings.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../settings/quiet_hours_notice.dart';
 import 'onboarding_page.dart';
 
 /// Third screen: a card notification as it arrives, the time of the
@@ -17,7 +18,8 @@ import 'onboarding_page.dart';
 /// Exact alarms are allowed from a system settings page, opened only while
 /// they are refused; the screen moves on without waiting for the user to
 /// come back from it. A time picked is written at once into the schedule of
-/// the app, so that "Skip" keeps it.
+/// the app, so that "Skip" keeps it. The time shown is the one saved, and a
+/// notice says when it falls in the quiet hours.
 class PermissionsPage extends ConsumerStatefulWidget {
   const PermissionsPage({required this.onNext, super.key});
 
@@ -28,20 +30,19 @@ class PermissionsPage extends ConsumerStatefulWidget {
 }
 
 class _PermissionsPageState extends ConsumerState<PermissionsPage> {
-  ClockTime _time = ReminderSettings.defaults.fixedTime;
   bool _isAsking = false;
 
-  Future<void> _pickTime() async {
+  Future<void> _pickTime(ClockTime current) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: _time.hour, minute: _time.minute),
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
     );
     if (picked == null) {
       return;
     }
-    final time = ClockTime(picked.hour, picked.minute);
-    setState(() => _time = time);
-    await ref.read(notificationSettingsServiceProvider).setFixedTime(time);
+    await ref
+        .read(notificationSettingsServiceProvider)
+        .setFixedTime(ClockTime(picked.hour, picked.minute));
   }
 
   Future<void> _allow() async {
@@ -59,6 +60,8 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final reminders =
+        ref.watch(reminderSettingsProvider).value ?? ReminderSettings.defaults;
     return OnboardingPage(
       step: 2,
       title: strings.onboardingPermissionsTitle,
@@ -72,12 +75,18 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 32,
         children: [
-          _ActionRow(
-            icon: Icons.schedule,
-            title: strings.onboardingTime,
-            hint: strings.onboardingTimeHint,
-            value: '$_time',
-            onTap: _pickTime,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ActionRow(
+                icon: Icons.schedule,
+                title: strings.onboardingTime,
+                hint: strings.onboardingTimeHint,
+                value: '${reminders.dailySlot}',
+                onTap: () => _pickTime(reminders.dailySlot),
+              ),
+              QuietHoursNotice(reminders),
+            ],
           ),
           _ActionRow(
             title: strings.testNotification,

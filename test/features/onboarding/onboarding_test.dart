@@ -10,6 +10,10 @@ import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/preferences/interface_settings.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
+import 'package:alambic/data/repositories/notification_settings_repository.dart';
+import 'package:alambic/domain/notifications/notification_guards.dart';
+import 'package:alambic/domain/notifications/reminder_settings.dart';
+import 'package:alambic/domain/scheduling/clock_time.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/onboarding/onboarding_screen.dart';
 
@@ -334,6 +338,34 @@ void main() {
       tester,
       find.byType(OnboardingScreen),
       'onboarding_permissions_french',
+    );
+    await expectNoOverflow(tester);
+  });
+
+  testScreen('the reminders screen shows the saved time and flags a time in '
+      'the quiet hours', (tester) async {
+    await tester.runAsync(() async {
+      final repository = NotificationSettingsRepository(database);
+      await repository.saveGuards(
+        NotificationGuards.defaults.copyWith(quietHoursEnabled: true),
+      );
+      await repository.saveReminderSettings(
+        ReminderSettings.defaults.copyWith(fixedTime: const ClockTime(7, 0)),
+      );
+    });
+    await pumpScreen(tester, const OnboardingScreen(), overrides: overrides());
+    await tapAndSettle(tester, find.text(l10n.onboardingNext));
+    await waitForSampleCards(tester);
+    await tapAndSettle(tester, find.text(l10n.onboardingNext));
+    expect(find.text('07:00'), findsOneWidget);
+    expect(
+      find.text('07:00 falls in Do not disturb: reminders arrive at 08:00.'),
+      findsOneWidget,
+    );
+    await captureShot(
+      tester,
+      find.byType(OnboardingScreen),
+      'onboarding_quiet_warning',
     );
     await expectNoOverflow(tester);
   });

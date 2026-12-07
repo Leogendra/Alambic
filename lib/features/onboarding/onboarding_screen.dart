@@ -17,9 +17,10 @@ import 'welcome_page.dart';
 /// The four welcome screens of the first launch: the principle, the
 /// distillation, the notification permissions with the reminder time, and
 /// the sample group.
-/// Going through them, or skipping them from any screen, creates the sample
-/// group, named in the language of the app, and opens the app for good. The
-/// onboarding being shown once, so is the group created.
+/// Going through them creates the sample group, named in the language of the
+/// app, and opens the app for good. Skipping them from any screen opens the
+/// app without creating it. The onboarding being shown once, so is the group
+/// created.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -46,14 +47,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     languageCode: Localizations.localeOf(context).languageCode,
   );
 
-  /// Creates the sample group, or finds the one a previous onboarding made,
-  /// to be opened by the tabs when [openGroup].
+  /// Ends the onboarding. When [openGroup], creates the sample group, or finds
+  /// the one a previous onboarding made, for the tabs to open.
   Future<void> _finish({required bool openGroup}) async {
     setState(() => _isFinishing = true);
-    final groupId = await ref
-        .read(sampleGroupServiceProvider)
-        .createOrFind(_edition, name: editionGroupName(_edition));
     if (openGroup) {
+      final groupId = await ref
+          .read(sampleGroupServiceProvider)
+          .createOrFind(_edition, name: editionGroupName(_edition));
       ref.read(firstGroupProvider.notifier).remember(groupId);
     }
     await ref.read(interfaceSettingsProvider.notifier).completeOnboarding();

@@ -5,9 +5,9 @@ import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'onboarding_page.dart';
 
-/// Last screen: the sample group the app creates when the onboarding ends,
-/// with its number of cards and its first card. "Get started" then opens
-/// its page; "Skip", at the top of the screen, the tabs.
+/// Last screen: the sample group the app creates on "Get started", with its
+/// number of cards and its first card. "Get started" then opens its page;
+/// "Skip", at the top of the screen, opens the tabs without creating it.
 class SampleGroupPage extends StatelessWidget {
   const SampleGroupPage({
     required this.name,

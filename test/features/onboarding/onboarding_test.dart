@@ -147,14 +147,14 @@ void main() {
     expect(find.byType(GroupDetailScreen), findsOneWidget);
   });
 
-  testScreen('"Skip" opens the tabs, the sample group created all the same', (
+  testScreen('"Skip" opens the tabs without creating the sample group', (
     tester,
   ) async {
     await pumpApp(tester);
     await reachSampleGroup(tester);
     await finishWith(tester, l10n.onboardingSkip);
 
-    expect(await groupNames(tester), ['Capitals']);
+    expect(await groupNames(tester), isEmpty);
     expect(store.saved.onboardingDone, isTrue);
     expect(find.byType(MainShell), findsOneWidget);
     expect(find.byType(GroupDetailScreen), findsNothing);
@@ -166,7 +166,7 @@ void main() {
     await pumpApp(tester);
     await finishWith(tester, l10n.onboardingSkip);
 
-    expect(await groupNames(tester), ['Capitals']);
+    expect(await groupNames(tester), isEmpty);
     expect(store.saved.onboardingDone, isTrue);
     expect(presenter.notificationPermissionRequests, 0);
     expect(find.byType(MainShell), findsOneWidget);
@@ -229,7 +229,7 @@ void main() {
     await waitForSampleCards(tester);
     await tapAndSettle(tester, find.text('Suivant'));
     await tapAndSettle(tester, find.text('Autoriser les notifications'));
-    await finishWith(tester, 'Passer');
+    await finishWith(tester, 'Ouvrir le groupe');
 
     expect(await groupNames(tester), ['Capitales']);
     final cards = await tester.runAsync(
@@ -242,7 +242,7 @@ void main() {
       'its deletion, does not create it again', (tester) async {
     await pumpApp(tester);
     await reachSampleGroup(tester);
-    await finishWith(tester, l10n.onboardingSkip);
+    await finishWith(tester, l10n.onboardingGetStarted);
     final groupId = (await tester.runAsync(
       () => GroupRepository(database).watchAll().first,
     ))!.single.id;
@@ -253,6 +253,8 @@ void main() {
       ).groups.delete(groupId),
     );
 
+    // A new launch: the group page "Get started" opened is gone with the app.
+    await tester.pumpWidget(const SizedBox());
     await pumpApp(tester, onboardingDone: store.saved.onboardingDone);
     expect(find.byType(MainShell), findsOneWidget);
     expect(await groupNames(tester), isEmpty);

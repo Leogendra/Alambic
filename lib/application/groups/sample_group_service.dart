@@ -5,9 +5,9 @@ import '../cards/card_draft.dart';
 import '../cards/card_service.dart';
 import 'group_service.dart';
 
-/// Creates the groups of example cards shipped with the app, at the end of
-/// the onboarding or from "New" in the Groups tab. Such a group is an
-/// ordinary group afterwards.
+/// Creates the groups of example cards shipped with the app, on "Get started"
+/// at the end of the onboarding or from "New" in the Groups tab. Such a group
+/// is an ordinary group afterwards.
 class SampleGroupService {
   const SampleGroupService({
     required this._groups,

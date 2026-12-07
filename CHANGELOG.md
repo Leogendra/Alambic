@@ -2,6 +2,12 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Skipping the welcome screens no longer creates the sample group. It stays available from "New" in the Groups tab.
+
 ## [1.1.1] - 2026-11-29
 
 ### Changed

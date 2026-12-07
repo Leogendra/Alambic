@@ -1,6 +1,6 @@
 # Feature 10 — Onboarding
 
-Status: implemented (2026-11-25)
+Status: implemented (2026-12-07)
 
 ## Goal
 
@@ -21,7 +21,7 @@ The four screens follow each other with a button at the bottom, under a row of d
    The button of the screen, "Allow notifications", asks for the notification permission (the Android 13 dialog), then opens the system page of exact alarms when they are refused, and moves on to the next screen without waiting for the user to come back from it. Both can be refused: the app still works, with Settings offering both again ([Feature 7](7-notifications.md#exact-alarms-restarts-and-permissions)).
 4. **A group to get started**: the sample group, with its number of cards and its first card ("Afghanistan → Kabul"), and "197 capitals are waiting".
 
-"Get started" on the last screen, or "Skip" on any screen, creates the sample group, marks the onboarding as done and opens the tabs. "Skip" leaves the user on Home, without asking the permissions when they were not reached. "Get started" opens the page of the group above the tabs. Activating the distillation introduces its first card the same day, at the [daily slot](../lexicon.md#daily-slot) or right away when the slot has passed ([Feature 8](8-distillation.md)). The group to open is handed to the tabs by a notifier (`firstGroupProvider`), which forgets it once opened.
+"Get started" on the last screen creates the sample group, marks the onboarding as done and opens the tabs, with the page of the group above them. "Skip" on any screen marks the onboarding as done and leaves the user on Home, with no group created and without asking the permissions when they were not reached. Activating the distillation introduces its first card the same day, at the [daily slot](../lexicon.md#daily-slot) or right away when the slot has passed ([Feature 8](8-distillation.md)). The group to open is handed to the tabs by a notifier (`firstGroupProvider`), which forgets it once opened.
 
 ### Sample group
 
@@ -29,7 +29,7 @@ A sample group is a group of example cards shipped with the app. There is one so
 
 Two places create one:
 
-- the end of the onboarding, which creates the capitals in the language of the app at that moment. A later change of language does not translate them. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion.
+- "Get started" at the end of the onboarding, which creates the capitals in the language of the app at that moment. A later change of language does not translate them. "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion.
 - "New" in the Groups tab, which offers every sample group in each of its languages, whatever the language of the app ([Feature 4](4-groups.md#groups-tab)). This is how a user gets a sample group back after deleting it, or gets it in another language.
 
 A sample group is named in its own language. When a group already bears that name, it is opened as it is, cards untouched, instead of being created a second time. Once created, it is an ordinary group, which can be renamed or deleted.
@@ -50,7 +50,7 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 - [x] The second screen shows the number of cards of the sample group.
 - [x] The third screen asks for notifications, then for exact alarms only while they are refused, with a single button, and sets the fixed time of the app's schedule.
 - [x] "Test notification" shows at once a card notification tied to no card, after asking for notifications; refused, it shows nothing.
-- [x] The last screen shows the sample group; "Get started" creates it, with its 197 cards pending in order, named and written in the language of the app, and opens the group page with "Distill" pointed out. "Skip", from any screen, creates it too and opens Home.
+- [x] The last screen shows the sample group; "Get started" creates it, with its 197 cards pending in order, named and written in the language of the app, and opens the group page with "Distill" pointed out. "Skip", from any screen, creates no group and opens Home.
 - [x] "Back" returns to the previous screen, from the second one on.
 - [x] The sample group is created once: a later launch does not create it again, even after its deletion.
 - [x] When the onboarding is replayed, finishing it opens the group already named like the sample group, with its cards untouched, instead of creating a second one.
@@ -58,7 +58,7 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 
 ## Test strategy
 
-- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, the sample group created with the group page opened, skip from the first and the last screen, back, the French name, no new group at a later launch after its deletion, and the preference saved at the end.
+- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, the sample group created with the group page opened, skip from the first and the last screen creating no group, back, the French name, no new group at a later launch after its deletion, and the preference saved at the end.
 - The sample group's cards and what its creation stores (order, pending, preset, back, no distillation) are tested on the service, over the asset files themselves, every language of the catalog included.
 - The time given to the presets is tested on the preset service: fixed-time presets move, time-range presets do not.
 - Each screen is covered by a screen test with a capture in English, the first one in dark theme too and the reminders screen in French too.

@@ -2,12 +2,11 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - To be released
+## [1.2.1] - To be released
 
 ### Added
 
 - A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.
-- With "Do not disturb" on, the Schedule screen says when the reminder time falls inside it and at what time those reminders arrive.
 - "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped reminder for every group.
 
 ### Changed
@@ -15,6 +14,15 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - Notifications now come in a random order, which changes every day, group after group, instead of the order in which the cards were created. "Start here" chains the cards in that order too.
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.
 - Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
+
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- With "Do not disturb" on, the Schedule screen says when the reminder time falls inside it and at what time those reminders arrive.
+
+### Changed
+
 - New installs start with "Do not disturb" off, "Prioritize reviews" off on a new distillation, "After the last step" set to "Learned" in a new group instead of remanence, and notifications merged into one beyond 10 at the same moment instead of 5. "Cards per day" now brings that many cards a day unless "Prioritize reviews" is turned on. Settings already saved are kept.
 
 ### Fixed

@@ -16,6 +16,8 @@ class BackupMigration {
   static final Map<int, _Tables Function(_Tables)> _steps = {
     // Only column defaults changed: the rows are the same.
     1: (tables) => tables,
+    // The grouped reminders lost their choice of action.
+    2: (tables) => _withoutColumn(tables, 'app_settings', 'grouped_action'),
   };
 
   /// [contents] brought to schema [to]. A backup of a later schema, or of a
@@ -38,4 +40,14 @@ class BackupMigration {
       images: contents.images,
     );
   }
+
+  static _Tables _withoutColumn(_Tables tables, String table, String column) =>
+      {
+        for (final MapEntry(key: name, value: rows) in tables.entries)
+          name: name == table
+              ? [
+                  for (final row in rows) {...row}..remove(column),
+                ]
+              : rows,
+      };
 }

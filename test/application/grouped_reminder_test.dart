@@ -8,7 +8,6 @@ import 'package:alambic/application/reviews/review_providers.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
-import 'package:alambic/domain/notifications/grouped_reminder_action.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
@@ -37,12 +36,11 @@ void main() {
   });
 
   /// Switches the app to grouped reminders.
-  Future<void> groupReminders(GroupedReminderAction action) async {
+  Future<void> groupReminders() async {
     final settings = NotificationSettingsRepository(database);
     await settings.saveReminderSettings(
       (await settings.loadReminderSettings()).copyWith(
         notificationMode: NotificationMode.grouped,
-        groupedAction: action,
       ),
     );
   }
@@ -56,12 +54,11 @@ void main() {
       NotificationActionHandlerTester(harness);
 
   test('announces the due cards of a group in a single reminder', () async {
-    await groupReminders(GroupedReminderAction.openApp);
+    await groupReminders();
     await dispatchAt(DateTime(2026, 11, 10, 12));
     final reminder = harness.presenter.groupReminders[capitals]!;
     expect(reminder.groupName, 'Capitals');
     expect(reminder.count, 4);
-    expect(reminder.chain, isFalse);
     expect(reminder.alert, isTrue);
     // Every group has its reminder, no card is notified on its own.
     expect(harness.presenter.groupReminders, hasLength(3));
@@ -69,7 +66,7 @@ void main() {
   });
 
   test('refreshes the count after an answer in the app, then closes', () async {
-    await groupReminders(GroupedReminderAction.openApp);
+    await groupReminders();
     await dispatchAt(DateTime(2026, 11, 10, 12));
     final due = [
       for (final card in await CardRepository(
@@ -92,12 +89,11 @@ void main() {
 
   group('chained in the notification', () {
     setUp(() async {
-      await groupReminders(GroupedReminderAction.chainInNotification);
+      await groupReminders();
       await dispatchAt(DateTime(2026, 11, 10, 12));
     });
 
     test('offers to start, then asks each card in turn', () async {
-      expect(harness.presenter.groupReminders[capitals]!.chain, isTrue);
       await handler().start(capitals);
       expect(harness.presenter.groupReminders, isNot(contains(capitals)));
       final first = handler().chained(capitals);

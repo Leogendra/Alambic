@@ -197,7 +197,6 @@ void main() {
           key: GroupReminderKey(4),
           groupName: 'Capitals',
           count: 5,
-          chain: false,
           alert: true,
         ),
       ),
@@ -258,7 +257,6 @@ void main() {
         key: GroupReminderKey(5),
         groupName: 'Spanish',
         count: 5,
-        chain: true,
         alert: true,
       ),
     );
@@ -312,7 +310,6 @@ void main() {
             key: GroupReminderKey(4),
             groupName: 'Capitals',
             count: 5,
-            chain: false,
             alert: true,
           ),
         ),
@@ -346,7 +343,6 @@ void main() {
       key: GroupReminderKey(4),
       groupName: 'Capitals',
       count: 5,
-      chain: false,
       alert: true,
     );
     expect(texts.groupReminderTitle(reminder), 'Capitals: 5 cards to review');

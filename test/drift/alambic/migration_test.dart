@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -168,6 +169,67 @@ void main() {
         )..where((row) => row.name.equals('Spanish'))).getSingle();
         expect(created.afterLastStep, 'acquired');
         expect(created.remanenceInterval, 'sixMonths');
+      },
+    );
+  });
+
+  test('v2 to v3 drops the grouped reminder action and keeps the other '
+      'settings', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AlambicDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.presets,
+          const v2.PresetsData(
+            id: 1,
+            name: 'Standard',
+            intervals: '[]',
+            failureBehavior: 'stepBack',
+          ),
+        );
+        batch.insert(
+          oldDb.appSettings,
+          const v2.AppSettingsData(
+            id: 1,
+            globalPresetId: 1,
+            scheduleKind: 'timeRange',
+            fixedTime: 13 * 60,
+            rangeStart: 8 * 60,
+            rangeEnd: 17 * 60,
+            notificationMode: 'grouped',
+            groupedAction: 'chainInNotification',
+            smoothDueDates: 1,
+            quietHoursEnabled: 1,
+            quietStart: 23 * 60,
+            quietEnd: 7 * 60,
+            autoGroupEnabled: 0,
+            autoGroupThreshold: 5,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(
+          await newDb.select(newDb.appSettings).getSingle(),
+          const v3.AppSettingsData(
+            id: 1,
+            globalPresetId: 1,
+            scheduleKind: 'timeRange',
+            fixedTime: 13 * 60,
+            rangeStart: 8 * 60,
+            rangeEnd: 17 * 60,
+            notificationMode: 'grouped',
+            smoothDueDates: 1,
+            quietHoursEnabled: 1,
+            quietStart: 23 * 60,
+            quietEnd: 7 * 60,
+            autoGroupEnabled: 0,
+            autoGroupThreshold: 5,
+          ),
+        );
       },
     );
   });

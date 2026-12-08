@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/notifications/grouped_reminder_action.dart';
 import '../../../domain/notifications/notification_mode.dart';
 import '../../../domain/notifications/schedule_kind.dart';
 import '../converters/clock_time_converter.dart';
@@ -29,9 +28,6 @@ class AppSettings extends Table {
       .withDefault(const Constant(18 * 60))();
   TextColumn get notificationMode => textEnum<NotificationMode>().withDefault(
     Constant(NotificationMode.perCard.name),
-  )();
-  TextColumn get groupedAction => textEnum<GroupedReminderAction>().withDefault(
-    Constant(GroupedReminderAction.openApp.name),
   )();
 
   /// Notification safeguards, see `NotificationGuards`.

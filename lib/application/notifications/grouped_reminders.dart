@@ -6,7 +6,6 @@ import '../../data/repositories/notification_settings_repository.dart';
 import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/notifications/delivery_planner.dart';
-import '../../domain/notifications/grouped_reminder_action.dart';
 import '../../domain/notifications/notification_mode.dart';
 import '../clock.dart';
 import 'group_reminder.dart';
@@ -17,8 +16,8 @@ import 'review_prompt.dart';
 
 /// The grouped reminders: in this notification mode, a single notification
 /// per group for its due cards ("Capitals: 5 cards to review"). It opens the
-/// app on the group, or chains the cards inside the notification, each answer
-/// replacing the card with the next one.
+/// app on the group, or "Start here" chains the cards inside the
+/// notification, each answer replacing the card with the next one.
 class GroupedReminders {
   const GroupedReminders({
     required this._cards,
@@ -45,15 +44,11 @@ class GroupedReminders {
     if (waiting.isEmpty) {
       await _presenter.dismissGroupReminder(key);
     } else {
-      final reminderSettings = await _settings.loadReminderSettings();
       await _presenter.showGroupReminder(
         GroupReminder(
           key: key,
           groupName: await _groupName(key),
           count: waiting.length,
-          chain:
-              reminderSettings.groupedAction ==
-              GroupedReminderAction.chainInNotification,
           alert: alert,
         ),
       );

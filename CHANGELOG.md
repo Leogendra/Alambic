@@ -11,6 +11,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Changed
 
+- Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
 - New installs start with "Do not disturb" off, "Prioritize reviews" off on a new distillation, "After the last step" set to "Learned" in a new group instead of remanence, and notifications merged into one beyond 10 at the same moment instead of 5. "Cards per day" now brings that many cards a day unless "Prioritize reviews" is turned on. Settings already saved are kept.
 
 ### Fixed

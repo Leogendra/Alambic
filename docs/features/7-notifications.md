@@ -20,7 +20,7 @@ The application decides what to notify and when; a platform layer decides how. T
 
 ### Schedule and mode
 
-The [schedule](../lexicon.md#schedule) and the notification mode are set once for the whole app, in the Notifications category of Settings: "Schedule" (a fixed time, 12:00 by default, or a time range, 9:00 to 18:00 when first chosen) and "Notification mode" (one notification per card by default, or a grouped reminder per group that opens the app or chains the cards). No group nor preset has its own. The end of a range never precedes its start, so a range does not run past midnight: a time that would break this order is refused with a message and nothing is saved, and the settings service refuses such a range whatever its caller. They are stored in `app_settings`, where the background tasks read them, and each change is saved at once and plans the wake-ups again.
+The [schedule](../lexicon.md#schedule) and the notification mode are set once for the whole app, in the Notifications category of Settings: "Schedule" (a fixed time, 12:00 by default, or a time range, 9:00 to 18:00 when first chosen) and "Notification mode" (one notification per card by default, or a grouped reminder per group whose cards can be chained in the notification). No group nor preset has its own. The end of a range never precedes its start, so a range does not run past midnight: a time that would break this order is refused with a message and nothing is saved, and the settings service refuses such a range whatever its caller. They are stored in `app_settings`, where the background tasks read them, and each change is saved at once and plans the wake-ups again.
 
 A due date is a moment, written when a card is answered, so changing the daily slot would leave the dates already set at the old time. The settings service therefore moves every due date still to come that falls on the old slot to the new slot of the same day (`DailySlotMove`). A due date at another time of day comes from an interval of less than a day and keeps its moment; a due date already passed is left alone, the card being due anyway.
 
@@ -109,13 +109,13 @@ An accepted answer is recorded as "Correct", a refused one as "Again". In both c
 
 ### Grouped reminder
 
-In grouped reminder mode, every group announces its due cards with a single notification, "Capitals: 5 cards to review", with no text under the title. `GroupedReminders` builds it: the dispatcher marks each due card as notified, as usual, then shows the reminder of its group instead of a notification of its own.
+In grouped reminder mode, every group announces its due cards with a single notification, "Capitals: 5 cards to review", with no text under the title, and two buttons, "Open the app" and "Start here". `GroupedReminders` builds it: the dispatcher marks each due card as notified, as usual, then shows the reminder of its group instead of a notification of its own.
 
 The count is the number of cards of the group whose due moment has passed. When it changes because a card was answered in the app, the planner refreshes it without ringing again, and closes the reminder once no card is left.
 
-What the reminder offers is set with the mode:
+The reminder offers two ways to review its cards, with nothing to set:
 
-- open the app (default): touching the notification or "Open the app" opens a session on the due cards of the group, then the others;
+- open the app: touching the notification or "Open the app" opens a session on the due cards of the group, then the others;
 - chain the cards: "Start here" replaces the reminder with the first card, the earliest due. Each answer replaces it with the next card, with "Capitals · 3 to review" as its header and the same buttons as a card notification, "Reveal" included; there is no room left for a button opening the app. The "OK" of a typed answer's verdict moves on. The notification closes after the last card. A chained card answered in the app gives way to the next one.
 
 ### Exact alarms, restarts and permissions
@@ -145,7 +145,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - [x] With the typed answer option, the card is answered in a field of the notification; the buttons are "Again", "Reveal" and "Answer"; the comparison ignores case, accents and spaces and forgives one typo, then the verdict is shown ("Correct, next in 1 d", "To review (Lima), next in 1 d") above the expected answer, and closes by itself.
 - [x] The test notification, from the onboarding or from Settings, has the buttons of a card notification; they record nothing.
 - [x] In grouped reminder mode, the due cards of a group are announced by one notification with their count, which opens a session starting with them.
-- [x] With chaining, the cards of the reminder are answered one after the other inside the notification, with the buttons of a card notification.
+- [x] "Start here" chains the cards of the reminder inside the notification, answered one after the other with the buttons of a card notification.
 - [x] A grouped reminder follows the answers given in the app, and closes when no card is left.
 - [x] With a time range, the cards of the day are notified one by one, spread evenly over the range; a grouped reminder arrives at the start of the range.
 - [x] A time range whose end would precede its start cannot be entered.

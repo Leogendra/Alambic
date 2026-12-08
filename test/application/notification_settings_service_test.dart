@@ -4,7 +4,6 @@ import 'package:alambic/application/scheduling/ignored_schedule_changes.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
-import 'package:alambic/domain/notifications/grouped_reminder_action.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
 import 'package:alambic/domain/notifications/reminder_settings.dart';
 import 'package:alambic/domain/notifications/schedule_kind.dart';
@@ -45,7 +44,6 @@ void main() {
     expect(reminders.scheduleKind, ScheduleKind.fixedTime);
     expect(reminders.fixedTime, const ClockTime(12, 0));
     expect(reminders.notificationMode, NotificationMode.perCard);
-    expect(reminders.groupedAction, GroupedReminderAction.openApp);
   });
 
   test('the onboarding time becomes the fixed time of the app', () async {

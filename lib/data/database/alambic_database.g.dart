@@ -322,19 +322,6 @@ class $AppSettingsTable extends AppSettings
       ).withConverter<NotificationMode>(
         $AppSettingsTable.$converternotificationMode,
       );
-  @override
-  late final GeneratedColumnWithTypeConverter<GroupedReminderAction, String>
-  groupedAction =
-      GeneratedColumn<String>(
-        'grouped_action',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: Constant(GroupedReminderAction.openApp.name),
-      ).withConverter<GroupedReminderAction>(
-        $AppSettingsTable.$convertergroupedAction,
-      );
   static const VerificationMeta _smoothDueDatesMeta = const VerificationMeta(
     'smoothDueDates',
   );
@@ -443,7 +430,6 @@ class $AppSettingsTable extends AppSettings
     rangeStart,
     rangeEnd,
     notificationMode,
-    groupedAction,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -577,12 +563,6 @@ class $AppSettingsTable extends AppSettings
           data['${effectivePrefix}notification_mode'],
         )!,
       ),
-      groupedAction: $AppSettingsTable.$convertergroupedAction.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}grouped_action'],
-        )!,
-      ),
       smoothDueDates: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}smooth_due_dates'],
@@ -641,10 +621,6 @@ class $AppSettingsTable extends AppSettings
   $converternotificationMode = const EnumNameConverter<NotificationMode>(
     NotificationMode.values,
   );
-  static JsonTypeConverter2<GroupedReminderAction, String, String>
-  $convertergroupedAction = const EnumNameConverter<GroupedReminderAction>(
-    GroupedReminderAction.values,
-  );
   static TypeConverter<ClockTime, int> $converterquietStart =
       const ClockTimeConverter();
   static TypeConverter<ClockTime, int> $converterquietEnd =
@@ -662,7 +638,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
   final NotificationMode notificationMode;
-  final GroupedReminderAction groupedAction;
 
   /// Notification safeguards, see `NotificationGuards`.
   final bool smoothDueDates;
@@ -687,7 +662,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.rangeStart,
     required this.rangeEnd,
     required this.notificationMode,
-    required this.groupedAction,
     required this.smoothDueDates,
     required this.quietHoursEnabled,
     required this.quietStart,
@@ -727,11 +701,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         $AppSettingsTable.$converternotificationMode.toSql(notificationMode),
       );
     }
-    {
-      map['grouped_action'] = Variable<String>(
-        $AppSettingsTable.$convertergroupedAction.toSql(groupedAction),
-      );
-    }
     map['smooth_due_dates'] = Variable<bool>(smoothDueDates);
     map['quiet_hours_enabled'] = Variable<bool>(quietHoursEnabled);
     {
@@ -764,7 +733,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       rangeStart: Value(rangeStart),
       rangeEnd: Value(rangeEnd),
       notificationMode: Value(notificationMode),
-      groupedAction: Value(groupedAction),
       smoothDueDates: Value(smoothDueDates),
       quietHoursEnabled: Value(quietHoursEnabled),
       quietStart: Value(quietStart),
@@ -797,9 +765,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       notificationMode: $AppSettingsTable.$converternotificationMode.fromJson(
         serializer.fromJson<String>(json['notificationMode']),
       ),
-      groupedAction: $AppSettingsTable.$convertergroupedAction.fromJson(
-        serializer.fromJson<String>(json['groupedAction']),
-      ),
       smoothDueDates: serializer.fromJson<bool>(json['smoothDueDates']),
       quietHoursEnabled: serializer.fromJson<bool>(json['quietHoursEnabled']),
       quietStart: serializer.fromJson<ClockTime>(json['quietStart']),
@@ -825,9 +790,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'notificationMode': serializer.toJson<String>(
         $AppSettingsTable.$converternotificationMode.toJson(notificationMode),
       ),
-      'groupedAction': serializer.toJson<String>(
-        $AppSettingsTable.$convertergroupedAction.toJson(groupedAction),
-      ),
       'smoothDueDates': serializer.toJson<bool>(smoothDueDates),
       'quietHoursEnabled': serializer.toJson<bool>(quietHoursEnabled),
       'quietStart': serializer.toJson<ClockTime>(quietStart),
@@ -847,7 +809,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
     NotificationMode? notificationMode,
-    GroupedReminderAction? groupedAction,
     bool? smoothDueDates,
     bool? quietHoursEnabled,
     ClockTime? quietStart,
@@ -864,7 +825,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
-    groupedAction: groupedAction ?? this.groupedAction,
     smoothDueDates: smoothDueDates ?? this.smoothDueDates,
     quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
     quietStart: quietStart ?? this.quietStart,
@@ -893,9 +853,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       notificationMode: data.notificationMode.present
           ? data.notificationMode.value
           : this.notificationMode,
-      groupedAction: data.groupedAction.present
-          ? data.groupedAction.value
-          : this.groupedAction,
       smoothDueDates: data.smoothDueDates.present
           ? data.smoothDueDates.value
           : this.smoothDueDates,
@@ -929,7 +886,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
-          ..write('groupedAction: $groupedAction, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -951,7 +907,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     rangeStart,
     rangeEnd,
     notificationMode,
-    groupedAction,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -972,7 +927,6 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.rangeStart == this.rangeStart &&
           other.rangeEnd == this.rangeEnd &&
           other.notificationMode == this.notificationMode &&
-          other.groupedAction == this.groupedAction &&
           other.smoothDueDates == this.smoothDueDates &&
           other.quietHoursEnabled == this.quietHoursEnabled &&
           other.quietStart == this.quietStart &&
@@ -991,7 +945,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<ClockTime> rangeStart;
   final Value<ClockTime> rangeEnd;
   final Value<NotificationMode> notificationMode;
-  final Value<GroupedReminderAction> groupedAction;
   final Value<bool> smoothDueDates;
   final Value<bool> quietHoursEnabled;
   final Value<ClockTime> quietStart;
@@ -1008,7 +961,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
-    this.groupedAction = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -1026,7 +978,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
-    this.groupedAction = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -1044,7 +995,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<int>? rangeStart,
     Expression<int>? rangeEnd,
     Expression<String>? notificationMode,
-    Expression<String>? groupedAction,
     Expression<bool>? smoothDueDates,
     Expression<bool>? quietHoursEnabled,
     Expression<int>? quietStart,
@@ -1062,7 +1012,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (rangeStart != null) 'range_start': rangeStart,
       if (rangeEnd != null) 'range_end': rangeEnd,
       if (notificationMode != null) 'notification_mode': notificationMode,
-      if (groupedAction != null) 'grouped_action': groupedAction,
       if (smoothDueDates != null) 'smooth_due_dates': smoothDueDates,
       if (quietHoursEnabled != null) 'quiet_hours_enabled': quietHoursEnabled,
       if (quietStart != null) 'quiet_start': quietStart,
@@ -1083,7 +1032,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<ClockTime>? rangeStart,
     Value<ClockTime>? rangeEnd,
     Value<NotificationMode>? notificationMode,
-    Value<GroupedReminderAction>? groupedAction,
     Value<bool>? smoothDueDates,
     Value<bool>? quietHoursEnabled,
     Value<ClockTime>? quietStart,
@@ -1101,7 +1049,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       rangeStart: rangeStart ?? this.rangeStart,
       rangeEnd: rangeEnd ?? this.rangeEnd,
       notificationMode: notificationMode ?? this.notificationMode,
-      groupedAction: groupedAction ?? this.groupedAction,
       smoothDueDates: smoothDueDates ?? this.smoothDueDates,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStart: quietStart ?? this.quietStart,
@@ -1149,11 +1096,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         ),
       );
     }
-    if (groupedAction.present) {
-      map['grouped_action'] = Variable<String>(
-        $AppSettingsTable.$convertergroupedAction.toSql(groupedAction.value),
-      );
-    }
     if (smoothDueDates.present) {
       map['smooth_due_dates'] = Variable<bool>(smoothDueDates.value);
     }
@@ -1195,7 +1137,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
-          ..write('groupedAction: $groupedAction, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -3324,7 +3265,6 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
       Value<NotificationMode> notificationMode,
-      Value<GroupedReminderAction> groupedAction,
       Value<bool> smoothDueDates,
       Value<bool> quietHoursEnabled,
       Value<ClockTime> quietStart,
@@ -3343,7 +3283,6 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
       Value<NotificationMode> notificationMode,
-      Value<GroupedReminderAction> groupedAction,
       Value<bool> smoothDueDates,
       Value<bool> quietHoursEnabled,
       Value<ClockTime> quietStart,
@@ -3418,16 +3357,6 @@ class $$AppSettingsTableFilterComposer
   ColumnWithTypeConverterFilters<NotificationMode, NotificationMode, String>
   get notificationMode => $composableBuilder(
     column: $table.notificationMode,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<
-    GroupedReminderAction,
-    GroupedReminderAction,
-    String
-  >
-  get groupedAction => $composableBuilder(
-    column: $table.groupedAction,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -3536,11 +3465,6 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get groupedAction => $composableBuilder(
-    column: $table.groupedAction,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get smoothDueDates => $composableBuilder(
     column: $table.smoothDueDates,
     builder: (column) => ColumnOrderings(column),
@@ -3641,12 +3565,6 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumnWithTypeConverter<GroupedReminderAction, String>
-  get groupedAction => $composableBuilder(
-    column: $table.groupedAction,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<bool> get smoothDueDates => $composableBuilder(
     column: $table.smoothDueDates,
     builder: (column) => column,
@@ -3743,8 +3661,6 @@ class $$AppSettingsTableTableManager
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),
                 Value<NotificationMode> notificationMode = const Value.absent(),
-                Value<GroupedReminderAction> groupedAction =
-                    const Value.absent(),
                 Value<bool> smoothDueDates = const Value.absent(),
                 Value<bool> quietHoursEnabled = const Value.absent(),
                 Value<ClockTime> quietStart = const Value.absent(),
@@ -3761,7 +3677,6 @@ class $$AppSettingsTableTableManager
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
                 notificationMode: notificationMode,
-                groupedAction: groupedAction,
                 smoothDueDates: smoothDueDates,
                 quietHoursEnabled: quietHoursEnabled,
                 quietStart: quietStart,
@@ -3780,8 +3695,6 @@ class $$AppSettingsTableTableManager
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),
                 Value<NotificationMode> notificationMode = const Value.absent(),
-                Value<GroupedReminderAction> groupedAction =
-                    const Value.absent(),
                 Value<bool> smoothDueDates = const Value.absent(),
                 Value<bool> quietHoursEnabled = const Value.absent(),
                 Value<ClockTime> quietStart = const Value.absent(),
@@ -3798,7 +3711,6 @@ class $$AppSettingsTableTableManager
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
                 notificationMode: notificationMode,
-                groupedAction: groupedAction,
                 smoothDueDates: smoothDueDates,
                 quietHoursEnabled: quietHoursEnabled,
                 quietStart: quietStart,

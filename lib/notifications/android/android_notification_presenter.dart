@@ -245,17 +245,16 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     onlyAlertOnce: !reminder.alert,
     silent: !reminder.alert,
     actions: [
-      if (reminder.chain)
-        // Kept on screen: the notification is replaced by the first card.
-        AndroidNotificationAction(
-          NotificationAction.start.name,
-          _texts.strings.notificationStartHere,
-          cancelNotification: false,
-        ),
       AndroidNotificationAction(
         NotificationAction.open.name,
         _texts.strings.notificationOpenApp,
         showsUserInterface: true,
+      ),
+      // Kept on screen: the notification is replaced by the first card.
+      AndroidNotificationAction(
+        NotificationAction.start.name,
+        _texts.strings.notificationStartHere,
+        cancelNotification: false,
       ),
     ],
   );

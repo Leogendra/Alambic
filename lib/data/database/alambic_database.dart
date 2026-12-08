@@ -4,7 +4,6 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../domain/cards/card_state.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
-import '../../domain/notifications/grouped_reminder_action.dart';
 import '../../domain/notifications/notification_mode.dart';
 import '../../domain/notifications/schedule_kind.dart';
 import '../../domain/groups/after_last_step.dart';
@@ -62,7 +61,7 @@ class AlambicDatabase extends _$AlambicDatabase {
   /// refuses to open an older file rather than lose its data. The backups
   /// of the previous version need their step in `BackupMigration` too.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +83,11 @@ class AlambicDatabase extends _$AlambicDatabase {
             from1To2: (migrator, schema) async {
               await migrator.alterTable(TableMigration(schema.appSettings));
               await migrator.alterTable(TableMigration(schema.cardGroups));
+            },
+            // The grouped reminders always offer to chain their cards: the
+            // column that chose it goes, the other settings stay.
+            from2To3: (migrator, schema) async {
+              await migrator.alterTable(TableMigration(schema.appSettings));
             },
           ),
         ),

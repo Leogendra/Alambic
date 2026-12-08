@@ -1,5 +1,4 @@
 import '../scheduling/clock_time.dart';
-import 'grouped_reminder_action.dart';
 import 'notification_mode.dart';
 import 'schedule_kind.dart';
 
@@ -12,7 +11,6 @@ class ReminderSettings {
     required this.rangeStart,
     required this.rangeEnd,
     required this.notificationMode,
-    required this.groupedAction,
   });
 
   static const ReminderSettings defaults = ReminderSettings(
@@ -21,7 +19,6 @@ class ReminderSettings {
     rangeStart: ClockTime(9, 0),
     rangeEnd: ClockTime(18, 0),
     notificationMode: NotificationMode.perCard,
-    groupedAction: GroupedReminderAction.openApp,
   );
 
   final ScheduleKind scheduleKind;
@@ -29,7 +26,6 @@ class ReminderSettings {
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
   final NotificationMode notificationMode;
-  final GroupedReminderAction groupedAction;
 
   /// Time at which day-based reviews become due.
   ///
@@ -56,14 +52,12 @@ class ReminderSettings {
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
     NotificationMode? notificationMode,
-    GroupedReminderAction? groupedAction,
   }) => ReminderSettings(
     scheduleKind: scheduleKind ?? this.scheduleKind,
     fixedTime: fixedTime ?? this.fixedTime,
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
-    groupedAction: groupedAction ?? this.groupedAction,
   );
 
   @override
@@ -73,8 +67,7 @@ class ReminderSettings {
       other.fixedTime == fixedTime &&
       other.rangeStart == rangeStart &&
       other.rangeEnd == rangeEnd &&
-      other.notificationMode == notificationMode &&
-      other.groupedAction == groupedAction;
+      other.notificationMode == notificationMode;
 
   @override
   int get hashCode => Object.hash(
@@ -83,6 +76,5 @@ class ReminderSettings {
     rangeStart,
     rangeEnd,
     notificationMode,
-    groupedAction,
   );
 }

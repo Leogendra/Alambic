@@ -6,7 +6,6 @@ class GroupReminder {
     required this.key,
     required this.groupName,
     required this.count,
-    required this.chain,
     required this.alert,
   });
 
@@ -16,10 +15,6 @@ class GroupReminder {
 
   /// Due cards waiting in the reminder.
   final int count;
-
-  /// Offers to chain the cards inside the notification, besides opening the
-  /// app on the group.
-  final bool chain;
 
   /// Rings and vibrates; `false` when only the count of a reminder already
   /// shown is refreshed.

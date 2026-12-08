@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
-import 'package:alambic/domain/notifications/grouped_reminder_action.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
 import 'package:alambic/domain/notifications/reminder_settings.dart';
@@ -178,7 +177,7 @@ void main() {
     expect(find.text(l10n.guardsAutoGroupThreshold), findsNothing);
   });
 
-  testScreen('the grouped reminder offers to open the app or chain', (
+  testScreen('the grouped reminder says its cards can be chained', (
     tester,
   ) async {
     await pumpScreen(
@@ -187,23 +186,14 @@ void main() {
       brightness: Brightness.dark,
       overrides: screenOverrides(database, sampleNow),
     );
-    expect(
-      find.text('When the reminder is tapped'.toUpperCase()),
-      findsNothing,
-    );
+    expect(find.textContaining('"Start here" chains'), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(find.text(l10n.notificationModeGrouped));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text(l10n.notificationModeChain));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
     final reminders = (await stored(tester))!;
     expect(reminders.notificationMode, NotificationMode.grouped);
-    expect(reminders.groupedAction, GroupedReminderAction.chainInNotification);
     await captureShot(
       tester,
       find.byType(NotificationModeScreen),

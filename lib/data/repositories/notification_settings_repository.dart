@@ -27,7 +27,6 @@ class NotificationSettingsRepository {
           rangeStart: Value(reminders.rangeStart),
           rangeEnd: Value(reminders.rangeEnd),
           notificationMode: Value(reminders.notificationMode),
-          groupedAction: Value(reminders.groupedAction),
         ),
       );
 
@@ -69,7 +68,6 @@ class NotificationSettingsRepository {
         rangeStart: settings.rangeStart,
         rangeEnd: settings.rangeEnd,
         notificationMode: settings.notificationMode,
-        groupedAction: settings.groupedAction,
       );
 
   SimpleSelectStatement<$AppSettingsTable, AppSettingsRow> _settings() =>

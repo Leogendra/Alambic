@@ -29,7 +29,7 @@ Map<String, List<Map<String, Object?>>> rowsAt(int version) => {
       'range_start': 8 * 60,
       'range_end': 17 * 60,
       'notification_mode': 'grouped',
-      'grouped_action': 'chainInNotification',
+      if (version < 3) 'grouped_action': 'openApp',
       'smooth_due_dates': 1,
       'quiet_hours_enabled': 1,
       'quiet_start': 23 * 60,

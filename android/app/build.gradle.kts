@@ -39,6 +39,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Alambic"
     }
 
     signingConfigs {
@@ -53,6 +54,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the Play Store build instead of replacing it.
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Alambic Dev"
+        }
         release {
             // Without key.properties, falls back to the debug keys so `flutter run --release` works.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")

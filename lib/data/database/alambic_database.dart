@@ -59,7 +59,8 @@ class AlambicDatabase extends _$AlambicDatabase {
 
   /// Raised at every schema change, with a migration from the previous
   /// version (`dart run drift_dev make-migrations`). Without one, drift
-  /// refuses to open an older file rather than lose its data.
+  /// refuses to open an older file rather than lose its data. The backups
+  /// of the previous version need their step in `BackupMigration` too.
   @override
   int get schemaVersion => 2;
 

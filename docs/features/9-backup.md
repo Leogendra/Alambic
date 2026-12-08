@@ -1,6 +1,6 @@
 # Feature 9 — Export and import
 
-Status: implemented (2026-11-16)
+Status: implemented (2026-12-08)
 
 ## Goal
 
@@ -25,7 +25,7 @@ The rows are copied as they are stored rather than through the domain classes, b
 
 Import is done in two steps, so that the user confirms knowing what they replace:
 
-1. The user picks a zip file. It is read and checked completely before anything is touched: it must be an Alambic backup, of a layout this version can read, written with the same database schema, with every table and no unknown column. A file refused at this step says why ("not an Alambic backup", "from a version this one cannot read", "damaged or incomplete") and the data stays as it was.
+1. The user picks a zip file. It is read and checked completely before anything is touched: it must be an Alambic backup, of a layout this version can read, written with the same database schema or an earlier one, with every table and no unknown column. The rows of a backup written with an earlier schema are first brought to the current one, as the database migrations bring an older install: a backup of an earlier version of the app imports into a later one. A file refused at this step says why ("not an Alambic backup", "from a version this one cannot read", "damaged or incomplete") and the data stays as it was.
 2. A dialog tells how many cards and groups the file holds and that all the current data will be replaced, with no way back. On confirmation, the database is emptied and filled from the file in a single transaction, then the image folder is replaced, then the notifications are planned again from the new data.
 
 The database goes first and in one transaction because it is the part that can fail on content (a constraint the checks did not see): a failure rolls it back and the current data, images included, is untouched.
@@ -39,13 +39,15 @@ The database goes first and in one transaction because it is the part that can f
 
 ## Constraints
 
-- A backup is only imported into the same schema version it was written with: a backup of another version is refused rather than guessed at.
+- A backup is imported into the schema version it was written with or a later one. A backup of a later schema is refused rather than guessed at: an older app cannot read the backup of a newer one.
+- Every schema change brings a step that turns the rows of a backup of the previous schema into rows of the new one, next to its database migration. The step works on the rows as SQLite stores them: a column added with a default needs nothing, since an insert without it takes the default, while a removed or renamed column must be handled. Without a step, a backup of the previous schema is refused as another version.
 - The list of tables is written once, in insertion order (a table after the tables its foreign keys point at). A table added to the database must be added to it; a test fails otherwise.
 - An image name inside the file never contains a path, so that a crafted file cannot write outside the image folder.
 
 ## Test strategy
 
 - The zip layout is tested on its own, without a database: round trip of rows and images, and each kind of refused file.
+- The upgrade of a backup is tested against the database migrations: for each earlier schema, the rows of an install at that schema, brought to the current one, equal the rows of the same install migrated by the database.
 - Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the imported tables and images equal the exported ones, the previous content is gone, the notifications are planned again, and a refused file or a failed insertion leaves the data unchanged.
 - The Backup & restore screen is tested with an in-memory replacement of the system file dialogs: refusal message and confirmation dialog.
 

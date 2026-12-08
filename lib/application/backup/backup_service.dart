@@ -1,6 +1,7 @@
 import '../../data/backup/backup_archive.dart';
 import '../../data/backup/backup_contents.dart';
 import '../../data/backup/backup_files.dart';
+import '../../data/backup/backup_migration.dart';
 import '../../data/backup/database_snapshot.dart';
 import '../../data/images/image_store.dart';
 import '../clock.dart';
@@ -49,8 +50,8 @@ class BackupService {
     return 'alambic-${day.year}-${two(day.month)}-${two(day.day)}.zip';
   }
 
-  /// Asks the user for a backup file and checks it. Returns `null` when they
-  /// cancel.
+  /// Asks the user for a backup file, brings it to the current schema and
+  /// checks it. Returns `null` when they cancel.
   ///
   /// Throws an `InvalidBackupException` for a file that cannot be imported.
   Future<BackupPreview?> pickBackup() async {
@@ -58,7 +59,10 @@ class BackupService {
     if (bytes == null) {
       return null;
     }
-    final contents = _archive.decode(bytes);
+    final contents = const BackupMigration().upgrade(
+      _archive.decode(bytes),
+      to: _snapshot.schemaVersion,
+    );
     _snapshot.validate(contents.schemaVersion, contents.tables);
     return BackupPreview(contents);
   }

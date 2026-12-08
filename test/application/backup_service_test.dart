@@ -6,6 +6,7 @@ import 'package:alambic/application/backup/backup_service.dart';
 import 'package:alambic/application/cards/card_draft.dart';
 import 'package:alambic/application/cards/draft_image.dart';
 import 'package:alambic/data/backup/backup_archive.dart';
+import 'package:alambic/data/backup/backup_contents.dart';
 import 'package:alambic/data/backup/database_snapshot.dart';
 import 'package:alambic/data/backup/invalid_backup_exception.dart';
 import 'package:alambic/data/backup/invalid_backup_kind.dart';
@@ -174,16 +175,47 @@ void main() {
     expect(await target.tables(), before);
   });
 
-  test('a backup of another schema version is refused', () async {
+  test('a backup of a later schema version is refused', () async {
     await source.backup.export();
     final contents = const BackupArchive().decode(drive.saved!);
-
-    expect(
-      () =>
-          DatabaseSnapshot(target.database)
-              .validate(contents.schemaVersion + 1, contents.tables),
-      throwsA(isA<InvalidBackupException>()),
+    drive.picked = const BackupArchive().encode(
+      BackupContents(
+        schemaVersion: contents.schemaVersion + 1,
+        tables: contents.tables,
+        images: contents.images,
+      ),
+      exportedAt: sampleNow,
     );
+
+    await expectLater(
+      target.backup.pickBackup(),
+      throwsA(
+        isA<InvalidBackupException>().having(
+          (error) => error.kind,
+          'kind',
+          InvalidBackupKind.incompatibleVersion,
+        ),
+      ),
+    );
+  });
+
+  test('a backup of the first released schema is imported', () async {
+    await fillSource();
+    await source.backup.export();
+    final contents = const BackupArchive().decode(drive.saved!);
+    // Same columns as the current schema until a step changes them.
+    drive.picked = const BackupArchive().encode(
+      BackupContents(
+        schemaVersion: 1,
+        tables: contents.tables,
+        images: contents.images,
+      ),
+      exportedAt: sampleNow,
+    );
+
+    await target.backup.restore((await target.backup.pickBackup())!);
+
+    expect(await target.tables(), await source.tables());
   });
 
   test('a backup written while the end of sequence and the typed answer '

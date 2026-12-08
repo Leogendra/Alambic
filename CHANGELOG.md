@@ -6,6 +6,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Added
 
+- A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.
 - With "Do not disturb" on, the Schedule screen says when the reminder time falls inside it and at what time those reminders arrive.
 
 ### Changed

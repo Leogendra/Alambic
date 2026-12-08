@@ -13,6 +13,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 - Notifications now come in a random order, which changes every day, group after group, instead of the order in which the cards were created. "Start here" chains the cards in that order too.
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.
+- Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.
 - Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
 
 ## [1.2.0] - 2026-12-07

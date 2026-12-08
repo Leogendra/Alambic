@@ -6,7 +6,6 @@ import '../../data/repositories/notification_settings_repository.dart';
 import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/notifications/delivery_planner.dart';
-import '../../domain/notifications/notification_mode.dart';
 import '../../domain/notifications/notification_order.dart';
 import '../../domain/notifications/reminder_settings.dart';
 import '../clock.dart';
@@ -22,10 +21,11 @@ import 'review_prompt.dart';
 /// inside the notification, each answer replacing the card with the next
 /// one, in the `NotificationOrder` of the day.
 ///
-/// In the grouped reminder mode, each group has its reminder, or a single
-/// one gathers every group when they are mixed. With one notification per
-/// card, the reminder of every group gathers a moment beyond the auto
-/// grouping threshold.
+/// Each group has its reminder, or a single one gathers every group when
+/// they are mixed. In the grouped reminder mode, the reminders announce
+/// every card; with one notification per card, they gather the cards beyond
+/// the auto grouping threshold. A reminder takes over the notifications of
+/// its cards.
 class GroupedReminders {
   const GroupedReminders({
     required this._cards,
@@ -60,8 +60,20 @@ class GroupedReminders {
           alert: alert,
         ),
       );
+      final waitingIds = {for (final card in waiting) card.id};
+      for (final prompt in await _presenter.shownPrompts()) {
+        if (prompt.chain == null && waitingIds.contains(prompt.cardId)) {
+          await _presenter.dismiss(prompt);
+        }
+      }
     }
   }
+
+  /// The reminders on screen, shown as such or chaining their cards.
+  Future<Set<GroupReminderKey>> shown() async => {
+    ...(await _presenter.shownGroupReminders()).keys,
+    for (final prompt in await _presenter.shownPrompts()) ?prompt.chain,
+  };
 
   /// Updates, without alerting, the reminder of [key] showing [shownCount]
   /// cards when the count changed, or closes it when no card is left.
@@ -130,13 +142,9 @@ class GroupedReminders {
   }
 
   /// A reminder per group while the groups are kept apart, one for every
-  /// group once they are mixed; with one notification per card, only the
-  /// one of every group.
+  /// group once they are mixed.
   static bool _offers(ReminderSettings settings, GroupReminderKey key) =>
-      switch (settings.notificationMode) {
-        NotificationMode.grouped => key.isAll == settings.mixGroups,
-        NotificationMode.perCard => key.isAll,
-      };
+      key.isAll == settings.mixGroups;
 
   Future<Map<int, String>> _groupNames() async => {
     for (final group in await _groups.watchAll().first) group.id: group.name,

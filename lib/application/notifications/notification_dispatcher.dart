@@ -24,8 +24,10 @@ import 'review_prompt.dart';
 /// shows a notification for every card whose moment has come, in the
 /// `NotificationOrder` of the day, then plans the next wake-ups. In the
 /// grouped reminder mode, a card is announced by the reminder of its group,
-/// or of every group when they are mixed, instead. Beyond the auto grouping
-/// threshold, the reminder of every group replaces the card notifications.
+/// or of every group when they are mixed, instead. With one notification per
+/// card, that reminder replaces the notifications of its cards beyond the
+/// auto grouping threshold, counted per group or over every group once they
+/// are mixed, and a card whose reminder is on screen joins it.
 /// The content is read from the database at that moment, never fixed when
 /// the wake-up was planned, and the asked face is drawn for each
 /// notification. Nothing is shown during the global pause.
@@ -94,23 +96,31 @@ class NotificationDispatcher {
       day: _deliveryPlanner.calendar.dayOf(now),
       mixGroups: reminderSettings.mixGroups,
     );
-    if (reminderSettings.notificationMode == NotificationMode.grouped) {
-      // In the order of their first card, so that the groups come in the
-      // order of the day.
-      final reminders = {
-        for (final card in ordered)
-          reminderSettings.mixGroups
-              ? const GroupReminderKey.all()
-              : GroupReminderKey(card.groupId),
-      };
-      for (final key in reminders) {
+    // In the order of their first card, so that the groups come in the
+    // order of the day.
+    final byReminder = <GroupReminderKey, List<Flashcard>>{};
+    for (final card in ordered) {
+      byReminder
+          .putIfAbsent(
+            reminderSettings.mixGroups
+                ? const GroupReminderKey.all()
+                : GroupReminderKey(card.groupId),
+            () => [],
+          )
+          .add(card);
+    }
+    final grouped =
+        reminderSettings.notificationMode == NotificationMode.grouped;
+    final shown = await _groupedReminders.shown();
+    for (final MapEntry(:key, value: reminderCards) in byReminder.entries) {
+      if (grouped ||
+          shown.contains(key) ||
+          guards.groupsAutomatically(reminderCards.length)) {
         await _groupedReminders.show(key, alert: true);
-      }
-    } else if (guards.groupsAutomatically(ordered.length)) {
-      await _groupedReminders.show(const GroupReminderKey.all(), alert: true);
-    } else {
-      for (final card in ordered) {
-        await _presenter.showPrompt(_prompt(card, groups));
+      } else {
+        for (final card in reminderCards) {
+          await _presenter.showPrompt(_prompt(card, groups));
+        }
       }
     }
     await _planner.replan();

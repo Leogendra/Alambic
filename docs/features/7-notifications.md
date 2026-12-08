@@ -4,7 +4,7 @@ Status: in progress (2026-12-08)
 
 ## Goal
 
-Make the notification the main way to review: a card arrives at the [daily slot](../lexicon.md#daily-slot), is answered with "Correct" or "Again", after revealing its answer or not, or with a typed answer, without opening the app, and the next review is planned at once. The app can instead gather the due cards of a group in a single grouped reminder, mix the cards of every group, or spread its notifications over a time range. The cards come in a random order, fixed for the day, so that no order hints at the answer. Safeguards set in Settings keep the notifications outside quiet hours, gather those of a busy moment into one, and can spread the long intervals over the days around their due day. A distillation, or everything, can be paused.
+Make the notification the main way to review: a card arrives at the [daily slot](../lexicon.md#daily-slot), is answered with "Correct" or "Again", after revealing its answer or not, or with a typed answer, without opening the app, and the next review is planned at once. The app can instead gather the due cards of a group in a single grouped reminder, mix the cards of every group, or spread its notifications over a time range. The cards come in a random order, fixed for the day, so that no order hints at the answer. Safeguards set in Settings keep the notifications outside quiet hours, gather those of a busy group into its reminder, and can spread the long intervals over the days around their due day. A distillation, or everything, can be paused.
 
 ## Implementation overview
 
@@ -54,7 +54,7 @@ Three safeguards, stored together in the database (`NotificationGuards`), apply 
 
 - **Smooth due dates** (off by default): an answer giving an interval of 15 days or more may move its due day by 1 to 3 days, to the least busy day around it. The rule belongs to the scheduling ([Feature 1](1-scheduling.md#smoothing-long-intervals)). It lowers the peaks of long intervals, but bounds nothing: a day can still bring many cards, from short intervals, from cards missed earlier or from distillations, and auto grouping gathers them.
 - **Quiet hours** ("Do not disturb", off by default, 22:00 to 08:00 once turned on): a notification falling inside is moved to their end, 23:10 to 08:00 the next morning. The hours may span midnight or stay within a day. A notification moved to the next morning keeps that moment even though its due day is over. While they are on, a notice under the time rows of the Schedule screen, and under the reminder time of the onboarding, says when the fixed time, or part of the range, falls inside them, and at what time those reminders arrive instead (`NotificationGuards.overlapsQuiet`).
-- **Auto grouping** (on by default, beyond 10): in one-notification-per-card mode, when a wake-up has more cards to show than the threshold, the [reminder of every group](#grouped-reminder) replaces their notifications. It acts on the card notifications only: the Notification mode screen shows it in that mode alone, the grouped reminders being one per group already.
+- **Auto grouping** (on by default, beyond 10): in one-notification-per-card mode, when a wake-up has more cards of a group to show than the threshold, the [reminder of that group](#grouped-reminder) replaces their notifications. With the groups mixed, the threshold counts the cards of every group, and the reminder of every group replaces them. A card arriving later while that reminder is on screen, shown or chaining its cards, joins it instead of getting a notification of its own. It acts on the card notifications only: the Notification mode screen shows it in that mode alone, the grouped reminders announcing every card already.
 
 Each of these screens saves a change of a safeguard at once and plans the wake-ups again. Turning the smoothing on or off moves no due date already set: it applies from the next answer.
 
@@ -118,7 +118,9 @@ An accepted answer is recorded as "Correct", a refused one as "Again". In both c
 
 In grouped reminder mode, every group announces its due cards with a single notification, "Capitals: 5 cards to review", with no text under the title, and two buttons, "Open the app" and "Start here". `GroupedReminders` builds it: the dispatcher marks each due card as notified, as usual, then shows the reminder of its group instead of a notification of its own, the groups in the [order of the day](#order-of-the-cards).
 
-With the groups mixed, a single reminder gathers every group, "12 cards to review", naming each group with its number of cards under the title: "Capitals (2), Spanish (5)". The same reminder of every group replaces the card notifications of a moment beyond the auto grouping threshold, in one-notification-per-card mode. It has the same buttons, and chains the cards of every group.
+With the groups mixed, a single reminder gathers every group, "12 cards to review", naming each group with its number of cards under the title: "Capitals (2), Spanish (5)". It has the same buttons, and chains the cards of every group.
+
+In one-notification-per-card mode, the same reminders, of a group or of every group, gather the cards beyond the [auto grouping](#safeguards) threshold. Shown, a reminder takes over the notifications of its cards still on screen, those of an earlier moment included: they close, and the reminder counts them.
 
 The count is the number of cards of the reminder whose notification moment has passed. When it changes because a card was answered in the app, the planner refreshes it without ringing again, and closes the reminder once no card is left. A reminder the settings no longer offer, after the groups are mixed or kept apart again, closes the same way.
 
@@ -160,7 +162,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - [x] A time range whose end would precede its start cannot be entered.
 - [x] A notification falling in the quiet hours arrives at their end; the quiet hours are off by default.
 - [x] With the quiet hours on, the Schedule screen and the onboarding warn, in a notice, when the reminder time falls inside them and say when those reminders arrive.
-- [x] In one-notification-per-card mode, beyond the auto grouping threshold, the notifications of a moment are replaced by the reminder of every group; the auto grouping is offered in that mode only.
+- [x] In one-notification-per-card mode, beyond the auto grouping threshold, the notifications of a group at a moment are replaced by the reminder of the group, or of every group when they are mixed, counted over every group; the reminder closes the notifications of its cards, and a later card joins it while it is on screen; the auto grouping is offered in that mode only.
 - [x] The cards of a moment, of a time range and of a chain come in a random order, fixed for the day, the groups one after the other.
 - [x] With "Mix the groups", the cards of every group come in one random order, and the grouped reminder mode shows a single reminder for every group.
 - [x] Touching a notification opens a session: its card, or the due cards of its group, first, then every due card.

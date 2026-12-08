@@ -431,39 +431,133 @@ void main() {
     Future<void> setGuards(NotificationGuards guards) =>
         NotificationSettingsRepository(database).saveGuards(guards);
 
-    test(
-      'gathers the notifications of a moment beyond the threshold',
-      () async {
-        await setGuards(
-          NotificationGuards.defaults.copyWith(autoGroupThreshold: 5),
-        );
-        await dispatchAt(DateTime(2026, 11, 10, 12));
-        expect(harness.presenter.prompts, isEmpty);
-        final all =
-            harness.presenter.groupReminders[const GroupReminderKey.all()]!;
-        expect(all.count, 7);
-        expect(
-          all.groups,
-          unorderedEquals([
-            (name: 'Capitals', count: 4),
-            (name: 'Spanish', count: 2),
-            (name: 'Biology', count: 1),
-          ]),
-        );
-        // Answered in the app, the cards leave the reminder.
-        await harness
-            .read(reviewServiceProvider)
-            .answer(
-              await mongoliaId(),
-              ReviewOutcome.correct,
-              source: ReviewSource.session,
-            );
-        final refreshed =
-            harness.presenter.groupReminders[const GroupReminderKey.all()]!;
-        expect(refreshed.count, 6);
-        expect(refreshed.alert, isFalse);
-      },
-    );
+    Future<void> mixGroups() async {
+      final settings = NotificationSettingsRepository(database);
+      await settings.saveReminderSettings(
+        (await settings.loadReminderSettings()).copyWith(mixGroups: true),
+      );
+    }
+
+    /// Introduces new cards in the group named [groupName] at [now], due at
+    /// the past slot of the day, then wakes the app up.
+    Future<void> lateCardsAt(
+      DateTime now,
+      String groupName,
+      List<String> fronts,
+    ) async {
+      harness.clock.now = now;
+      final services = SampleServices(database, harness.clock);
+      final group = (await GroupRepository(
+        database,
+      ).watchAll().first).firstWhere((group) => group.name == groupName);
+      for (final front in fronts) {
+        await services.card(front, '$front back', groupId: group.id);
+      }
+      await services.introduceAll(group.id);
+      await dispatchAt(now);
+    }
+
+    test('gathers the cards of a moment beyond the threshold, every group '
+        'together once mixed', () async {
+      await setGuards(
+        NotificationGuards.defaults.copyWith(autoGroupThreshold: 5),
+      );
+      await mixGroups();
+      await dispatchAt(DateTime(2026, 11, 10, 12));
+      expect(harness.presenter.prompts, isEmpty);
+      final all =
+          harness.presenter.groupReminders[const GroupReminderKey.all()]!;
+      expect(all.count, 7);
+      expect(
+        all.groups,
+        unorderedEquals([
+          (name: 'Capitals', count: 4),
+          (name: 'Spanish', count: 2),
+          (name: 'Biology', count: 1),
+        ]),
+      );
+      // Answered in the app, the cards leave the reminder.
+      await harness
+          .read(reviewServiceProvider)
+          .answer(
+            await mongoliaId(),
+            ReviewOutcome.correct,
+            source: ReviewSource.session,
+          );
+      final refreshed =
+          harness.presenter.groupReminders[const GroupReminderKey.all()]!;
+      expect(refreshed.count, 6);
+      expect(refreshed.alert, isFalse);
+    });
+
+    test('gathers the cards of a group beyond the threshold, the groups '
+        'kept apart', () async {
+      await setGuards(
+        NotificationGuards.defaults.copyWith(autoGroupThreshold: 3),
+      );
+      await dispatchAt(DateTime(2026, 11, 10, 12));
+      expect(harness.presenter.groupReminders.keys, [
+        GroupReminderKey(capitals),
+      ]);
+      expect(
+        harness.presenter.groupReminders[GroupReminderKey(capitals)]!.count,
+        4,
+      );
+      expect(
+        harness.presenter.prompts.values.map((prompt) => prompt.groupName),
+        unorderedEquals(['Spanish', 'Spanish', 'Biology']),
+      );
+    });
+
+    for (final mixed in [false, true]) {
+      test(
+        'a later card joins the reminder of '
+        '${mixed ? 'every group, once mixed,' : 'its group'} on screen',
+        () async {
+          await setGuards(
+            NotificationGuards.defaults.copyWith(
+              autoGroupThreshold: mixed ? 5 : 3,
+            ),
+          );
+          if (mixed) {
+            await mixGroups();
+          }
+          await dispatchAt(DateTime(2026, 11, 10, 12));
+          final key = mixed
+              ? const GroupReminderKey.all()
+              : GroupReminderKey(capitals);
+          harness.presenter.prompts.clear();
+          await lateCardsAt(DateTime(2026, 11, 10, 13), 'Capitals', ['Chile']);
+          await lateCardsAt(DateTime(2026, 11, 10, 14), 'Spanish', ['sleep']);
+          final reminder = harness.presenter.groupReminders[key]!;
+          expect(reminder.count, mixed ? 9 : 5);
+          expect(reminder.alert, isTrue);
+          expect(
+            harness.presenter.prompts.values.map((prompt) => prompt.prompt),
+            mixed ? isEmpty : ['sleep'],
+          );
+        },
+      );
+    }
+
+    test('a reminder takes over the notifications of its cards', () async {
+      await setGuards(
+        NotificationGuards.defaults.copyWith(autoGroupThreshold: 1),
+      );
+      await dispatchAt(DateTime(2026, 11, 10, 12));
+      expect(harness.presenter.prompts.values.map((prompt) => prompt.prompt), [
+        'Mitochondrion',
+      ]);
+      await lateCardsAt(DateTime(2026, 11, 10, 13), 'Biology', [
+        'Ribosome',
+        'Nucleus',
+      ]);
+      expect(harness.presenter.prompts, isEmpty);
+      final biology = harness.presenter.groupReminders.values.singleWhere(
+        (reminder) => reminder.groups.single.name == 'Biology',
+      );
+      expect(biology.count, 3);
+    });
 
     test('moves a notification out of the quiet hours', () async {
       await setGuards(

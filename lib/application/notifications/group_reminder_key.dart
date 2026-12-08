@@ -1,6 +1,5 @@
 /// Identifies a grouped reminder: the one of a group, or the one of every
-/// group, which gathers the cards when the groups are mixed or a moment is
-/// beyond the auto grouping threshold.
+/// group, which gathers the cards when the groups are mixed.
 class GroupReminderKey {
   const GroupReminderKey(int this.groupId);
 

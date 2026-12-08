@@ -7,7 +7,6 @@ import 'package:alambic/application/notifications/answer_confirmation.dart';
 import 'package:alambic/application/notifications/alarm_scheduler.dart';
 import 'package:alambic/application/notifications/group_reminder.dart';
 import 'package:alambic/application/notifications/group_reminder_key.dart';
-import 'package:alambic/application/notifications/notification_digest.dart';
 import 'package:alambic/application/notifications/notification_presenter.dart';
 import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/application/notifications/planned_alarm_store.dart';
@@ -61,7 +60,6 @@ class FakePresenter implements NotificationPresenter {
   /// What an answer did, until the notification closes by itself.
   final Map<ReviewNotificationKey, AnswerConfirmation> confirmations = {};
   final Map<GroupReminderKey, GroupReminder> groupReminders = {};
-  NotificationDigest? digest;
 
   /// The test notification of the onboarding, while it asks its card.
   ({bool isRevealed, bool alert})? testPrompt;
@@ -149,16 +147,6 @@ class FakePresenter implements NotificationPresenter {
   Future<Map<GroupReminderKey, int>> shownGroupReminders() async => {
     for (final reminder in groupReminders.values) reminder.key: reminder.count,
   };
-
-  @override
-  Future<void> showDigest(NotificationDigest digest) async =>
-      this.digest = digest;
-
-  @override
-  Future<void> dismissDigest() async => digest = null;
-
-  @override
-  Future<int?> shownDigestCount() async => digest?.count;
 
   /// A notification replaces the one with the same id: the same card, or
   /// anything shown by the grouped reminder it is chained in.

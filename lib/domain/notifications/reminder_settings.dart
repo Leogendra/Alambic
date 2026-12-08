@@ -11,6 +11,7 @@ class ReminderSettings {
     required this.rangeStart,
     required this.rangeEnd,
     required this.notificationMode,
+    required this.mixGroups,
   });
 
   static const ReminderSettings defaults = ReminderSettings(
@@ -19,6 +20,7 @@ class ReminderSettings {
     rangeStart: ClockTime(9, 0),
     rangeEnd: ClockTime(18, 0),
     notificationMode: NotificationMode.perCard,
+    mixGroups: false,
   );
 
   final ScheduleKind scheduleKind;
@@ -26,6 +28,11 @@ class ReminderSettings {
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
   final NotificationMode notificationMode;
+
+  /// The cards of every group come in one random order. Otherwise they come
+  /// group by group, the groups and the cards of each group in a random
+  /// order, and each group has its own grouped reminder.
+  final bool mixGroups;
 
   /// Time at which day-based reviews become due.
   ///
@@ -52,12 +59,14 @@ class ReminderSettings {
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
     NotificationMode? notificationMode,
+    bool? mixGroups,
   }) => ReminderSettings(
     scheduleKind: scheduleKind ?? this.scheduleKind,
     fixedTime: fixedTime ?? this.fixedTime,
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
+    mixGroups: mixGroups ?? this.mixGroups,
   );
 
   @override
@@ -67,7 +76,8 @@ class ReminderSettings {
       other.fixedTime == fixedTime &&
       other.rangeStart == rangeStart &&
       other.rangeEnd == rangeEnd &&
-      other.notificationMode == notificationMode;
+      other.notificationMode == notificationMode &&
+      other.mixGroups == mixGroups;
 
   @override
   int get hashCode => Object.hash(
@@ -76,5 +86,6 @@ class ReminderSettings {
     rangeStart,
     rangeEnd,
     notificationMode,
+    mixGroups,
   );
 }

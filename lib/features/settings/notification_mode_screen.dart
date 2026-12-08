@@ -13,8 +13,9 @@ import '../../domain/notifications/reminder_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// "Mode de notification": one notification per card, or one grouped reminder
-/// per group whose cards can be chained, then the auto grouping.
-/// Each change is saved at once.
+/// per group whose cards can be chained, then whether the groups are mixed,
+/// and the auto grouping, which only acts on the card notifications. Each
+/// change is saved at once.
 class NotificationModeScreen extends ConsumerWidget {
   const NotificationModeScreen({super.key});
 
@@ -58,7 +59,23 @@ class NotificationModeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const _AutoGroupSetting(),
+                SettingsGroup(
+                  children: [
+                    PanelRow(
+                      title: strings.notificationMixGroups,
+                      subtitle: strings.notificationMixGroupsHint,
+                      trailing: Switch(
+                        value: reminders.mixGroups,
+                        onChanged: (mixed) =>
+                            _save(ref, reminders.copyWith(mixGroups: mixed)),
+                      ),
+                    ),
+                  ],
+                ),
+                if (reminders.notificationMode == NotificationMode.perCard) ...[
+                  const SizedBox(height: 24),
+                  const _AutoGroupSetting(),
+                ],
               ],
             ),
     );
@@ -69,8 +86,8 @@ class NotificationModeScreen extends ConsumerWidget {
       .saveReminderSettings(reminders);
 }
 
-/// "Regroupement auto": beyond the threshold, the notifications of a moment
-/// are replaced by a single one, whatever the mode.
+/// "Regroupement auto": beyond the threshold, the card notifications of a
+/// moment are replaced by a single one.
 class _AutoGroupSetting extends ConsumerWidget {
   const _AutoGroupSetting();
 

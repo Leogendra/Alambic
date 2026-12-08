@@ -7,6 +7,8 @@ import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/notifications/delivery_planner.dart';
 import '../../domain/notifications/notification_mode.dart';
+import '../../domain/notifications/notification_order.dart';
+import '../../domain/notifications/reminder_settings.dart';
 import '../clock.dart';
 import 'group_reminder.dart';
 import 'group_reminder_key.dart';
@@ -14,10 +16,16 @@ import 'notification_presenter.dart';
 import 'review_notification_key.dart';
 import 'review_prompt.dart';
 
-/// The grouped reminders: in this notification mode, a single notification
-/// per group for its due cards ("Capitals: 5 cards to review"). It opens the
-/// app on the group, or "Start here" chains the cards inside the
-/// notification, each answer replacing the card with the next one.
+/// The grouped reminders: a single notification for the due cards of a
+/// group ("Capitals: 5 cards to review"), or of every group ("12 cards to
+/// review"). It opens the app on its cards, or "Start here" chains them
+/// inside the notification, each answer replacing the card with the next
+/// one, in the `NotificationOrder` of the day.
+///
+/// In the grouped reminder mode, each group has its reminder, or a single
+/// one gathers every group when they are mixed. With one notification per
+/// card, the reminder of every group gathers a moment beyond the auto
+/// grouping threshold.
 class GroupedReminders {
   const GroupedReminders({
     required this._cards,
@@ -45,10 +53,10 @@ class GroupedReminders {
       await _presenter.dismissGroupReminder(key);
     } else {
       await _presenter.showGroupReminder(
-        GroupReminder(
-          key: key,
-          groupName: await _groupName(key),
-          count: waiting.length,
+        GroupReminder.of(
+          key,
+          [for (final card in waiting) card.groupId],
+          await _groupNames(),
           alert: alert,
         ),
       );
@@ -68,8 +76,10 @@ class GroupedReminders {
   /// face, or closes it when no card is left.
   Future<void> showNext(GroupReminderKey key) async {
     final waiting = await _waiting(key);
-    final group = await _groups.find(key.groupId);
-    if (waiting.isEmpty || group == null) {
+    final group = waiting.isEmpty
+        ? null
+        : await _groups.find(waiting.first.groupId);
+    if (group == null) {
       await _presenter.dismissGroupReminder(key);
     } else {
       final next = waiting.first;
@@ -89,35 +99,46 @@ class GroupedReminders {
   Future<int> remaining(GroupReminderKey key) async =>
       (await _waiting(key)).length;
 
-  /// Cards of the group whose notification moment has come, the earliest due
-  /// first; none outside the grouped reminder mode.
+  /// Cards of the reminder whose notification moment has come, in the order
+  /// of the day; none for a reminder the settings no longer offer.
   Future<List<Flashcard>> _waiting(GroupReminderKey key) async {
     final reminderSettings = await _settings.loadReminderSettings();
-    if (reminderSettings.notificationMode != NotificationMode.grouped) {
+    if (!_offers(reminderSettings, key)) {
       return const [];
     }
     final now = _clock();
-    final cards = await _cards.getCardsOfGroup(key.groupId);
+    final groupId = key.groupId;
+    final cards = groupId == null
+        ? await _cards.getAll()
+        : await _cards.getCardsOfGroup(groupId);
     final deliveries = _deliveryPlanner.plan(
       cards,
       now: now,
       reminders: reminderSettings,
       guards: await _settings.loadGuards(),
     );
-    final waiting = [
-      for (final card in cards)
-        if (deliveries[card.id] case final deliverAt?
-            when !deliverAt.isAfter(now))
-          card,
-    ];
-    return waiting..sort(_earliestDueFirst);
+    return NotificationOrder.sort(
+      [
+        for (final card in cards)
+          if (deliveries[card.id] case final deliverAt?
+              when !deliverAt.isAfter(now))
+            card,
+      ],
+      day: _deliveryPlanner.calendar.dayOf(now),
+      mixGroups: reminderSettings.mixGroups,
+    );
   }
 
-  static int _earliestDueFirst(Flashcard first, Flashcard second) {
-    final byDue = first.dueAt!.compareTo(second.dueAt!);
-    return byDue != 0 ? byDue : first.id.compareTo(second.id);
-  }
+  /// A reminder per group while the groups are kept apart, one for every
+  /// group once they are mixed; with one notification per card, only the
+  /// one of every group.
+  static bool _offers(ReminderSettings settings, GroupReminderKey key) =>
+      switch (settings.notificationMode) {
+        NotificationMode.grouped => key.isAll == settings.mixGroups,
+        NotificationMode.perCard => key.isAll,
+      };
 
-  Future<String> _groupName(GroupReminderKey key) async =>
-      (await _groups.find(key.groupId))?.name ?? '';
+  Future<Map<int, String>> _groupNames() async => {
+    for (final group in await _groups.watchAll().first) group.id: group.name,
+  };
 }

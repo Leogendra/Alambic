@@ -1,8 +1,15 @@
-/// Identifies the grouped reminder of a group.
+/// Identifies a grouped reminder: the one of a group, or the one of every
+/// group, which gathers the cards when the groups are mixed or a moment is
+/// beyond the auto grouping threshold.
 class GroupReminderKey {
-  const GroupReminderKey(this.groupId);
+  const GroupReminderKey(int this.groupId);
 
-  final int groupId;
+  const GroupReminderKey.all() : groupId = null;
+
+  /// `null` for the reminder of every group.
+  final int? groupId;
+
+  bool get isAll => groupId == null;
 
   @override
   bool operator ==(Object other) =>

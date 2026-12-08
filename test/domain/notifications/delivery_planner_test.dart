@@ -4,6 +4,7 @@ import 'package:alambic/domain/cards/flashcard.dart';
 import 'package:alambic/domain/notifications/delivery_planner.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
+import 'package:alambic/domain/notifications/notification_order.dart';
 import 'package:alambic/domain/notifications/reminder_settings.dart';
 import 'package:alambic/domain/notifications/schedule_kind.dart';
 import 'package:alambic/domain/scheduling/clock_time.dart';
@@ -45,17 +46,36 @@ void main() {
   );
 
   group('a time range', () {
-    test('spreads the cards of a day evenly, in the order of their ids', () {
+    test('spreads the cards of a day evenly, in the notification order of '
+        'the day', () {
       final rangeStart = DateTime(2026, 11, 10, 9);
-      final moments = plan([
-        for (final id in [4, 2, 3, 1]) card(id, rangeStart),
-      ]);
-      expect(moments, {
-        1: DateTime(2026, 11, 10, 9),
-        2: DateTime(2026, 11, 10, 11),
-        3: DateTime(2026, 11, 10, 13),
-        4: DateTime(2026, 11, 10, 15),
-      });
+      final cards = [
+        for (final (index, id) in [4, 2, 3, 1, 5, 6].indexed)
+          card(id, rangeStart, groupId: index.isEven ? 1 : 2),
+      ];
+      for (final mixGroups in [false, true]) {
+        final moments = plan(
+          cards,
+          reminders: range.copyWith(mixGroups: mixGroups),
+        );
+        final ordered = NotificationOrder.sort(
+          cards,
+          day: DateTime(2026, 11, 10),
+          mixGroups: mixGroups,
+        );
+        // 8 hours / 6 = 1 h 20 min.
+        expect(
+          [for (final card in ordered) moments[card.id]],
+          [
+            DateTime(2026, 11, 10, 9),
+            DateTime(2026, 11, 10, 10, 20),
+            DateTime(2026, 11, 10, 11, 40),
+            DateTime(2026, 11, 10, 13),
+            DateTime(2026, 11, 10, 14, 20),
+            DateTime(2026, 11, 10, 15, 40),
+          ],
+        );
+      }
     });
 
     test('rounds the moments down to the minute', () {
@@ -64,8 +84,9 @@ void main() {
         for (final id in [1, 2, 3, 4, 5, 6, 7]) card(id, rangeStart),
       ]);
       // 8 hours / 7 = 1 h 08 min 34 s.
-      expect(moments[2], DateTime(2026, 11, 10, 10, 8));
-      expect(moments[7], DateTime(2026, 11, 10, 15, 51));
+      final sorted = moments.values.toList()..sort();
+      expect(sorted[1], DateTime(2026, 11, 10, 10, 8));
+      expect(sorted[6], DateTime(2026, 11, 10, 15, 51));
     });
 
     test('spreads each day on its own', () {
@@ -74,7 +95,10 @@ void main() {
         card(2, DateTime(2026, 11, 10, 9)),
         card(3, DateTime(2026, 11, 11, 9)),
       ]);
-      expect(moments[2], DateTime(2026, 11, 10, 13));
+      expect(
+        {moments[1], moments[2]},
+        {DateTime(2026, 11, 10, 9), DateTime(2026, 11, 10, 13)},
+      );
       expect(moments[3], DateTime(2026, 11, 11, 9));
     });
 
@@ -132,10 +156,10 @@ void main() {
         card(1, DateTime(2026, 11, 9, 9)),
         card(2, DateTime(2026, 11, 10, 9)),
       ], now: DateTime(2026, 11, 10, 8));
-      expect(moments, {
-        1: DateTime(2026, 11, 10, 9),
-        2: DateTime(2026, 11, 10, 13),
-      });
+      expect(
+        {moments[1], moments[2]},
+        {DateTime(2026, 11, 10, 9), DateTime(2026, 11, 10, 13)},
+      );
     });
   });
 

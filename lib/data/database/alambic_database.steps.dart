@@ -789,6 +789,7 @@ final class Schema3 extends i0.VersionedSchema {
         _column_9,
         _column_10,
         _column_11,
+        _column_53,
         _column_13,
         _column_14,
         _column_15,
@@ -915,6 +916,8 @@ class Shape6 extends i0.VersionedTable {
       columnsByName['range_end']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get notificationMode =>
       columnsByName['notification_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get mixGroups =>
+      columnsByName['mix_groups']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get smoothDueDates =>
       columnsByName['smooth_due_dates']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get quietHoursEnabled =>
@@ -933,6 +936,15 @@ class Shape6 extends i0.VersionedTable {
       columnsByName['pause_shifted_day']! as i1.GeneratedColumn<int>;
 }
 
+i1.GeneratedColumn<int> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'mix_groups',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (mix_groups IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,

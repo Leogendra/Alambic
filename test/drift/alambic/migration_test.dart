@@ -173,8 +173,8 @@ void main() {
     );
   });
 
-  test('v2 to v3 drops the grouped reminder action and keeps the other '
-      'settings', () async {
+  test('v2 to v3 drops the grouped reminder action, keeps the groups apart '
+      'and keeps the other settings', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 2,
       newVersion: 3,
@@ -222,6 +222,7 @@ void main() {
             rangeStart: 8 * 60,
             rangeEnd: 17 * 60,
             notificationMode: 'grouped',
+            mixGroups: 0,
             smoothDueDates: 1,
             quietHoursEnabled: 1,
             quietStart: 23 * 60,

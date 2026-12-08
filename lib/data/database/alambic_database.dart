@@ -85,9 +85,15 @@ class AlambicDatabase extends _$AlambicDatabase {
               await migrator.alterTable(TableMigration(schema.cardGroups));
             },
             // The grouped reminders always offer to chain their cards: the
-            // column that chose it goes, the other settings stay.
+            // column that chose it goes. The groups can be mixed, kept apart
+            // by default. The other settings stay.
             from2To3: (migrator, schema) async {
-              await migrator.alterTable(TableMigration(schema.appSettings));
+              await migrator.alterTable(
+                TableMigration(
+                  schema.appSettings,
+                  newColumns: [schema.appSettings.mixGroups],
+                ),
+              );
             },
           ),
         ),

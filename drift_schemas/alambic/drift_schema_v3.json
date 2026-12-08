@@ -206,6 +206,20 @@
             }
           },
           {
+            "name": "mix_groups",
+            "getter_name": "mixGroups",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"mix_groups\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"mix_groups\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "smooth_due_dates",
             "getter_name": "smoothDueDates",
             "moor_type": "bool",
@@ -951,7 +965,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"app_settings\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"global_preset_id\" INTEGER NOT NULL REFERENCES presets (id), \"schedule_kind\" TEXT NOT NULL DEFAULT 'fixedTime', \"fixed_time\" INTEGER NOT NULL DEFAULT 720, \"range_start\" INTEGER NOT NULL DEFAULT 540, \"range_end\" INTEGER NOT NULL DEFAULT 1080, \"notification_mode\" TEXT NOT NULL DEFAULT 'perCard', \"smooth_due_dates\" INTEGER NOT NULL DEFAULT 0 CHECK (\"smooth_due_dates\" IN (0, 1)), \"quiet_hours_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"quiet_hours_enabled\" IN (0, 1)), \"quiet_start\" INTEGER NOT NULL DEFAULT 1320, \"quiet_end\" INTEGER NOT NULL DEFAULT 480, \"auto_group_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_group_enabled\" IN (0, 1)), \"auto_group_threshold\" INTEGER NOT NULL DEFAULT 10, \"paused_at\" INTEGER NULL, \"pause_shifted_day\" INTEGER NULL, PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"app_settings\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"global_preset_id\" INTEGER NOT NULL REFERENCES presets (id), \"schedule_kind\" TEXT NOT NULL DEFAULT 'fixedTime', \"fixed_time\" INTEGER NOT NULL DEFAULT 720, \"range_start\" INTEGER NOT NULL DEFAULT 540, \"range_end\" INTEGER NOT NULL DEFAULT 1080, \"notification_mode\" TEXT NOT NULL DEFAULT 'perCard', \"mix_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"mix_groups\" IN (0, 1)), \"smooth_due_dates\" INTEGER NOT NULL DEFAULT 0 CHECK (\"smooth_due_dates\" IN (0, 1)), \"quiet_hours_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"quiet_hours_enabled\" IN (0, 1)), \"quiet_start\" INTEGER NOT NULL DEFAULT 1320, \"quiet_end\" INTEGER NOT NULL DEFAULT 480, \"auto_group_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_group_enabled\" IN (0, 1)), \"auto_group_threshold\" INTEGER NOT NULL DEFAULT 10, \"paused_at\" INTEGER NULL, \"pause_shifted_day\" INTEGER NULL, PRIMARY KEY (\"id\"));"
         }
       ]
     },

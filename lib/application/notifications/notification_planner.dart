@@ -1,6 +1,5 @@
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/distillation_repository.dart';
-import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/notification_settings_repository.dart';
 import '../../data/repositories/pause_repository.dart';
 import '../../domain/cards/flashcard.dart';
@@ -12,7 +11,6 @@ import '../clock.dart';
 import '../scheduling/schedule_change_listener.dart';
 import 'alarm_scheduler.dart';
 import 'grouped_reminders.dart';
-import 'notification_digest.dart';
 import 'notification_presenter.dart';
 import 'planned_alarm_store.dart';
 
@@ -33,7 +31,6 @@ import 'planned_alarm_store.dart';
 class NotificationPlanner implements ScheduleChangeListener {
   const NotificationPlanner({
     required this._cards,
-    required this._groups,
     required this._settings,
     required this._pauses,
     required this._distillations,
@@ -52,7 +49,6 @@ class NotificationPlanner implements ScheduleChangeListener {
   static const int wakeUpLimit = 48;
 
   final CardRepository _cards;
-  final GroupRepository _groups;
   final NotificationSettingsRepository _settings;
   final PauseRepository _pauses;
   final DistillationRepository _distillations;
@@ -106,7 +102,6 @@ class NotificationPlanner implements ScheduleChangeListener {
       await _withdrawAll();
     } else {
       await _withdrawAnswered(cards, now);
-      await _refreshDigest(cards, now);
     }
   }
 
@@ -163,34 +158,6 @@ class NotificationPlanner implements ScheduleChangeListener {
     ];
   }
 
-  /// Counts again the cards announced today that are still due, when the
-  /// notification gathering them is on screen, and closes it once none is
-  /// left.
-  Future<void> _refreshDigest(List<Flashcard> cards, DateTime now) async {
-    final shownCount = await _presenter.shownDigestCount();
-    if (shownCount == null) {
-      return;
-    }
-    final today = _deliveryPlanner.calendar.dayOf(now);
-    final groupIds = [
-      for (final card in cards)
-        if (card.notifiedAt case final notifiedAt?
-            when _deliveryPlanner.calendar.dayOf(notifiedAt) == today &&
-                _duePolicy.isDueToday(card, now: now))
-          card.groupId,
-    ];
-    if (groupIds.isEmpty) {
-      await _presenter.dismissDigest();
-    } else if (groupIds.length != shownCount) {
-      await _presenter.showDigest(
-        NotificationDigest.of(groupIds, {
-          for (final group in await _groups.watchAll().first)
-            group.id: group.name,
-        }, alert: false),
-      );
-    }
-  }
-
   /// Withdraws every review notification on screen, at the start of the
   /// global pause.
   Future<void> _withdrawAll() async {
@@ -199,9 +166,6 @@ class NotificationPlanner implements ScheduleChangeListener {
     }
     for (final key in (await _presenter.shownGroupReminders()).keys) {
       await _presenter.dismissGroupReminder(key);
-    }
-    if (await _presenter.shownDigestCount() != null) {
-      await _presenter.dismissDigest();
     }
   }
 

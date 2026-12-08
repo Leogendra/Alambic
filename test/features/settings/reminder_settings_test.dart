@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:alambic/app/widgets/panel_row.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
@@ -20,6 +21,12 @@ void main() {
 
   setUp(() => database = openTestDatabase());
   tearDown(() => closeTestDatabase(database));
+
+  /// The switch of the row titled [title].
+  Finder switchOf(String title) => find.descendant(
+    of: find.widgetWithText(PanelRow, title),
+    matching: find.byType(Switch),
+  );
 
   Future<ReminderSettings?> stored(WidgetTester tester) => tester.runAsync(
     () => NotificationSettingsRepository(database).loadReminderSettings(),
@@ -169,7 +176,7 @@ void main() {
     );
     expect(find.text(l10n.guardsAutoGroupThreshold), findsOneWidget);
     await tester.runAsync(() async {
-      await tester.tap(find.byType(Switch));
+      await tester.tap(switchOf(l10n.guardsAutoGroup));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
@@ -177,16 +184,15 @@ void main() {
     expect(find.text(l10n.guardsAutoGroupThreshold), findsNothing);
   });
 
-  testScreen('the grouped reminder says its cards can be chained', (
-    tester,
-  ) async {
+  testScreen('the grouped reminder says its cards can be chained, and '
+      'hides the auto grouping', (tester) async {
     await pumpScreen(
       tester,
       const NotificationModeScreen(),
       brightness: Brightness.dark,
       overrides: screenOverrides(database, sampleNow),
     );
-    expect(find.textContaining('"Start here" chains'), findsOneWidget);
+    expect(find.text(l10n.notificationModeGroupedHint), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(find.text(l10n.notificationModeGrouped));
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -194,11 +200,28 @@ void main() {
     await tester.pumpAndSettle();
     final reminders = (await stored(tester))!;
     expect(reminders.notificationMode, NotificationMode.grouped);
+    expect(find.text(l10n.guardsAutoGroup), findsNothing);
+    expect(find.text(l10n.notificationMixGroups), findsOneWidget);
     await captureShot(
       tester,
       find.byType(NotificationModeScreen),
       'notification_mode_dark',
     );
     await expectNoOverflow(tester);
+  });
+
+  testScreen('the groups are mixed from the notification mode', (tester) async {
+    await pumpScreen(
+      tester,
+      const NotificationModeScreen(),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    expect((await stored(tester))!.mixGroups, isFalse);
+    await tester.runAsync(() async {
+      await tester.tap(switchOf(l10n.notificationMixGroups));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect((await stored(tester))!.mixGroups, isTrue);
   });
 }

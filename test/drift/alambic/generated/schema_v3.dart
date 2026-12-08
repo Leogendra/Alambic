@@ -372,6 +372,15 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
     $customConstraints: 'NOT NULL DEFAULT \'perCard\'',
     defaultValue: const CustomExpression('\'perCard\''),
   );
+  late final GeneratedColumn<int> mixGroups = GeneratedColumn<int>(
+    'mix_groups',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (mix_groups IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<int> smoothDueDates = GeneratedColumn<int>(
     'smooth_due_dates',
     aliasedName,
@@ -453,6 +462,7 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
     rangeStart,
     rangeEnd,
     notificationMode,
+    mixGroups,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -500,6 +510,10 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
       notificationMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notification_mode'],
+      )!,
+      mixGroups: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mix_groups'],
       )!,
       smoothDueDates: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -555,6 +569,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   final int rangeStart;
   final int rangeEnd;
   final String notificationMode;
+  final int mixGroups;
   final int smoothDueDates;
   final int quietHoursEnabled;
   final int quietStart;
@@ -571,6 +586,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     required this.rangeStart,
     required this.rangeEnd,
     required this.notificationMode,
+    required this.mixGroups,
     required this.smoothDueDates,
     required this.quietHoursEnabled,
     required this.quietStart,
@@ -590,6 +606,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     map['range_start'] = Variable<int>(rangeStart);
     map['range_end'] = Variable<int>(rangeEnd);
     map['notification_mode'] = Variable<String>(notificationMode);
+    map['mix_groups'] = Variable<int>(mixGroups);
     map['smooth_due_dates'] = Variable<int>(smoothDueDates);
     map['quiet_hours_enabled'] = Variable<int>(quietHoursEnabled);
     map['quiet_start'] = Variable<int>(quietStart);
@@ -614,6 +631,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       rangeStart: Value(rangeStart),
       rangeEnd: Value(rangeEnd),
       notificationMode: Value(notificationMode),
+      mixGroups: Value(mixGroups),
       smoothDueDates: Value(smoothDueDates),
       quietHoursEnabled: Value(quietHoursEnabled),
       quietStart: Value(quietStart),
@@ -642,6 +660,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       rangeStart: serializer.fromJson<int>(json['rangeStart']),
       rangeEnd: serializer.fromJson<int>(json['rangeEnd']),
       notificationMode: serializer.fromJson<String>(json['notificationMode']),
+      mixGroups: serializer.fromJson<int>(json['mixGroups']),
       smoothDueDates: serializer.fromJson<int>(json['smoothDueDates']),
       quietHoursEnabled: serializer.fromJson<int>(json['quietHoursEnabled']),
       quietStart: serializer.fromJson<int>(json['quietStart']),
@@ -663,6 +682,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       'rangeStart': serializer.toJson<int>(rangeStart),
       'rangeEnd': serializer.toJson<int>(rangeEnd),
       'notificationMode': serializer.toJson<String>(notificationMode),
+      'mixGroups': serializer.toJson<int>(mixGroups),
       'smoothDueDates': serializer.toJson<int>(smoothDueDates),
       'quietHoursEnabled': serializer.toJson<int>(quietHoursEnabled),
       'quietStart': serializer.toJson<int>(quietStart),
@@ -682,6 +702,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     int? rangeStart,
     int? rangeEnd,
     String? notificationMode,
+    int? mixGroups,
     int? smoothDueDates,
     int? quietHoursEnabled,
     int? quietStart,
@@ -698,6 +719,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
+    mixGroups: mixGroups ?? this.mixGroups,
     smoothDueDates: smoothDueDates ?? this.smoothDueDates,
     quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
     quietStart: quietStart ?? this.quietStart,
@@ -726,6 +748,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       notificationMode: data.notificationMode.present
           ? data.notificationMode.value
           : this.notificationMode,
+      mixGroups: data.mixGroups.present ? data.mixGroups.value : this.mixGroups,
       smoothDueDates: data.smoothDueDates.present
           ? data.smoothDueDates.value
           : this.smoothDueDates,
@@ -759,6 +782,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
+          ..write('mixGroups: $mixGroups, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -780,6 +804,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     rangeStart,
     rangeEnd,
     notificationMode,
+    mixGroups,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -800,6 +825,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           other.rangeStart == this.rangeStart &&
           other.rangeEnd == this.rangeEnd &&
           other.notificationMode == this.notificationMode &&
+          other.mixGroups == this.mixGroups &&
           other.smoothDueDates == this.smoothDueDates &&
           other.quietHoursEnabled == this.quietHoursEnabled &&
           other.quietStart == this.quietStart &&
@@ -818,6 +844,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<int> rangeStart;
   final Value<int> rangeEnd;
   final Value<String> notificationMode;
+  final Value<int> mixGroups;
   final Value<int> smoothDueDates;
   final Value<int> quietHoursEnabled;
   final Value<int> quietStart;
@@ -834,6 +861,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
+    this.mixGroups = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -851,6 +879,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
+    this.mixGroups = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -868,6 +897,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Expression<int>? rangeStart,
     Expression<int>? rangeEnd,
     Expression<String>? notificationMode,
+    Expression<int>? mixGroups,
     Expression<int>? smoothDueDates,
     Expression<int>? quietHoursEnabled,
     Expression<int>? quietStart,
@@ -885,6 +915,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       if (rangeStart != null) 'range_start': rangeStart,
       if (rangeEnd != null) 'range_end': rangeEnd,
       if (notificationMode != null) 'notification_mode': notificationMode,
+      if (mixGroups != null) 'mix_groups': mixGroups,
       if (smoothDueDates != null) 'smooth_due_dates': smoothDueDates,
       if (quietHoursEnabled != null) 'quiet_hours_enabled': quietHoursEnabled,
       if (quietStart != null) 'quiet_start': quietStart,
@@ -905,6 +936,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Value<int>? rangeStart,
     Value<int>? rangeEnd,
     Value<String>? notificationMode,
+    Value<int>? mixGroups,
     Value<int>? smoothDueDates,
     Value<int>? quietHoursEnabled,
     Value<int>? quietStart,
@@ -922,6 +954,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       rangeStart: rangeStart ?? this.rangeStart,
       rangeEnd: rangeEnd ?? this.rangeEnd,
       notificationMode: notificationMode ?? this.notificationMode,
+      mixGroups: mixGroups ?? this.mixGroups,
       smoothDueDates: smoothDueDates ?? this.smoothDueDates,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStart: quietStart ?? this.quietStart,
@@ -956,6 +989,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     }
     if (notificationMode.present) {
       map['notification_mode'] = Variable<String>(notificationMode.value);
+    }
+    if (mixGroups.present) {
+      map['mix_groups'] = Variable<int>(mixGroups.value);
     }
     if (smoothDueDates.present) {
       map['smooth_due_dates'] = Variable<int>(smoothDueDates.value);
@@ -994,6 +1030,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
+          ..write('mixGroups: $mixGroups, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')

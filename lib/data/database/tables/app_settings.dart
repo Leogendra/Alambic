@@ -29,6 +29,7 @@ class AppSettings extends Table {
   TextColumn get notificationMode => textEnum<NotificationMode>().withDefault(
     Constant(NotificationMode.perCard.name),
   )();
+  BoolColumn get mixGroups => boolean().withDefault(const Constant(false))();
 
   /// Notification safeguards, see `NotificationGuards`.
   BoolColumn get smoothDueDates =>

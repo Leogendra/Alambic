@@ -7,6 +7,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../drift/alambic/generated/schema.dart';
+import '../../support/test_database.dart';
 
 /// Rows of an install at [version], every column set to a value other than
 /// its default, so that a change of default cannot hide a lost value.
@@ -30,6 +31,7 @@ Map<String, List<Map<String, Object?>>> rowsAt(int version) => {
       'range_end': 17 * 60,
       'notification_mode': 'grouped',
       if (version < 3) 'grouped_action': 'openApp',
+      if (version >= 3) 'mix_groups': 1,
       'smooth_due_dates': 1,
       'quiet_hours_enabled': 1,
       'quiet_start': 23 * 60,
@@ -103,8 +105,8 @@ void main() {
   final current = GeneratedHelper.versions.last;
 
   for (final version in GeneratedHelper.versions.where((v) => v < current)) {
-    test('a backup of schema $version brought to schema $current holds the '
-        'rows of an install migrated from it', () async {
+    test('a backup of schema $version brought to schema $current imports '
+        'the rows of an install migrated from it', () async {
       final schema = await verifier.schemaAt(version);
       final old = rowsAt(version);
       for (final table in DatabaseSnapshot.insertionOrder) {
@@ -123,10 +125,14 @@ void main() {
         BackupContents(schemaVersion: version, tables: old, images: const {}),
         to: current,
       );
+      // Through an import: a column added since takes its default there.
+      final imported = openTestDatabase();
+      await DatabaseSnapshot(imported).replaceAll(upgraded.tables);
 
       expect(upgraded.schemaVersion, current);
-      expect(upgraded.tables, migrated);
+      expect(await DatabaseSnapshot(imported).read(), migrated);
       await database.close();
+      await imported.close();
     });
   }
 

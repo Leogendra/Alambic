@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:alambic/application/notifications/group_reminder_key.dart';
 import 'package:alambic/application/notifications/notification_action.dart';
 import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/application/notifications/review_notification_key.dart';
@@ -10,6 +11,7 @@ import 'package:alambic/data/repositories/notification_settings_repository.dart'
 import 'package:alambic/data/repositories/review_repository.dart';
 import 'package:alambic/domain/cards/card_side.dart';
 import 'package:alambic/domain/groups/asked_sides.dart';
+import 'package:alambic/domain/notifications/notification_order.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
 import 'package:alambic/domain/notifications/schedule_kind.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
@@ -58,6 +60,33 @@ void main() {
   }
 
   group('at the slot', () {
+    for (final mixGroups in [false, true]) {
+      test('shows the cards in the order of the day, the groups '
+          '${mixGroups ? 'mixed' : 'one after the other'}', () async {
+        final settings = NotificationSettingsRepository(database);
+        await settings.saveReminderSettings(
+          (await settings.loadReminderSettings()).copyWith(
+            mixGroups: mixGroups,
+          ),
+        );
+        final due = (await CardRepository(
+          database,
+        ).getAll()).where((card) => card.dueAt == DateTime(2026, 11, 10, 12));
+        await dispatchAt(DateTime(2026, 11, 10, 12));
+        expect(
+          [for (final key in harness.presenter.prompts.keys) key.cardId],
+          [
+            for (final card in NotificationOrder.sort(
+              due,
+              day: DateTime(2026, 11, 10),
+              mixGroups: mixGroups,
+            ))
+              card.id,
+          ],
+        );
+      });
+    }
+
     test('shows each due card once, with its group', () async {
       await dispatchAt(DateTime(2026, 11, 10, 12));
       final prompts = harness.presenter.prompts.values;
@@ -385,11 +414,16 @@ void main() {
     );
     await dispatchAt(DateTime(2026, 11, 10, 9));
     await dispatchAt(DateTime(2026, 11, 10, 11));
+    final inOrder = NotificationOrder.sort(
+      (await CardRepository(database).getCardsOfGroup(verbs)),
+      day: DateTime(2026, 11, 10),
+      mixGroups: false,
+    );
     expect(
       harness.presenter.prompts.values
           .where((prompt) => prompt.groupName == 'Verbs')
           .map((prompt) => prompt.prompt),
-      ['be', 'have'],
+      [for (final card in inOrder.take(2)) card.frontText],
     );
   });
 
@@ -405,14 +439,18 @@ void main() {
         );
         await dispatchAt(DateTime(2026, 11, 10, 12));
         expect(harness.presenter.prompts, isEmpty);
-        final digest = harness.presenter.digest!;
-        expect(digest.count, 7);
-        expect(digest.groups, [
-          (name: 'Capitals', count: 4),
-          (name: 'Spanish', count: 2),
-          (name: 'Biology', count: 1),
-        ]);
-        // Answered in the app, the cards leave the digest.
+        final all =
+            harness.presenter.groupReminders[const GroupReminderKey.all()]!;
+        expect(all.count, 7);
+        expect(
+          all.groups,
+          unorderedEquals([
+            (name: 'Capitals', count: 4),
+            (name: 'Spanish', count: 2),
+            (name: 'Biology', count: 1),
+          ]),
+        );
+        // Answered in the app, the cards leave the reminder.
         await harness
             .read(reviewServiceProvider)
             .answer(
@@ -420,8 +458,10 @@ void main() {
               ReviewOutcome.correct,
               source: ReviewSource.session,
             );
-        expect(harness.presenter.digest!.count, 6);
-        expect(harness.presenter.digest!.alert, isFalse);
+        final refreshed =
+            harness.presenter.groupReminders[const GroupReminderKey.all()]!;
+        expect(refreshed.count, 6);
+        expect(refreshed.alert, isFalse);
       },
     );
 

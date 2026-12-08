@@ -5,7 +5,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../application/notifications/answer_confirmation.dart';
 import '../../application/notifications/group_reminder.dart';
 import '../../application/notifications/group_reminder_key.dart';
-import '../../application/notifications/notification_digest.dart';
 import '../../application/notifications/notification_action.dart';
 import '../../application/notifications/notification_presenter.dart';
 import '../../application/notifications/review_notification_key.dart';
@@ -32,8 +31,10 @@ class AndroidNotificationPresenter implements NotificationPresenter {
 
   static const String channelId = 'reviews';
 
-  /// The digest is a single notification, above any card id.
-  static const int _digestId = 2000000000;
+  /// The reminder of every group is a single notification, above any card
+  /// id. It replaces the notification that gathered a busy moment in
+  /// earlier versions, which used the same id.
+  static const int _allGroupsId = 2000000000;
 
   /// The test notification of the onboarding is a single one too.
   static const int _testId = 2000000001;
@@ -241,6 +242,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   Future<void> showGroupReminder(GroupReminder reminder) => _show(
     id: _groupIdOf(reminder.key),
     title: _texts.groupReminderTitle(reminder),
+    body: _texts.groupReminderDetail(reminder),
     payload: NotificationPayload.encodeGroup(reminder),
     onlyAlertOnce: !reminder.alert,
     silent: !reminder.alert,
@@ -269,32 +271,6 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       ?NotificationPayload.decodeGroup(payload):
           NotificationPayload.decodeGroupCount(payload),
   };
-
-  @override
-  Future<void> showDigest(NotificationDigest digest) => _show(
-    id: _digestId,
-    title: _texts.digestTitle(digest),
-    body: _texts.digestDetail(digest),
-    payload: NotificationPayload.encodeDigest(digest),
-    onlyAlertOnce: !digest.alert,
-    silent: !digest.alert,
-    actions: [
-      AndroidNotificationAction(
-        NotificationAction.open.name,
-        _texts.strings.notificationOpenApp,
-        showsUserInterface: true,
-      ),
-    ],
-  );
-
-  @override
-  Future<void> dismissDigest() => _cancel(_digestId);
-
-  @override
-  Future<int?> shownDigestCount() async => [
-    for (final payload in await _shownPayloads())
-      ?NotificationPayload.decodeDigestCount(payload),
-  ].firstOrNull;
 
   /// Records the payload before showing: a notification without one is
   /// invisible to the planner, a payload without a notification is dropped
@@ -368,8 +344,11 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     return chain == null ? key.cardId : _groupIdOf(chain);
   }
 
-  /// Grouped reminders use negative ids, which no card uses.
-  static int _groupIdOf(GroupReminderKey key) => -1 - key.groupId;
+  /// The reminders of a group use negative ids, which no card uses.
+  static int _groupIdOf(GroupReminderKey key) => switch (key.groupId) {
+    null => _allGroupsId,
+    final groupId => -1 - groupId,
+  };
 
   /// The text of a face, `null` for a face that is an image alone: the image
   /// speaks for itself.

@@ -8,26 +8,27 @@ import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/groups/card_group.dart';
 import '../../domain/notifications/delivery_planner.dart';
-import '../../domain/notifications/notification_timing.dart';
 import '../../domain/notifications/notification_mode.dart';
+import '../../domain/notifications/notification_order.dart';
+import '../../domain/notifications/notification_timing.dart';
 import '../clock.dart';
 import '../distillation/distillation_service.dart';
 import 'group_reminder_key.dart';
 import 'grouped_reminders.dart';
-import 'notification_digest.dart';
 import 'notification_planner.dart';
 import 'notification_presenter.dart';
 import 'review_notification_key.dart';
 import 'review_prompt.dart';
 
 /// Runs when the app wakes up: runs the daily pass of the distillations,
-/// shows a notification for every card whose moment has come, then plans
-/// the next wake-ups. In the grouped reminder mode, a card is announced by
-/// the reminder of its group instead. Beyond the auto grouping threshold, a single notification
-/// replaces all of them. The cards notified count against the daily cap. The
-/// content is read from the database at that moment, never fixed when the
-/// wake-up was planned, and the asked face is drawn for each notification.
-/// Nothing is shown during the global pause.
+/// shows a notification for every card whose moment has come, in the
+/// `NotificationOrder` of the day, then plans the next wake-ups. In the
+/// grouped reminder mode, a card is announced by the reminder of its group,
+/// or of every group when they are mixed, instead. Beyond the auto grouping
+/// threshold, the reminder of every group replaces the card notifications.
+/// The content is read from the database at that moment, never fixed when
+/// the wake-up was planned, and the asked face is drawn for each
+/// notification. Nothing is shown during the global pause.
 class NotificationDispatcher {
   const NotificationDispatcher({
     required this._cards,
@@ -65,9 +66,6 @@ class NotificationDispatcher {
     final groups = {
       for (final group in await _groups.watchAll().first) group.id: group,
     };
-    final groupNames = {
-      for (final group in groups.values) group.id: group.name,
-    };
     final cards = await _cards.getAll();
     final guards = await _settings.loadGuards();
     final reminderSettings = await _settings.loadReminderSettings();
@@ -77,9 +75,7 @@ class NotificationDispatcher {
       reminders: reminderSettings,
       guards: guards,
     );
-    final prompts = <ReviewPrompt>[];
-    final groupedReminders = <GroupReminderKey>{};
-    final notifiedGroups = <int>[];
+    final notified = <Flashcard>[];
     for (final card in cards) {
       final deliverAt = deliveries[card.id];
       if (deliverAt != null &&
@@ -89,25 +85,32 @@ class NotificationDispatcher {
             now: now,
             calendar: _deliveryPlanner.calendar,
           )) {
-        if (reminderSettings.notificationMode == NotificationMode.grouped) {
-          groupedReminders.add(GroupReminderKey(card.groupId));
-        } else {
-          prompts.add(_prompt(card, groups));
-        }
-        notifiedGroups.add(card.groupId);
+        notified.add(card);
         await _cards.markNotified(card.id, now);
       }
     }
-    if (guards.groupsAutomatically(prompts.length + groupedReminders.length)) {
-      await _presenter.showDigest(
-        NotificationDigest.of(notifiedGroups, groupNames, alert: true),
-      );
-    } else {
-      for (final prompt in prompts) {
-        await _presenter.showPrompt(prompt);
-      }
-      for (final key in groupedReminders) {
+    final ordered = NotificationOrder.sort(
+      notified,
+      day: _deliveryPlanner.calendar.dayOf(now),
+      mixGroups: reminderSettings.mixGroups,
+    );
+    if (reminderSettings.notificationMode == NotificationMode.grouped) {
+      // In the order of their first card, so that the groups come in the
+      // order of the day.
+      final reminders = {
+        for (final card in ordered)
+          reminderSettings.mixGroups
+              ? const GroupReminderKey.all()
+              : GroupReminderKey(card.groupId),
+      };
+      for (final key in reminders) {
         await _groupedReminders.show(key, alert: true);
+      }
+    } else if (guards.groupsAutomatically(ordered.length)) {
+      await _groupedReminders.show(const GroupReminderKey.all(), alert: true);
+    } else {
+      for (final card in ordered) {
+        await _presenter.showPrompt(_prompt(card, groups));
       }
     }
     await _planner.replan();

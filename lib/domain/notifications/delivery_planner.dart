@@ -2,6 +2,7 @@ import '../cards/flashcard.dart';
 import '../scheduling/clock_time.dart';
 import '../scheduling/scheduling_calendar.dart';
 import 'notification_guards.dart';
+import 'notification_order.dart';
 import 'notification_timing.dart';
 import 'reminder_settings.dart';
 
@@ -15,7 +16,8 @@ import 'reminder_settings.dart';
 ///   alarm held back) is shown now, whatever its delay;
 /// - with a time range and one notification per card, the cards due at
 ///   the start of the range on a day are spread evenly over the range, in
-///   the order of their ids; a grouped reminder stays at the start;
+///   the `NotificationOrder` of that day; a grouped reminder stays at the
+///   start;
 /// - a notification falling in the quiet hours is moved to their end.
 class DeliveryPlanner {
   const DeliveryPlanner(this.calendar);
@@ -97,8 +99,11 @@ class DeliveryPlanner {
     final start = calendar.momentAt(day, reminders.rangeStart);
     final end = calendar.momentAt(day, reminders.rangeEnd);
     final range = end.isAfter(start) ? end.difference(start) : Duration.zero;
-    final ordered = sharing.toList()
-      ..sort((first, second) => first.id.compareTo(second.id));
+    final ordered = NotificationOrder.sort(
+      sharing,
+      day: day,
+      mixGroups: reminders.mixGroups,
+    );
     return {
       for (final (index, card) in ordered.indexed)
         card.id: _toMinute(start.add(range * index ~/ ordered.length)),

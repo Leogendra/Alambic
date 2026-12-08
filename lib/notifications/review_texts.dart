@@ -1,7 +1,6 @@
 import '../app/formatting/due_labels.dart';
 import '../application/notifications/answer_confirmation.dart';
 import '../application/notifications/group_reminder.dart';
-import '../application/notifications/notification_digest.dart';
 import '../application/notifications/review_prompt.dart';
 import '../application/notifications/typed_answer_verdict.dart';
 import '../domain/reviews/review_outcome.dart';
@@ -27,18 +26,21 @@ class ReviewTexts {
     ),
   };
 
-  /// "Capitals: 5 cards to review".
-  String groupReminderTitle(GroupReminder reminder) =>
-      strings.notificationGroupTitle(reminder.groupName, reminder.count);
+  /// "Capitals: 5 cards to review", or "12 cards to review" for the reminder
+  /// of every group.
+  String groupReminderTitle(GroupReminder reminder) => reminder.key.isAll
+      ? strings.notificationAllGroupsTitle(reminder.count)
+      : strings.notificationGroupTitle(
+          reminder.groups.single.name,
+          reminder.count,
+        );
 
-  /// "12 cards to review".
-  String digestTitle(NotificationDigest digest) =>
-      strings.notificationDigestTitle(digest.count);
-
-  /// "Capitals (2), Spanish (5)".
-  String digestDetail(NotificationDigest digest) =>
-      [for (final group in digest.groups) '${group.name} (${group.count})']
-          .join(', ');
+  /// "Capitals (2), Spanish (5)" under the reminder of every group; nothing
+  /// under the reminder of a group, whose title names it.
+  String? groupReminderDetail(GroupReminder reminder) => reminder.key.isAll
+      ? [for (final group in reminder.groups) '${group.name} (${group.count})']
+            .join(', ')
+      : null;
 
   /// Whether the typed answer was accepted, with the expected answer when
   /// it was not, then what the answer did: "Correct, next in 3 d", "To

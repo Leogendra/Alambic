@@ -16,6 +16,10 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.
 - Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
 
+### Fixed
+
+- "Correct", "Again" and a typed answer now update the notification in place. Before, it closed and came back on top of the drawer to show the next review. In a chain, the next card is shown once and keeps the face it asks.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

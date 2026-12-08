@@ -127,6 +127,10 @@ class FakePresenter implements NotificationPresenter {
   Future<void> dismiss(ReviewNotificationKey key) async => _clearSlotOf(key);
 
   @override
+  Future<void> markAnswered(ReviewNotificationKey key) async =>
+      prompts.remove(key);
+
+  @override
   Future<List<ReviewNotificationKey>> shownPrompts() async =>
       prompts.keys.toList();
 

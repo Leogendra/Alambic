@@ -28,6 +28,16 @@ class ShownPayloadStore {
   Future<void> put(int id, String payload, {required DateTime shownAt}) async =>
       _save({...await _load(), id: (payload: payload, shownAt: shownAt)});
 
+  /// Replaces the payload of [id], keeping the moment it was first shown;
+  /// does nothing for an id not recorded.
+  Future<void> replace(int id, String payload) async {
+    final stored = await _load();
+    final shown = stored[id];
+    if (shown != null) {
+      await _save({...stored, id: (payload: payload, shownAt: shown.shownAt)});
+    }
+  }
+
   /// Forgets every id but [ids]: the notifications still on screen.
   Future<void> retain(Set<int> ids) async {
     final stored = await _load();

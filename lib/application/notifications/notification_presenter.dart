@@ -55,6 +55,11 @@ abstract interface class NotificationPresenter {
 
   Future<void> dismiss(ReviewNotificationKey key);
 
+  /// Leaves the notification of [key] on screen as it is, but out of
+  /// [shownPrompts]: its answer is being recorded, and what the answer did
+  /// replaces it in place, rather than being withdrawn as answered.
+  Future<void> markAnswered(ReviewNotificationKey key);
+
   /// Keys of the card notifications currently shown and not answered yet,
   /// chained cards included.
   Future<List<ReviewNotificationKey>> shownPrompts();

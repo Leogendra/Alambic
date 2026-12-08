@@ -232,6 +232,13 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   @override
   Future<void> dismiss(ReviewNotificationKey key) => _cancel(_idOf(key));
 
+  /// Only the recorded payload changes, so nothing moves on screen.
+  @override
+  Future<void> markAnswered(ReviewNotificationKey key) => _payloads.replace(
+    _idOf(key),
+    NotificationPayload.encode(key, isPrompt: false, askedSide: CardSide.front),
+  );
+
   @override
   Future<List<ReviewNotificationKey>> shownPrompts() async => [
     for (final payload in await _shownPayloads())

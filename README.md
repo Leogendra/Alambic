@@ -4,15 +4,28 @@
     <img src="assets/branding/icon.svg" alt="Logo" width="100" />
 </div>
 
-A notification-first spaced repetition app for Android: distill your knowledge by introducing new cards a few at a time. Most reviews happen straight from the notification.
+<div align="center">
+    <a href="https://github.com/Leogendra/Alambic/releases/latest">
+        <img src="https://img.shields.io/github/v/release/Leogendra/Alambic?label=Download&logo=android" alt="Latest release" />
+    </a>
+</div>
 
-<!-- <div align="center">
-    <img src="docs/images/onboarding_welcome_dark.png" alt="Welcome screen" width="30%" />
-    <img src="docs/images/session_back_dark.png" alt="Review card" width="30%" />
-    <img src="docs/images/group_detail_dark.png" alt="Group detail" width="30%" />
-</div> -->
+A notification-first spaced repetition app for Android: distill your knowledge by introducing new cards a few at a time, and review straight from the notification.
 
-## Installation
+## Usage
+
+1. You can either use the default onboarding group, or create the group yourself: in the Groups tab, tap "New" and name the group "Capitals".
+2. In any view, tap the "+" button and select "Add several cards". You can paste one card per line, with front and back separated by `;`
+   ```text
+   Capital of Chile;Santiago
+   Capital of Kenya;Nairobi
+   ```
+
+3. New cards wait in the queue of the group until it distills them: tap "Distill", then each card arrives at the reminder time. With the Standard preset, it then comes back after 1 day, 2 days, 1 week, 1 month, 3 months and 6 months as long as it is answered correctly.
+
+## Development
+
+### Installation
 
 Requirements: 
 - Flutter 3.50
@@ -34,20 +47,6 @@ Requirements:
 
 The release build is signed with the debug key, so it installs over a debug build and keeps the app's data.
 
-## Usage example: learning capitals
-
-1. You can either use the default onboarding group, or create the group yourself: in the Groups tab, tap "New" and name the group "Capitals".
-2. In the group, tap "Bulk add" in the toolbar and paste one card per line, front and back separated by `;`:
-
-   ```text
-   Capital of Chile ; Santiago
-   Capital of Kenya ; Nairobi
-   ```
-
-3. New cards wait in the queue of the group until it distills them: tap "Distill", then each card arrives at the reminder time. With the Standard preset, it then comes back after 1 day, 2 days, 1 week, 1 month, 3 months and 6 months as long as it is answered correctly.
-
-## Development
-
 ### Hot reload
 
 Start the app once in debug mode on the connected device:
@@ -63,7 +62,3 @@ Then, while it runs:
 - `q`: quit.
 
 After a drift schema change, raise `schemaVersion`, run `dart run build_runner build` then `dart run drift_dev make-migrations`, write the migration step, then hot restart.
-
-### More
-
-Commands, conventions and known pitfalls: [docs/stack.md](docs/stack.md). Architecture: [docs/architecture.md](docs/architecture.md).

@@ -71,19 +71,17 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: true,
         askedSide: prompt.askedSide,
       ),
-      notificationDetails: _details(
-        header: _texts.promptHeader(prompt),
-        style: prompt.isRevealed
-            ? _answerStyle(answer, prompt.answerImage, title: title)
-            : _picture(prompt.image, title: title),
-        // A chained card follows the answer of the previous one, and a card
-        // whose answer is shown or hidden replaces itself without a sound.
-        onlyAlertOnce: !prompt.alert || prompt.key.chain != null,
-        silent: !prompt.alert,
-        actions: _cardActions(
-          isRevealed: prompt.isRevealed,
-          typedAnswer: prompt.typedAnswer,
-        ),
+      header: _texts.promptHeader(prompt),
+      style: prompt.isRevealed
+          ? _answerStyle(answer, prompt.answerImage, title: title)
+          : _picture(prompt.image, title: title),
+      // A chained card follows the answer of the previous one, and a card
+      // whose answer is shown or hidden replaces itself without a sound.
+      onlyAlertOnce: !prompt.alert || prompt.key.chain != null,
+      silent: !prompt.alert,
+      actions: _cardActions(
+        isRevealed: prompt.isRevealed,
+        typedAnswer: prompt.typedAnswer,
       ),
     );
   }
@@ -153,22 +151,20 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: false,
         askedSide: CardSide.front,
       ),
-      notificationDetails: _details(
-        header: verdict.groupName,
-        style: _answerStyle(answer, verdict.answerImage, title: title),
-        onlyAlertOnce: true,
-        silent: true,
-        // A chained card waits for "OK" to move on, nothing else would.
-        timeout: chained ? null : _confirmationLifetime,
-        actions: [
-          if (chained)
-            AndroidNotificationAction(
-              NotificationAction.acknowledge.name,
-              _texts.strings.commonOk,
-              cancelNotification: false,
-            ),
-        ],
-      ),
+      header: verdict.groupName,
+      style: _answerStyle(answer, verdict.answerImage, title: title),
+      onlyAlertOnce: true,
+      silent: true,
+      // A chained card waits for "OK" to move on, nothing else would.
+      timeout: chained ? null : _confirmationLifetime,
+      actions: [
+        if (chained)
+          AndroidNotificationAction(
+            NotificationAction.acknowledge.name,
+            _texts.strings.commonOk,
+            cancelNotification: false,
+          ),
+      ],
     );
   }
 
@@ -186,14 +182,12 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: false,
         askedSide: CardSide.front,
       ),
-      notificationDetails: _details(
-        header: confirmation.groupName,
-        style: _answerStyle(answer, confirmation.answerImage, title: title),
-        onlyAlertOnce: true,
-        silent: true,
-        timeout: _confirmationLifetime,
-        actions: const [],
-      ),
+      header: confirmation.groupName,
+      style: _answerStyle(answer, confirmation.answerImage, title: title),
+      onlyAlertOnce: true,
+      silent: true,
+      timeout: _confirmationLifetime,
+      actions: const [],
     );
   }
 
@@ -205,13 +199,11 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       title: _texts.testQuestion,
       body: isRevealed ? answer : null,
       payload: NotificationPayload.encodeTest(),
-      notificationDetails: _details(
-        header: _texts.testGroupName,
-        style: isRevealed ? BigTextStyleInformation(answer) : null,
-        onlyAlertOnce: !alert,
-        silent: !alert,
-        actions: _cardActions(isRevealed: isRevealed, typedAnswer: false),
-      ),
+      header: _texts.testGroupName,
+      style: isRevealed ? BigTextStyleInformation(answer) : null,
+      onlyAlertOnce: !alert,
+      silent: !alert,
+      actions: _cardActions(isRevealed: isRevealed, typedAnswer: false),
     );
   }
 
@@ -227,14 +219,12 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       title: _texts.answered(outcome, dueAt: dueAt, answeredAt: answeredAt),
       body: answer,
       payload: NotificationPayload.encodeTest(),
-      notificationDetails: _details(
-        header: _texts.testGroupName,
-        style: BigTextStyleInformation(answer),
-        onlyAlertOnce: true,
-        silent: true,
-        timeout: _confirmationLifetime,
-        actions: const [],
-      ),
+      header: _texts.testGroupName,
+      style: BigTextStyleInformation(answer),
+      onlyAlertOnce: true,
+      silent: true,
+      timeout: _confirmationLifetime,
+      actions: const [],
     );
   }
 
@@ -252,24 +242,22 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     id: _groupIdOf(reminder.key),
     title: _texts.groupReminderTitle(reminder),
     payload: NotificationPayload.encodeGroup(reminder),
-    notificationDetails: _details(
-      onlyAlertOnce: !reminder.alert,
-      silent: !reminder.alert,
-      actions: [
-        if (reminder.chain)
-          // Kept on screen: the notification is replaced by the first card.
-          AndroidNotificationAction(
-            NotificationAction.start.name,
-            _texts.strings.notificationStartHere,
-            cancelNotification: false,
-          ),
+    onlyAlertOnce: !reminder.alert,
+    silent: !reminder.alert,
+    actions: [
+      if (reminder.chain)
+        // Kept on screen: the notification is replaced by the first card.
         AndroidNotificationAction(
-          NotificationAction.open.name,
-          _texts.strings.notificationOpenApp,
-          showsUserInterface: true,
+          NotificationAction.start.name,
+          _texts.strings.notificationStartHere,
+          cancelNotification: false,
         ),
-      ],
-    ),
+      AndroidNotificationAction(
+        NotificationAction.open.name,
+        _texts.strings.notificationOpenApp,
+        showsUserInterface: true,
+      ),
+    ],
   );
 
   @override
@@ -289,17 +277,15 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     title: _texts.digestTitle(digest),
     body: _texts.digestDetail(digest),
     payload: NotificationPayload.encodeDigest(digest),
-    notificationDetails: _details(
-      onlyAlertOnce: !digest.alert,
-      silent: !digest.alert,
-      actions: [
-        AndroidNotificationAction(
-          NotificationAction.open.name,
-          _texts.strings.notificationOpenApp,
-          showsUserInterface: true,
-        ),
-      ],
-    ),
+    onlyAlertOnce: !digest.alert,
+    silent: !digest.alert,
+    actions: [
+      AndroidNotificationAction(
+        NotificationAction.open.name,
+        _texts.strings.notificationOpenApp,
+        showsUserInterface: true,
+      ),
+    ],
   );
 
   @override
@@ -314,20 +300,48 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   /// Records the payload before showing: a notification without one is
   /// invisible to the planner, a payload without a notification is dropped
   /// by the next [_shownPayloads].
+  ///
+  /// The shade sorts notifications by their `when`, the most recent first,
+  /// and Android sets it to the time of each update unless given. A
+  /// notification that alerts only once replaces one on screen, so it keeps
+  /// the moment that one was first shown, and with it its place; one that
+  /// alerts comes on top. The moment is the system time: a `when` in the
+  /// future would be ignored.
   Future<void> _show({
     required int id,
     String? title,
     String? body,
     required String payload,
-    required AndroidNotificationDetails notificationDetails,
+    String? header,
+    StyleInformation? style,
+    bool onlyAlertOnce = false,
+    bool silent = false,
+    Duration? timeout,
+    required List<AndroidNotificationAction> actions,
   }) async {
-    await _payloads.put(id, payload);
+    final shownAt =
+        (onlyAlertOnce ? await _payloads.shownAt(id) : null) ?? DateTime.now();
+    await _payloads.put(id, payload, shownAt: shownAt);
     await _plugin.show(
       id: id,
       title: title,
       body: body,
       payload: payload,
-      notificationDetails: notificationDetails,
+      notificationDetails: AndroidNotificationDetails(
+        channelId,
+        _texts.strings.notificationChannelName,
+        channelDescription: _texts.strings.notificationChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        when: shownAt.millisecondsSinceEpoch,
+        subText: header,
+        styleInformation: style,
+        onlyAlertOnce: onlyAlertOnce,
+        silent: silent,
+        timeoutAfter: timeout?.inMilliseconds,
+        actions: actions,
+      ),
     );
   }
 
@@ -390,26 +404,4 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       summaryText: summary,
     );
   }
-
-  AndroidNotificationDetails _details({
-    String? header,
-    StyleInformation? style,
-    bool onlyAlertOnce = false,
-    bool silent = false,
-    Duration? timeout,
-    required List<AndroidNotificationAction> actions,
-  }) => AndroidNotificationDetails(
-    channelId,
-    _texts.strings.notificationChannelName,
-    channelDescription: _texts.strings.notificationChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-    category: AndroidNotificationCategory.reminder,
-    subText: header,
-    styleInformation: style,
-    onlyAlertOnce: onlyAlertOnce,
-    silent: silent,
-    timeoutAfter: timeout?.inMilliseconds,
-    actions: actions,
-  );
 }

@@ -14,6 +14,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Fixed
 
+- "Reveal", "Hide", "Correct", "Again", a typed answer and the next card of a chain no longer move the notification to the top of the drawer: it stays in its place among the others.
 - Notifications of cards answered in the app, from a session opened by touching a notification, are now removed from the notification drawer. Before, only the touched one went away.
 - Skipping the welcome screens no longer creates the sample group. It stays available from "New" in the Groups tab.
 - With the asked side set to "Back", the group page and the card sheet now lead with the back and keep the front for the answer. "Random" still leads with the front.

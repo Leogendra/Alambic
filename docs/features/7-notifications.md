@@ -1,6 +1,6 @@
 # Feature 7 — Notifications
 
-Status: in progress (2026-11-27)
+Status: in progress (2026-12-08)
 
 ## Goal
 
@@ -135,6 +135,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - [x] A face with an image shows it in the expanded notification, text only when collapsed; so does an answer face with an image once revealed.
 - [x] "Correct" and "Again" record the answer from the notification, revealed or not, and replace it with the next review ("Correct, next in 3 d", "To review, next in 1 d") above the answer face, even when it was not revealed; it closes by itself, a bonus review only closes it.
 - [x] "Reveal" shows the answer alone in place, silently, with "Again", "Hide" and "Correct", and records nothing; "Hide" asks the card again, silently.
+- [x] A notification replaced in place (answer shown or hidden, next review, verdict, next chained card, new count) keeps its place in the drawer; a notification that rings comes on top.
 - [x] A card reviewed in the app before its slot is not notified, and a notification already shown is withdrawn, however many other notifications are on screen.
 - [x] A notification that could not be shown at its moment is shown when the phone is back on, whatever the delay, outside the quiet hours.
 - [x] A notification ignored or swiped is sent again the next day at the [daily slot](../lexicon.md#daily-slot), without any effect on the step.
@@ -187,6 +188,8 @@ The alarm id of a wake-up is its minute since the epoch, so two plannings agree 
 "Open the app" and touching a grouped reminder launch the app instead of a background isolate: the plugin hands the response to the running app, or to the launch details when the notification started it. `notificationTargetsProvider` turns both into a stream of `NotificationTarget`, read from the payload, which the main shell follows each time it is built (again after the onboarding is replayed): only its first listener gets the launch target; `NotificationSession` turns a target into the items of the session. The due cards are read from the database, not from the screens' providers, which are still loading when a notification launches the app.
 
 No answer button lets the plugin close the notification, so that the answer, the verdict, the next review or the next card replaces it in place. The next review and the verdict carry a payload that is not a prompt, so the planner never withdraws them; Android removes them after their timeout (`timeoutAfter`). A notification whose answer is shown or hidden is silent and alerts only once (`ReviewPrompt.alert`); it stays a prompt in its payload, so that the planner withdraws it like any other once its card is answered in the app. Android draws the buttons itself, in the order given: their look, spacing and separators are the system's.
+
+The drawer sorts the notifications of the app by their `when`, the most recent first, and Android sets it to the time of each update unless the app gives one. Every notification is therefore shown with an explicit `when`. One that alerts only once replaces a notification on screen, so it takes the moment that notification was first shown, recorded beside its payload in `ShownPayloadStore`, and keeps its place. One that alerts takes the current system time and comes on top, a card notified again while its notification is still on screen included. The moment is the system time, not the injected clock, because Android ignores a `when` in the future. A payload recorded without its moment is still read; its notification takes the current time at its next update.
 
 The test notification has its own id, 2,000,000,001, and a payload marked as a test that every other decoder ignores, so touching it opens no session. Its buttons reach `NotificationActionHandler.handleTest`, and the presenter rebuilds it from the strings of the onboarding, in the language of the app. The text typed in the field reaches the background isolate in the `input` of the notification response.
 

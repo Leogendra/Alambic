@@ -4,7 +4,7 @@ Status: in progress (2026-12-09)
 
 ## Goal
 
-Make the notification the main way to review: a card arrives at the [daily slot](../lexicon.md#daily-slot), is answered with "Correct" or "Again", after revealing its answer or not, or with a typed answer, without opening the app, and the next review is planned at once. The app can instead gather the due cards of a group in a single grouped reminder, mix the cards of every group, or spread its notifications over a time range. The cards come in a random order, fixed for the day, so that no order hints at the answer. Safeguards set in Settings keep the notifications outside quiet hours, gather those of a busy group into its reminder, and can spread the long intervals over the days around their due day. A distillation, or everything, can be paused.
+Make the notification the main way to review: a card arrives at the [daily slot](../lexicon.md#daily-slot), is answered with "Correct" or "Again", after revealing its answer or not, or with a typed answer, without opening the app, and the next review is planned at once. The app can instead gather the due cards of a group in a single grouped reminder, mix the cards of every group, or spread its notifications over a time range. The cards come in a random order, fixed for the day, so that no order hints at the answer. Safeguards set in Settings keep the notifications outside quiet hours, gather those of a busy group into its reminder, and can spread the long intervals over the days around their due day. A notification swiped away can come back later the same day. A distillation, or everything, can be paused.
 
 ## Implementation overview
 
@@ -38,13 +38,15 @@ The planner also withdraws the notifications of cards that are no longer [due](.
 
 ### Notification moment
 
-`DeliveryPlanner`, in the domain, decides when each scheduled card is notified. The moment is its due date, with two exceptions.
+`DeliveryPlanner`, in the domain, decides when each scheduled card is notified. The moment is its due date, with three exceptions.
 
 A card still due from an earlier day is notified again today, at the daily slot: its notification was ignored or swiped, or could not be shown that day. It never counts as an answer, neither a success nor a failure. "Notified" is therefore kept per day: a card notified yesterday and still due is notified again today, once.
 
 Then, with a time range in one-notification-per-card mode: the cards due at the start of the range on a day are spread evenly over the range, in the [order of the day](#order-of-the-cards). With 4 cards and a 9:00 – 17:00 range, they arrive at 9:00, 11:00, 13:00 and 15:00; the moments are rounded down to the minute. A grouped reminder stays at the start of the range, and so does a due date after an interval of less than a day, which keeps its own moment.
 
 The spreading depends on the cards due that day: when a card is answered in the app before its notification, the others of the range move. A notification that moves to a moment already passed is shown at once, through a wake-up planned for the next minute.
+
+Last, a card whose notification was swiped away today is notified again at its [swipe reminder](#remind-after-a-swipe), outside any spreading.
 
 Home's timeline lists the same moments, so a range shows one line per notification.
 
@@ -57,6 +59,17 @@ Three safeguards, stored together in the database (`NotificationGuards`), apply 
 - **Auto grouping** (on by default, beyond 10): in one-notification-per-card mode, when a wake-up has more cards of a group to show than the threshold, the [reminder of that group](#grouped-reminder) replaces their notifications. With the groups mixed, the threshold counts the cards of every group, and the reminder of every group replaces them. A card arriving later while that reminder is on screen, shown or chaining its cards, joins it instead of getting a notification of its own. It acts on the card notifications only: the Notification mode screen shows it in that mode alone, the grouped reminders announcing every card already.
 
 Each of these screens saves a change of a safeguard at once and plans the wake-ups again. Turning the smoothing on or off moves no due date already set: it applies from the next answer.
+
+### Remind after a swipe
+
+Some users swipe a notification away to deal with it later, and the card then waits for the next day. "Remind after a swipe", a row of Settings › Notifications under the notification mode, brings it back after a delay instead: off by default, or 15 min, 30 min, 1 h, 2 h or 4 h, chosen in a dialog. The row says "A swiped notification comes back after this delay, the same day."
+
+A swipe records nothing: the step and the due date stay, and the card is still due. The [swipe reminder](../lexicon.md#swipe-reminder) shows it again, with a sound, the delay after the swipe. Each swipe puts it off again by the delay, as many times as the user swipes. What comes back depends on what was swiped:
+
+- a card notification, its answer shown or not: that card;
+- a card chained in a grouped reminder, or the grouped reminder itself: every card left in that reminder, which comes back as a reminder.
+
+The reminder is dropped when it would fall after the end of the [day](../lexicon.md#day) or inside the quiet hours: the card then comes back at the daily slot of the next day, as without the option. A card answered in the app before its reminder is not notified again. Turning the option off drops the reminders already set. A notification the app closes itself (answered in the app, taken over by a grouped reminder, withdrawn by the global pause) is not a swipe; neither is touching it.
 
 ### Pauses
 
@@ -87,7 +100,7 @@ When the asked face has an image, the expanded notification shows it in the Andr
 The buttons are handled in a background isolate, app open or not, by `NotificationActionHandler`. The answer goes through `ReviewService`, exactly like an in-app session ([Feature 5](5-session.md#answer)), with the notification as its source:
 
 - "Correct" and "Again" record the answer and replace the notification in place, silently, with the delay it gave as the title: "Correct, next in 3 d", "To review, next in 10 min", or "Correct, card learned". The group stays in the header, and the answer face of the card (its text and its image) is shown under the title, whether "Reveal" was pressed or not. The delay is counted in [scheduling days](../lexicon.md#daily-slot) when the card comes back on a later day, else in minutes or hours. The notification closes by itself after 5 seconds. A chained card gives way to the next one instead;
-- "Reveal" replaces the notification in place, without sound or vibration, with the answer face (its text alone, "Lima", and its image) under the asked face, and the buttons "Again", "Hide" and "Correct", each in its place. "Again" and "Correct" then behave as above; "Hide" asks the card again in place, silently, with its first buttons. Nothing is recorded until "Again" or "Correct" is pressed: a revealed notification swiped away is an ignored one, and the card stays due;
+- "Reveal" replaces the notification in place, without sound or vibration, with the answer face (its text alone, "Lima", and its image) under the asked face, and the buttons "Again", "Hide" and "Correct", each in its place. "Again" and "Correct" then behave as above; "Hide" asks the card again in place, silently, with its first buttons. Nothing is recorded until "Again" or "Correct" is pressed: a revealed notification swiped away is an ignored one, and the card stays due, until the next day or its [swipe reminder](#remind-after-a-swipe);
 - a card deleted meanwhile only closes the notification.
 
 ### Touching a notification
@@ -150,6 +163,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - [x] A card reviewed in the app before its slot is not notified, and a notification already shown is withdrawn, however many other notifications are on screen.
 - [x] A notification that could not be shown at its moment is shown when the phone is back on, whatever the delay, outside the quiet hours.
 - [x] A notification ignored or swiped is sent again the next day at the [daily slot](../lexicon.md#daily-slot), without any effect on the step.
+- [x] With "Remind after a swipe" set, a swiped card notification or grouped reminder comes back after the delay, at each swipe, the same day and outside the quiet hours; a card answered meanwhile does not come back. The option is off by default.
 - [x] Without the exact alarm permission, reminders are still planned as inexact alarms, and Settings offers to allow exact alarms.
 - [x] Without the notification permission, Settings says so and opens the system page of the app's notifications.
 - [x] Wake-ups are planned again after a phone restart and at each launch.
@@ -181,6 +195,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - The content of the session opened by each kind of notification is tested on an in-memory database with a fixed clock: its card or group first, then every due card, earliest first, without repeating the touched card.
 - The notification and exact alarm rows are tested on screen, each with a capture of the refused state, and so is the test notification row, allowed and refused; the schedule and notification mode screens have captures too, and their changes, the quiet hours, the mixed groups and the auto grouping included, are checked in the database.
 - Moving the due dates to a new slot is tested as pure domain logic, then through the settings service on an in-memory database.
+- The swipe reminder is tested as pure domain logic (its moment, dropped after the end of the day or in the quiet hours, over once the card is notified again), then on an in-memory database: a swipe is simulated by removing the notification from the fake shade and telling the application, since only the platform detects it.
 - The Android implementation itself (alarm plugin, notification plugin, background isolates) is not covered by automated tests: it is checked on a phone.
 
 ## File mapping
@@ -190,8 +205,8 @@ The notification permission of Android 13 and exact alarms are both asked on the
 - `lib/application/notifications/` — the platform interfaces, the planner, the dispatcher, the grouped reminders, the action handler and their providers.
 - `lib/notifications/` — notification texts and the store of planned wake-ups.
 - `lib/notifications/android/` — Android implementations, wiring, background entry points and the record of the payloads shown.
-- `lib/features/settings/` — the Notifications screen, with the notification, exact alarm and test notification rows, the schedule and notification mode screens, with the quiet hours and the auto grouping.
-- `lib/data/repositories/notification_settings_repository.dart` — the schedule, the mode and the safeguards.
+- `lib/features/settings/` — the Notifications screen, with the swipe reminder, notification, exact alarm and test notification rows, the schedule and notification mode screens, with the quiet hours and the auto grouping.
+- `lib/data/repositories/notification_settings_repository.dart` — the schedule, the mode, the swipe reminder delay and the safeguards.
 - `lib/app/shell/main_shell.dart` — opens the session of a touched notification.
 - `lib/main.dart` — initialisation and planning at launch.
 
@@ -204,6 +219,8 @@ The alarm id of a wake-up is its minute since the epoch, so two plannings agree 
 No answer button lets the plugin close the notification, so that the answer, the verdict, the next review or the next card replaces it in place. The next review and the verdict carry a payload that is not a prompt, so the planner never withdraws them; Android removes them after their timeout (`timeoutAfter`). A notification whose answer is shown or hidden is silent and alerts only once (`ReviewPrompt.alert`); it stays a prompt in its payload, so that the planner withdraws it like any other once its card is answered in the app. An answer given from the notification tells the planner too, which would see a prompt whose card is no longer due and withdraw it, or show the next chained card, before the handler replaces it. The handler therefore takes the notification out of the prompts before recording the answer (`NotificationPresenter.markAnswered`); only the payload recorded in `ShownPayloadStore` changes, so nothing moves on screen. Android draws the buttons itself, in the order given: their look, spacing and separators are the system's.
 
 The drawer sorts the notifications of the app by their `when`, the most recent first, and Android sets it to the time of each update unless the app gives one. Every notification is therefore shown with an explicit `when`. One that alerts only once replaces a notification on screen, so it takes the moment that notification was first shown, recorded beside its payload in `ShownPayloadStore`, and keeps its place. One that alerts takes the current system time and comes on top, a card notified again while its notification is still on screen included. The moment is the system time, not the injected clock, because Android ignores a `when` in the future. A payload recorded without its moment is still read; its notification takes the current time at its next update.
+
+A card notification and a grouped reminder are shown with a `dismissIsolate`, so that the plugin starts a background isolate when the user swipes one away, app closed or not, with the payload of the notification. Android only reports a swipe, "Clear all" included; a notification the app cancels or that is touched is not reported, which is why the planner can withdraw notifications without bringing them back. `SwipeReminders` writes the moment of the reminder in `flashcards.remind_at`, then plans again. A reminder is pending while `remind_at` is later than `notified_at`: notifying the card again moves `notified_at` past it, and an answer clears `notified_at`, so no other write is needed to end it. The delay is stored in `app_settings.swipe_reminder_minutes`, `null` when off.
 
 The test notification has its own id, 2,000,000,001, and a payload marked as a test that every other decoder ignores, so touching it opens no session. Its buttons reach `NotificationActionHandler.handleTest`, and the presenter rebuilds it from the strings of the onboarding, in the language of the app. The text typed in the field reaches the background isolate in the `input` of the notification response.
 

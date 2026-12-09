@@ -337,6 +337,16 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _swipeReminderMinutesMeta =
+      const VerificationMeta('swipeReminderMinutes');
+  @override
+  late final GeneratedColumn<int> swipeReminderMinutes = GeneratedColumn<int>(
+    'swipe_reminder_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _smoothDueDatesMeta = const VerificationMeta(
     'smoothDueDates',
   );
@@ -446,6 +456,7 @@ class $AppSettingsTable extends AppSettings
     rangeEnd,
     notificationMode,
     mixGroups,
+    swipeReminderMinutes,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -485,6 +496,15 @@ class $AppSettingsTable extends AppSettings
       context.handle(
         _mixGroupsMeta,
         mixGroups.isAcceptableOrUnknown(data['mix_groups']!, _mixGroupsMeta),
+      );
+    }
+    if (data.containsKey('swipe_reminder_minutes')) {
+      context.handle(
+        _swipeReminderMinutesMeta,
+        swipeReminderMinutes.isAcceptableOrUnknown(
+          data['swipe_reminder_minutes']!,
+          _swipeReminderMinutesMeta,
+        ),
       );
     }
     if (data.containsKey('smooth_due_dates')) {
@@ -589,6 +609,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}mix_groups'],
       )!,
+      swipeReminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}swipe_reminder_minutes'],
+      ),
       smoothDueDates: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}smooth_due_dates'],
@@ -666,6 +690,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final NotificationMode notificationMode;
   final bool mixGroups;
 
+  /// Delay after which a swiped notification comes back, in minutes; `null`
+  /// when a swipe puts it off to the next day.
+  final int? swipeReminderMinutes;
+
   /// Notification safeguards, see `NotificationGuards`.
   final bool smoothDueDates;
   final bool quietHoursEnabled;
@@ -690,6 +718,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.rangeEnd,
     required this.notificationMode,
     required this.mixGroups,
+    this.swipeReminderMinutes,
     required this.smoothDueDates,
     required this.quietHoursEnabled,
     required this.quietStart,
@@ -730,6 +759,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       );
     }
     map['mix_groups'] = Variable<bool>(mixGroups);
+    if (!nullToAbsent || swipeReminderMinutes != null) {
+      map['swipe_reminder_minutes'] = Variable<int>(swipeReminderMinutes);
+    }
     map['smooth_due_dates'] = Variable<bool>(smoothDueDates);
     map['quiet_hours_enabled'] = Variable<bool>(quietHoursEnabled);
     {
@@ -763,6 +795,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       rangeEnd: Value(rangeEnd),
       notificationMode: Value(notificationMode),
       mixGroups: Value(mixGroups),
+      swipeReminderMinutes: swipeReminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(swipeReminderMinutes),
       smoothDueDates: Value(smoothDueDates),
       quietHoursEnabled: Value(quietHoursEnabled),
       quietStart: Value(quietStart),
@@ -796,6 +831,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         serializer.fromJson<String>(json['notificationMode']),
       ),
       mixGroups: serializer.fromJson<bool>(json['mixGroups']),
+      swipeReminderMinutes: serializer.fromJson<int?>(
+        json['swipeReminderMinutes'],
+      ),
       smoothDueDates: serializer.fromJson<bool>(json['smoothDueDates']),
       quietHoursEnabled: serializer.fromJson<bool>(json['quietHoursEnabled']),
       quietStart: serializer.fromJson<ClockTime>(json['quietStart']),
@@ -822,6 +860,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         $AppSettingsTable.$converternotificationMode.toJson(notificationMode),
       ),
       'mixGroups': serializer.toJson<bool>(mixGroups),
+      'swipeReminderMinutes': serializer.toJson<int?>(swipeReminderMinutes),
       'smoothDueDates': serializer.toJson<bool>(smoothDueDates),
       'quietHoursEnabled': serializer.toJson<bool>(quietHoursEnabled),
       'quietStart': serializer.toJson<ClockTime>(quietStart),
@@ -842,6 +881,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     ClockTime? rangeEnd,
     NotificationMode? notificationMode,
     bool? mixGroups,
+    Value<int?> swipeReminderMinutes = const Value.absent(),
     bool? smoothDueDates,
     bool? quietHoursEnabled,
     ClockTime? quietStart,
@@ -859,6 +899,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
     mixGroups: mixGroups ?? this.mixGroups,
+    swipeReminderMinutes: swipeReminderMinutes.present
+        ? swipeReminderMinutes.value
+        : this.swipeReminderMinutes,
     smoothDueDates: smoothDueDates ?? this.smoothDueDates,
     quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
     quietStart: quietStart ?? this.quietStart,
@@ -888,6 +931,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ? data.notificationMode.value
           : this.notificationMode,
       mixGroups: data.mixGroups.present ? data.mixGroups.value : this.mixGroups,
+      swipeReminderMinutes: data.swipeReminderMinutes.present
+          ? data.swipeReminderMinutes.value
+          : this.swipeReminderMinutes,
       smoothDueDates: data.smoothDueDates.present
           ? data.smoothDueDates.value
           : this.smoothDueDates,
@@ -922,6 +968,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
           ..write('mixGroups: $mixGroups, ')
+          ..write('swipeReminderMinutes: $swipeReminderMinutes, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -944,6 +991,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     rangeEnd,
     notificationMode,
     mixGroups,
+    swipeReminderMinutes,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -965,6 +1013,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.rangeEnd == this.rangeEnd &&
           other.notificationMode == this.notificationMode &&
           other.mixGroups == this.mixGroups &&
+          other.swipeReminderMinutes == this.swipeReminderMinutes &&
           other.smoothDueDates == this.smoothDueDates &&
           other.quietHoursEnabled == this.quietHoursEnabled &&
           other.quietStart == this.quietStart &&
@@ -984,6 +1033,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<ClockTime> rangeEnd;
   final Value<NotificationMode> notificationMode;
   final Value<bool> mixGroups;
+  final Value<int?> swipeReminderMinutes;
   final Value<bool> smoothDueDates;
   final Value<bool> quietHoursEnabled;
   final Value<ClockTime> quietStart;
@@ -1001,6 +1051,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
     this.mixGroups = const Value.absent(),
+    this.swipeReminderMinutes = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -1019,6 +1070,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
     this.mixGroups = const Value.absent(),
+    this.swipeReminderMinutes = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -1037,6 +1089,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<int>? rangeEnd,
     Expression<String>? notificationMode,
     Expression<bool>? mixGroups,
+    Expression<int>? swipeReminderMinutes,
     Expression<bool>? smoothDueDates,
     Expression<bool>? quietHoursEnabled,
     Expression<int>? quietStart,
@@ -1055,6 +1108,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (rangeEnd != null) 'range_end': rangeEnd,
       if (notificationMode != null) 'notification_mode': notificationMode,
       if (mixGroups != null) 'mix_groups': mixGroups,
+      if (swipeReminderMinutes != null)
+        'swipe_reminder_minutes': swipeReminderMinutes,
       if (smoothDueDates != null) 'smooth_due_dates': smoothDueDates,
       if (quietHoursEnabled != null) 'quiet_hours_enabled': quietHoursEnabled,
       if (quietStart != null) 'quiet_start': quietStart,
@@ -1076,6 +1131,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<ClockTime>? rangeEnd,
     Value<NotificationMode>? notificationMode,
     Value<bool>? mixGroups,
+    Value<int?>? swipeReminderMinutes,
     Value<bool>? smoothDueDates,
     Value<bool>? quietHoursEnabled,
     Value<ClockTime>? quietStart,
@@ -1094,6 +1150,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       rangeEnd: rangeEnd ?? this.rangeEnd,
       notificationMode: notificationMode ?? this.notificationMode,
       mixGroups: mixGroups ?? this.mixGroups,
+      swipeReminderMinutes: swipeReminderMinutes ?? this.swipeReminderMinutes,
       smoothDueDates: smoothDueDates ?? this.smoothDueDates,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStart: quietStart ?? this.quietStart,
@@ -1144,6 +1201,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (mixGroups.present) {
       map['mix_groups'] = Variable<bool>(mixGroups.value);
     }
+    if (swipeReminderMinutes.present) {
+      map['swipe_reminder_minutes'] = Variable<int>(swipeReminderMinutes.value);
+    }
     if (smoothDueDates.present) {
       map['smooth_due_dates'] = Variable<bool>(smoothDueDates.value);
     }
@@ -1186,6 +1246,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
           ..write('mixGroups: $mixGroups, ')
+          ..write('swipeReminderMinutes: $swipeReminderMinutes, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -2058,6 +2119,17 @@ class $FlashcardsTable extends Flashcards
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _remindAtMeta = const VerificationMeta(
+    'remindAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> remindAt = GeneratedColumn<DateTime>(
+    'remind_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _queuePositionMeta = const VerificationMeta(
     'queuePosition',
   );
@@ -2083,6 +2155,7 @@ class $FlashcardsTable extends Flashcards
     dueAt,
     lastReviewedAt,
     notifiedAt,
+    remindAt,
     queuePosition,
   ];
   @override
@@ -2173,6 +2246,12 @@ class $FlashcardsTable extends Flashcards
         notifiedAt.isAcceptableOrUnknown(data['notified_at']!, _notifiedAtMeta),
       );
     }
+    if (data.containsKey('remind_at')) {
+      context.handle(
+        _remindAtMeta,
+        remindAt.isAcceptableOrUnknown(data['remind_at']!, _remindAtMeta),
+      );
+    }
     if (data.containsKey('queue_position')) {
       context.handle(
         _queuePositionMeta,
@@ -2241,6 +2320,10 @@ class $FlashcardsTable extends Flashcards
         DriftSqlType.dateTime,
         data['${effectivePrefix}notified_at'],
       ),
+      remindAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}remind_at'],
+      ),
       queuePosition: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}queue_position'],
@@ -2270,6 +2353,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
   final Value<DateTime?> dueAt;
   final Value<DateTime?> lastReviewedAt;
   final Value<DateTime?> notifiedAt;
+  final Value<DateTime?> remindAt;
   final Value<int?> queuePosition;
   const FlashcardsCompanion({
     this.id = const Value.absent(),
@@ -2284,6 +2368,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
     this.dueAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
     this.queuePosition = const Value.absent(),
   });
   FlashcardsCompanion.insert({
@@ -2299,6 +2384,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
     this.dueAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
     this.queuePosition = const Value.absent(),
   }) : groupId = Value(groupId),
        createdAt = Value(createdAt),
@@ -2316,6 +2402,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
     Expression<DateTime>? dueAt,
     Expression<DateTime>? lastReviewedAt,
     Expression<DateTime>? notifiedAt,
+    Expression<DateTime>? remindAt,
     Expression<int>? queuePosition,
   }) {
     return RawValuesInsertable({
@@ -2331,6 +2418,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
       if (dueAt != null) 'due_at': dueAt,
       if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
       if (notifiedAt != null) 'notified_at': notifiedAt,
+      if (remindAt != null) 'remind_at': remindAt,
       if (queuePosition != null) 'queue_position': queuePosition,
     });
   }
@@ -2348,6 +2436,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
     Value<DateTime?>? dueAt,
     Value<DateTime?>? lastReviewedAt,
     Value<DateTime?>? notifiedAt,
+    Value<DateTime?>? remindAt,
     Value<int?>? queuePosition,
   }) {
     return FlashcardsCompanion(
@@ -2363,6 +2452,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
       dueAt: dueAt ?? this.dueAt,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       notifiedAt: notifiedAt ?? this.notifiedAt,
+      remindAt: remindAt ?? this.remindAt,
       queuePosition: queuePosition ?? this.queuePosition,
     );
   }
@@ -2408,6 +2498,9 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
     if (notifiedAt.present) {
       map['notified_at'] = Variable<DateTime>(notifiedAt.value);
     }
+    if (remindAt.present) {
+      map['remind_at'] = Variable<DateTime>(remindAt.value);
+    }
     if (queuePosition.present) {
       map['queue_position'] = Variable<int>(queuePosition.value);
     }
@@ -2429,6 +2522,7 @@ class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
           ..write('dueAt: $dueAt, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
           ..write('notifiedAt: $notifiedAt, ')
+          ..write('remindAt: $remindAt, ')
           ..write('queuePosition: $queuePosition')
           ..write(')'))
         .toString();
@@ -3315,6 +3409,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<ClockTime> rangeEnd,
       Value<NotificationMode> notificationMode,
       Value<bool> mixGroups,
+      Value<int?> swipeReminderMinutes,
       Value<bool> smoothDueDates,
       Value<bool> quietHoursEnabled,
       Value<ClockTime> quietStart,
@@ -3334,6 +3429,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<ClockTime> rangeEnd,
       Value<NotificationMode> notificationMode,
       Value<bool> mixGroups,
+      Value<int?> swipeReminderMinutes,
       Value<bool> smoothDueDates,
       Value<bool> quietHoursEnabled,
       Value<ClockTime> quietStart,
@@ -3413,6 +3509,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get mixGroups => $composableBuilder(
     column: $table.mixGroups,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get swipeReminderMinutes => $composableBuilder(
+    column: $table.swipeReminderMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3526,6 +3627,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get swipeReminderMinutes => $composableBuilder(
+    column: $table.swipeReminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get smoothDueDates => $composableBuilder(
     column: $table.smoothDueDates,
     builder: (column) => ColumnOrderings(column),
@@ -3629,6 +3735,11 @@ class $$AppSettingsTableAnnotationComposer
   GeneratedColumn<bool> get mixGroups =>
       $composableBuilder(column: $table.mixGroups, builder: (column) => column);
 
+  GeneratedColumn<int> get swipeReminderMinutes => $composableBuilder(
+    column: $table.swipeReminderMinutes,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get smoothDueDates => $composableBuilder(
     column: $table.smoothDueDates,
     builder: (column) => column,
@@ -3726,6 +3837,7 @@ class $$AppSettingsTableTableManager
                 Value<ClockTime> rangeEnd = const Value.absent(),
                 Value<NotificationMode> notificationMode = const Value.absent(),
                 Value<bool> mixGroups = const Value.absent(),
+                Value<int?> swipeReminderMinutes = const Value.absent(),
                 Value<bool> smoothDueDates = const Value.absent(),
                 Value<bool> quietHoursEnabled = const Value.absent(),
                 Value<ClockTime> quietStart = const Value.absent(),
@@ -3743,6 +3855,7 @@ class $$AppSettingsTableTableManager
                 rangeEnd: rangeEnd,
                 notificationMode: notificationMode,
                 mixGroups: mixGroups,
+                swipeReminderMinutes: swipeReminderMinutes,
                 smoothDueDates: smoothDueDates,
                 quietHoursEnabled: quietHoursEnabled,
                 quietStart: quietStart,
@@ -3762,6 +3875,7 @@ class $$AppSettingsTableTableManager
                 Value<ClockTime> rangeEnd = const Value.absent(),
                 Value<NotificationMode> notificationMode = const Value.absent(),
                 Value<bool> mixGroups = const Value.absent(),
+                Value<int?> swipeReminderMinutes = const Value.absent(),
                 Value<bool> smoothDueDates = const Value.absent(),
                 Value<bool> quietHoursEnabled = const Value.absent(),
                 Value<ClockTime> quietStart = const Value.absent(),
@@ -3779,6 +3893,7 @@ class $$AppSettingsTableTableManager
                 rangeEnd: rangeEnd,
                 notificationMode: notificationMode,
                 mixGroups: mixGroups,
+                swipeReminderMinutes: swipeReminderMinutes,
                 smoothDueDates: smoothDueDates,
                 quietHoursEnabled: quietHoursEnabled,
                 quietStart: quietStart,
@@ -4823,6 +4938,7 @@ typedef $$FlashcardsTableCreateCompanionBuilder = FlashcardsCompanion Function({
   Value<DateTime?> dueAt,
   Value<DateTime?> lastReviewedAt,
   Value<DateTime?> notifiedAt,
+  Value<DateTime?> remindAt,
   Value<int?> queuePosition,
 });
 typedef $$FlashcardsTableUpdateCompanionBuilder = FlashcardsCompanion Function({
@@ -4838,6 +4954,7 @@ typedef $$FlashcardsTableUpdateCompanionBuilder = FlashcardsCompanion Function({
   Value<DateTime?> dueAt,
   Value<DateTime?> lastReviewedAt,
   Value<DateTime?> notifiedAt,
+  Value<DateTime?> remindAt,
   Value<int?> queuePosition,
 });
 
@@ -4944,6 +5061,11 @@ class $$FlashcardsTableFilterComposer
 
   ColumnFilters<DateTime> get notifiedAt => $composableBuilder(
     column: $table.notifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5065,6 +5187,11 @@ class $$FlashcardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get queuePosition => $composableBuilder(
     column: $table.queuePosition,
     builder: (column) => ColumnOrderings(column),
@@ -5143,6 +5270,9 @@ class $$FlashcardsTableAnnotationComposer
     column: $table.notifiedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get remindAt =>
+      $composableBuilder(column: $table.remindAt, builder: (column) => column);
 
   GeneratedColumn<int> get queuePosition => $composableBuilder(
     column: $table.queuePosition,
@@ -5238,6 +5368,7 @@ class $$FlashcardsTableTableManager
                 Value<DateTime?> dueAt = const Value.absent(),
                 Value<DateTime?> lastReviewedAt = const Value.absent(),
                 Value<DateTime?> notifiedAt = const Value.absent(),
+                Value<DateTime?> remindAt = const Value.absent(),
                 Value<int?> queuePosition = const Value.absent(),
               }) => FlashcardsCompanion(
                 id: id,
@@ -5252,6 +5383,7 @@ class $$FlashcardsTableTableManager
                 dueAt: dueAt,
                 lastReviewedAt: lastReviewedAt,
                 notifiedAt: notifiedAt,
+                remindAt: remindAt,
                 queuePosition: queuePosition,
               ),
           createCompanionCallback:
@@ -5268,6 +5400,7 @@ class $$FlashcardsTableTableManager
                 Value<DateTime?> dueAt = const Value.absent(),
                 Value<DateTime?> lastReviewedAt = const Value.absent(),
                 Value<DateTime?> notifiedAt = const Value.absent(),
+                Value<DateTime?> remindAt = const Value.absent(),
                 Value<int?> queuePosition = const Value.absent(),
               }) => FlashcardsCompanion.insert(
                 id: id,
@@ -5282,6 +5415,7 @@ class $$FlashcardsTableTableManager
                 dueAt: dueAt,
                 lastReviewedAt: lastReviewedAt,
                 notifiedAt: notifiedAt,
+                remindAt: remindAt,
                 queuePosition: queuePosition,
               ),
           withReferenceMapper: (p0) => p0

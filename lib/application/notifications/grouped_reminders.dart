@@ -48,7 +48,7 @@ class GroupedReminders {
   /// Shows the reminder of [key] with its current count, or closes it when
   /// no card is left. [alert] is `false` when only the count is refreshed.
   Future<void> show(GroupReminderKey key, {required bool alert}) async {
-    final waiting = await _waiting(key);
+    final waiting = await cardsOf(key);
     if (waiting.isEmpty) {
       await _presenter.dismissGroupReminder(key);
     } else {
@@ -78,7 +78,7 @@ class GroupedReminders {
   /// Updates, without alerting, the reminder of [key] showing [shownCount]
   /// cards when the count changed, or closes it when no card is left.
   Future<void> refresh(GroupReminderKey key, int shownCount) async {
-    final count = (await _waiting(key)).length;
+    final count = (await cardsOf(key)).length;
     if (count != shownCount) {
       await show(key, alert: false);
     }
@@ -87,7 +87,7 @@ class GroupedReminders {
   /// Asks the next card of [key] in the notification, drawing its asked
   /// face, or closes it when no card is left.
   Future<void> showNext(GroupReminderKey key) async {
-    final waiting = await _waiting(key);
+    final waiting = await cardsOf(key);
     final group = waiting.isEmpty
         ? null
         : await _groups.find(waiting.first.groupId);
@@ -109,11 +109,11 @@ class GroupedReminders {
 
   /// Cards left in the reminder of [key], the card currently asked included.
   Future<int> remaining(GroupReminderKey key) async =>
-      (await _waiting(key)).length;
+      (await cardsOf(key)).length;
 
   /// Cards of the reminder whose notification moment has come, in the order
   /// of the day; none for a reminder the settings no longer offer.
-  Future<List<Flashcard>> _waiting(GroupReminderKey key) async {
+  Future<List<Flashcard>> cardsOf(GroupReminderKey key) async {
     final reminderSettings = await _settings.loadReminderSettings();
     if (!_offers(reminderSettings, key)) {
       return const [];

@@ -13,6 +13,7 @@ import '../../application/notifications/notification_presenter.dart';
 import '../../application/notifications/notification_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../pauses/global_pause_dialog.dart';
+import 'choice_dialog.dart';
 import 'exact_alarms_row.dart';
 import 'notification_mode_screen.dart';
 import 'notifications_permission_row.dart';
@@ -21,7 +22,8 @@ import 'reminder_schedule_screen.dart';
 import 'settings_page.dart';
 
 /// Everything that decides when and how the app notifies: the schedule, the
-/// notification mode and the global pause of the distillations, then under
+/// notification mode, the swipe reminder and the global pause of the
+/// distillations, then under
 /// "Permissions" the notifications themselves, the exact alarms and a test
 /// notification.
 class NotificationSettingsScreen extends StatelessWidget {
@@ -41,6 +43,7 @@ class _NotificationsPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final reminders = ref.watch(reminderSettingsProvider).value;
+    final swipeReminder = ref.watch(swipeReminderDelayProvider);
     final pausedAt = ref.watch(globalPauseProvider).value;
     final notificationsKnown =
         ref.watch(notificationsAllowedProvider).value != null;
@@ -66,6 +69,15 @@ class _NotificationsPanel extends ConsumerWidget {
                   : strings.notificationModeLabel(reminders),
               onTap: () =>
                   openSettingsScreen(context, const NotificationModeScreen()),
+            ),
+            PanelRow(
+              title: strings.swipeReminderTitle,
+              subtitle: strings.swipeReminderHint,
+              value: swipeReminder.hasValue
+                  ? strings.swipeReminderLabel(swipeReminder.value)
+                  : null,
+              onTap: () =>
+                  _pickSwipeReminder(context, ref, swipeReminder.value),
             ),
             PanelRow(
               title: strings.pauseGlobal,
@@ -100,5 +112,34 @@ class _NotificationsPanel extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Delays offered for the swipe reminder, in minutes; `0` turns it off.
+  static const _swipeReminderMinutes = [0, 15, 30, 60, 120, 240];
+
+  Future<void> _pickSwipeReminder(
+    BuildContext context,
+    WidgetRef ref,
+    Duration? current,
+  ) async {
+    final strings = AppLocalizations.of(context);
+    final choice = await showChoiceDialog(
+      context,
+      title: strings.swipeReminderTitle,
+      options: {
+        for (final minutes in _swipeReminderMinutes)
+          minutes: strings.swipeReminderLabel(
+            minutes == 0 ? null : Duration(minutes: minutes),
+          ),
+      },
+      selected: current?.inMinutes ?? 0,
+    );
+    if (choice != null) {
+      await ref
+          .read(notificationSettingsServiceProvider)
+          .setSwipeReminderDelay(
+            choice == 0 ? null : Duration(minutes: choice),
+          );
+    }
   }
 }

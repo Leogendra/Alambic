@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/notifications/group_reminder_key.dart';
 import '../../application/notifications/notification_action.dart';
 import '../../application/notifications/notification_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
@@ -22,12 +23,18 @@ Future<void> onReviewAlarm(int alarmId) => _runInBackground(
 );
 
 /// Runs in a background isolate when a button of a review notification, of
-/// a grouped reminder or of the test notification is pressed, app open or
+/// a grouped reminder or of the test notification is pressed, or when a
+/// review notification or a grouped reminder is swiped away, app open or
 /// not.
 @pragma('vm:entry-point')
 Future<void> onNotificationResponse(NotificationResponse response) async {
-  final key = NotificationPayload.decode(response.payload);
   final group = NotificationPayload.decodeGroup(response.payload);
+  if (response.notificationResponseType ==
+      NotificationResponseType.notificationDismissed) {
+    await _onSwiped(response.payload, group);
+    return;
+  }
+  final key = NotificationPayload.decode(response.payload);
   final action = NotificationAction.values
       .where((action) => action.name == response.actionId)
       .firstOrNull;
@@ -54,6 +61,21 @@ Future<void> onNotificationResponse(NotificationResponse response) async {
     await _runInBackground(
       (container) =>
           container.read(notificationActionHandlerProvider).handleTest(action),
+    );
+  }
+}
+
+/// Only a card still to answer and a grouped reminder report their swipe.
+Future<void> _onSwiped(String? payload, GroupReminderKey? group) async {
+  final prompt = NotificationPayload.decodePrompt(payload);
+  if (prompt != null) {
+    await _runInBackground(
+      (container) => container.read(swipeRemindersProvider).cardSwiped(prompt),
+    );
+  } else if (group != null) {
+    await _runInBackground(
+      (container) =>
+          container.read(swipeRemindersProvider).reminderSwiped(group),
     );
   }
 }

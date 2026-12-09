@@ -60,6 +60,22 @@ class NotificationSettingsService {
     await _scheduleChangeListener.onSchedulesChanged();
   }
 
+  /// Sets the delay after which a swiped notification comes back. Turned
+  /// off, the reminders already set are dropped: their cards come back at
+  /// the daily slot of the next day.
+  Future<void> setSwipeReminderDelay(Duration? delay) async {
+    if (delay != null && delay <= Duration.zero) {
+      throw ArgumentError('A swipe reminder comes back after a delay');
+    }
+    await _cards.transaction(() async {
+      await _settings.saveSwipeReminderDelay(delay);
+      if (delay == null) {
+        await _cards.clearReminders();
+      }
+    });
+    await _scheduleChangeListener.onSchedulesChanged();
+  }
+
   Future<void> _moveDueDates(ClockTime from, ClockTime to) async {
     final now = _clock();
     for (final card in await _cards.getAll()) {

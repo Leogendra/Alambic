@@ -19,6 +19,7 @@ class Flashcard {
     required this.dueAt,
     required this.lastReviewedAt,
     required this.notifiedAt,
+    required this.remindAt,
     required this.queuePosition,
   });
 
@@ -43,6 +44,11 @@ class Flashcard {
 
   /// When a notification was last shown for the current due date.
   final DateTime? notifiedAt;
+
+  /// When the card is notified again, its notification having been swiped
+  /// away. Pending only while later than [notifiedAt], see
+  /// `NotificationTiming.swipeReminder`.
+  final DateTime? remindAt;
 
   /// Rank in the queue of its group while [CardState.pending]; `null` once
   /// introduced.

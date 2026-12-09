@@ -22,5 +22,9 @@ class Flashcards extends Table {
   DateTimeColumn get dueAt => dateTime().nullable()();
   DateTimeColumn get lastReviewedAt => dateTime().nullable()();
   DateTimeColumn get notifiedAt => dateTime().nullable()();
+
+  /// When the card is notified again after its notification was swiped away,
+  /// see `Flashcard.remindAt`.
+  DateTimeColumn get remindAt => dateTime().nullable()();
   IntColumn get queuePosition => integer().nullable()();
 }

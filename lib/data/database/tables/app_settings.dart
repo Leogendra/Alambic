@@ -31,6 +31,10 @@ class AppSettings extends Table {
   )();
   BoolColumn get mixGroups => boolean().withDefault(const Constant(false))();
 
+  /// Delay after which a swiped notification comes back, in minutes; `null`
+  /// when a swipe puts it off to the next day.
+  IntColumn get swipeReminderMinutes => integer().nullable()();
+
   /// Notification safeguards, see `NotificationGuards`.
   BoolColumn get smoothDueDates =>
       boolean().withDefault(const Constant(false))();

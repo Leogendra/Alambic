@@ -131,6 +131,18 @@ class CardRepository {
             ..where((card) => card.id.equals(cardId)))
           .write(FlashcardsCompanion(notifiedAt: Value(notifiedAt)));
 
+  /// Notifies the cards of [cardIds] again at [remindAt], their notification
+  /// having been swiped away.
+  Future<void> setRemindAt(Iterable<int> cardIds, DateTime remindAt) =>
+      (_database.update(_database.flashcards)
+            ..where((card) => card.id.isIn(cardIds)))
+          .write(FlashcardsCompanion(remindAt: Value(remindAt)));
+
+  /// Forgets every pending swipe reminder.
+  Future<void> clearReminders() => _database
+      .update(_database.flashcards)
+      .write(const FlashcardsCompanion(remindAt: Value(null)));
+
   Stream<Flashcard?> watchCard(int cardId) => (_database.select(
     _database.flashcards,
   )..where((card) => card.id.equals(cardId))).watchSingleOrNull();

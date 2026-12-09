@@ -26,6 +26,7 @@ void main() {
     DateTime dueAt, {
     int groupId = 1,
     DateTime? notifiedAt,
+    DateTime? remindAt,
   }) => testCard(
     id: id,
     groupId: groupId,
@@ -33,6 +34,7 @@ void main() {
     step: 1,
     dueAt: dueAt,
     notifiedAt: notifiedAt,
+    remindAt: remindAt,
   );
 
   Map<int, DateTime> plan(
@@ -273,5 +275,94 @@ void main() {
       ),
     );
     expect(retry, DateTime(2026, 11, 11, 13));
+  });
+
+  group('a swipe reminder', () {
+    final noon = DateTime(2026, 11, 10, 12);
+
+    test('notifies a swiped card again at its moment, outside any range', () {
+      // Both due at the start of the range: only the card not swiped is
+      // spread over it.
+      final rangeStart = DateTime(2026, 11, 10, 9);
+      final moments = plan([
+        card(
+          1,
+          rangeStart,
+          notifiedAt: rangeStart,
+          remindAt: DateTime(2026, 11, 10, 14),
+        ),
+        card(2, rangeStart, notifiedAt: rangeStart),
+      ], now: DateTime(2026, 11, 10, 10));
+      expect(moments, {1: DateTime(2026, 11, 10, 14), 2: rangeStart});
+    });
+
+    test('is over once the card is notified again', () {
+      final reminded = DateTime(2026, 11, 10, 14);
+      final moments = plan(
+        [card(1, noon, notifiedAt: reminded, remindAt: reminded)],
+        now: DateTime(2026, 11, 10, 15),
+        reminders: fixed,
+      );
+      expect(moments, {1: noon});
+    });
+
+    test('of an earlier day gives way to the daily slot', () {
+      final yesterday = DateTime(2026, 11, 9, 12);
+      final moments = plan(
+        [
+          card(
+            1,
+            yesterday,
+            notifiedAt: yesterday,
+            remindAt: DateTime(2026, 11, 9, 14),
+          ),
+        ],
+        now: DateTime(2026, 11, 10, 8),
+        reminders: fixed,
+      );
+      expect(moments, {1: noon});
+    });
+
+    test('comes the delay after the swipe', () {
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 12, 30),
+          delay: const Duration(hours: 2),
+        ),
+        DateTime(2026, 11, 10, 14, 30),
+      );
+    });
+
+    test('is dropped after the end of the day', () {
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 11, 3, 30),
+          delay: const Duration(hours: 1),
+        ),
+        isNull,
+      );
+    });
+
+    test('is dropped in the quiet hours', () {
+      final guards = NotificationGuards.defaults.copyWith(
+        quietHoursEnabled: true,
+      );
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 21, 30),
+          delay: const Duration(hours: 1),
+          guards: guards,
+        ),
+        isNull,
+      );
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 20, 30),
+          delay: const Duration(hours: 1),
+          guards: guards,
+        ),
+        DateTime(2026, 11, 10, 21, 30),
+      );
+    });
   });
 }

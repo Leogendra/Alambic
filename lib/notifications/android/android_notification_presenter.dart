@@ -84,6 +84,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isRevealed: prompt.isRevealed,
         typedAnswer: prompt.typedAnswer,
       ),
+      reportsSwipe: true,
     );
   }
 
@@ -253,6 +254,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     payload: NotificationPayload.encodeGroup(reminder),
     onlyAlertOnce: !reminder.alert,
     silent: !reminder.alert,
+    reportsSwipe: true,
     actions: [
       AndroidNotificationAction(
         NotificationAction.open.name,
@@ -289,6 +291,9 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   /// the moment that one was first shown, and with it its place; one that
   /// alerts comes on top. The moment is the system time: a `when` in the
   /// future would be ignored.
+  ///
+  /// A notification that [reportsSwipe] tells a background isolate when it
+  /// is swiped away, never when the app closes it.
   Future<void> _show({
     required int id,
     String? title,
@@ -299,6 +304,7 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     bool onlyAlertOnce = false,
     bool silent = false,
     Duration? timeout,
+    bool reportsSwipe = false,
     required List<AndroidNotificationAction> actions,
   }) async {
     final shownAt =
@@ -322,6 +328,9 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         onlyAlertOnce: onlyAlertOnce,
         silent: silent,
         timeoutAfter: timeout?.inMilliseconds,
+        dismissIsolate: reportsSwipe
+            ? NotificationDismissedIsolate.background
+            : null,
         actions: actions,
       ),
     );

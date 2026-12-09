@@ -52,6 +52,27 @@ class NotificationSettingsRepository {
         ),
       );
 
+  /// Delay after which a swiped notification comes back; `null` when a
+  /// swipe leaves it to the next day.
+  Stream<Duration?> watchSwipeReminderDelay() =>
+      _settings().watchSingle().map(_swipeReminderDelay);
+
+  /// A plain read, like [loadReminderSettings].
+  Future<Duration?> loadSwipeReminderDelay() =>
+      _settings().getSingle().then(_swipeReminderDelay);
+
+  Future<void> saveSwipeReminderDelay(Duration? delay) => _database
+      .update(_database.appSettings)
+      .write(
+        AppSettingsCompanion(swipeReminderMinutes: Value(delay?.inMinutes)),
+      );
+
+  static Duration? _swipeReminderDelay(AppSettingsRow settings) =>
+      switch (settings.swipeReminderMinutes) {
+        final minutes? => Duration(minutes: minutes),
+        null => null,
+      };
+
   static NotificationGuards _guards(AppSettingsRow settings) =>
       NotificationGuards(
         smoothDueDates: settings.smoothDueDates,

@@ -19,6 +19,13 @@ final notificationGuardsProvider = StreamProvider<NotificationGuards>(
   (ref) => ref.watch(notificationSettingsRepositoryProvider).watchGuards(),
 );
 
+/// Delay after which a swiped notification comes back, `null` when off.
+final swipeReminderDelayProvider = StreamProvider<Duration?>(
+  (ref) => ref
+      .watch(notificationSettingsRepositoryProvider)
+      .watchSwipeReminderDelay(),
+);
+
 final notificationSettingsServiceProvider = Provider(
   (ref) => NotificationSettingsService(
     settings: ref.watch(notificationSettingsRepositoryProvider),

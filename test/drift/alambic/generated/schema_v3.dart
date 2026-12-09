@@ -381,6 +381,14 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (mix_groups IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  late final GeneratedColumn<int> swipeReminderMinutes = GeneratedColumn<int>(
+    'swipe_reminder_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<int> smoothDueDates = GeneratedColumn<int>(
     'smooth_due_dates',
     aliasedName,
@@ -463,6 +471,7 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
     rangeEnd,
     notificationMode,
     mixGroups,
+    swipeReminderMinutes,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -515,6 +524,10 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
         DriftSqlType.int,
         data['${effectivePrefix}mix_groups'],
       )!,
+      swipeReminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}swipe_reminder_minutes'],
+      ),
       smoothDueDates: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}smooth_due_dates'],
@@ -570,6 +583,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   final int rangeEnd;
   final String notificationMode;
   final int mixGroups;
+  final int? swipeReminderMinutes;
   final int smoothDueDates;
   final int quietHoursEnabled;
   final int quietStart;
@@ -587,6 +601,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     required this.rangeEnd,
     required this.notificationMode,
     required this.mixGroups,
+    this.swipeReminderMinutes,
     required this.smoothDueDates,
     required this.quietHoursEnabled,
     required this.quietStart,
@@ -607,6 +622,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     map['range_end'] = Variable<int>(rangeEnd);
     map['notification_mode'] = Variable<String>(notificationMode);
     map['mix_groups'] = Variable<int>(mixGroups);
+    if (!nullToAbsent || swipeReminderMinutes != null) {
+      map['swipe_reminder_minutes'] = Variable<int>(swipeReminderMinutes);
+    }
     map['smooth_due_dates'] = Variable<int>(smoothDueDates);
     map['quiet_hours_enabled'] = Variable<int>(quietHoursEnabled);
     map['quiet_start'] = Variable<int>(quietStart);
@@ -632,6 +650,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       rangeEnd: Value(rangeEnd),
       notificationMode: Value(notificationMode),
       mixGroups: Value(mixGroups),
+      swipeReminderMinutes: swipeReminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(swipeReminderMinutes),
       smoothDueDates: Value(smoothDueDates),
       quietHoursEnabled: Value(quietHoursEnabled),
       quietStart: Value(quietStart),
@@ -661,6 +682,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       rangeEnd: serializer.fromJson<int>(json['rangeEnd']),
       notificationMode: serializer.fromJson<String>(json['notificationMode']),
       mixGroups: serializer.fromJson<int>(json['mixGroups']),
+      swipeReminderMinutes: serializer.fromJson<int?>(
+        json['swipeReminderMinutes'],
+      ),
       smoothDueDates: serializer.fromJson<int>(json['smoothDueDates']),
       quietHoursEnabled: serializer.fromJson<int>(json['quietHoursEnabled']),
       quietStart: serializer.fromJson<int>(json['quietStart']),
@@ -683,6 +707,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       'rangeEnd': serializer.toJson<int>(rangeEnd),
       'notificationMode': serializer.toJson<String>(notificationMode),
       'mixGroups': serializer.toJson<int>(mixGroups),
+      'swipeReminderMinutes': serializer.toJson<int?>(swipeReminderMinutes),
       'smoothDueDates': serializer.toJson<int>(smoothDueDates),
       'quietHoursEnabled': serializer.toJson<int>(quietHoursEnabled),
       'quietStart': serializer.toJson<int>(quietStart),
@@ -703,6 +728,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     int? rangeEnd,
     String? notificationMode,
     int? mixGroups,
+    Value<int?> swipeReminderMinutes = const Value.absent(),
     int? smoothDueDates,
     int? quietHoursEnabled,
     int? quietStart,
@@ -720,6 +746,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     rangeEnd: rangeEnd ?? this.rangeEnd,
     notificationMode: notificationMode ?? this.notificationMode,
     mixGroups: mixGroups ?? this.mixGroups,
+    swipeReminderMinutes: swipeReminderMinutes.present
+        ? swipeReminderMinutes.value
+        : this.swipeReminderMinutes,
     smoothDueDates: smoothDueDates ?? this.smoothDueDates,
     quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
     quietStart: quietStart ?? this.quietStart,
@@ -749,6 +778,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ? data.notificationMode.value
           : this.notificationMode,
       mixGroups: data.mixGroups.present ? data.mixGroups.value : this.mixGroups,
+      swipeReminderMinutes: data.swipeReminderMinutes.present
+          ? data.swipeReminderMinutes.value
+          : this.swipeReminderMinutes,
       smoothDueDates: data.smoothDueDates.present
           ? data.smoothDueDates.value
           : this.smoothDueDates,
@@ -783,6 +815,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
           ..write('mixGroups: $mixGroups, ')
+          ..write('swipeReminderMinutes: $swipeReminderMinutes, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -805,6 +838,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     rangeEnd,
     notificationMode,
     mixGroups,
+    swipeReminderMinutes,
     smoothDueDates,
     quietHoursEnabled,
     quietStart,
@@ -826,6 +860,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           other.rangeEnd == this.rangeEnd &&
           other.notificationMode == this.notificationMode &&
           other.mixGroups == this.mixGroups &&
+          other.swipeReminderMinutes == this.swipeReminderMinutes &&
           other.smoothDueDates == this.smoothDueDates &&
           other.quietHoursEnabled == this.quietHoursEnabled &&
           other.quietStart == this.quietStart &&
@@ -845,6 +880,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<int> rangeEnd;
   final Value<String> notificationMode;
   final Value<int> mixGroups;
+  final Value<int?> swipeReminderMinutes;
   final Value<int> smoothDueDates;
   final Value<int> quietHoursEnabled;
   final Value<int> quietStart;
@@ -862,6 +898,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
     this.mixGroups = const Value.absent(),
+    this.swipeReminderMinutes = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -880,6 +917,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.rangeEnd = const Value.absent(),
     this.notificationMode = const Value.absent(),
     this.mixGroups = const Value.absent(),
+    this.swipeReminderMinutes = const Value.absent(),
     this.smoothDueDates = const Value.absent(),
     this.quietHoursEnabled = const Value.absent(),
     this.quietStart = const Value.absent(),
@@ -898,6 +936,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Expression<int>? rangeEnd,
     Expression<String>? notificationMode,
     Expression<int>? mixGroups,
+    Expression<int>? swipeReminderMinutes,
     Expression<int>? smoothDueDates,
     Expression<int>? quietHoursEnabled,
     Expression<int>? quietStart,
@@ -916,6 +955,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       if (rangeEnd != null) 'range_end': rangeEnd,
       if (notificationMode != null) 'notification_mode': notificationMode,
       if (mixGroups != null) 'mix_groups': mixGroups,
+      if (swipeReminderMinutes != null)
+        'swipe_reminder_minutes': swipeReminderMinutes,
       if (smoothDueDates != null) 'smooth_due_dates': smoothDueDates,
       if (quietHoursEnabled != null) 'quiet_hours_enabled': quietHoursEnabled,
       if (quietStart != null) 'quiet_start': quietStart,
@@ -937,6 +978,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Value<int>? rangeEnd,
     Value<String>? notificationMode,
     Value<int>? mixGroups,
+    Value<int?>? swipeReminderMinutes,
     Value<int>? smoothDueDates,
     Value<int>? quietHoursEnabled,
     Value<int>? quietStart,
@@ -955,6 +997,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       rangeEnd: rangeEnd ?? this.rangeEnd,
       notificationMode: notificationMode ?? this.notificationMode,
       mixGroups: mixGroups ?? this.mixGroups,
+      swipeReminderMinutes: swipeReminderMinutes ?? this.swipeReminderMinutes,
       smoothDueDates: smoothDueDates ?? this.smoothDueDates,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStart: quietStart ?? this.quietStart,
@@ -992,6 +1035,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     }
     if (mixGroups.present) {
       map['mix_groups'] = Variable<int>(mixGroups.value);
+    }
+    if (swipeReminderMinutes.present) {
+      map['swipe_reminder_minutes'] = Variable<int>(swipeReminderMinutes.value);
     }
     if (smoothDueDates.present) {
       map['smooth_due_dates'] = Variable<int>(smoothDueDates.value);
@@ -1031,6 +1077,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
           ..write('rangeEnd: $rangeEnd, ')
           ..write('notificationMode: $notificationMode, ')
           ..write('mixGroups: $mixGroups, ')
+          ..write('swipeReminderMinutes: $swipeReminderMinutes, ')
           ..write('smoothDueDates: $smoothDueDates, ')
           ..write('quietHoursEnabled: $quietHoursEnabled, ')
           ..write('quietStart: $quietStart, ')
@@ -1999,6 +2046,14 @@ class Flashcards extends Table with TableInfo<Flashcards, FlashcardsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> remindAt = GeneratedColumn<int>(
+    'remind_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<int> queuePosition = GeneratedColumn<int>(
     'queue_position',
     aliasedName,
@@ -2021,6 +2076,7 @@ class Flashcards extends Table with TableInfo<Flashcards, FlashcardsData> {
     dueAt,
     lastReviewedAt,
     notifiedAt,
+    remindAt,
     queuePosition,
   ];
   @override
@@ -2082,6 +2138,10 @@ class Flashcards extends Table with TableInfo<Flashcards, FlashcardsData> {
         DriftSqlType.int,
         data['${effectivePrefix}notified_at'],
       ),
+      remindAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remind_at'],
+      ),
       queuePosition: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}queue_position'],
@@ -2111,6 +2171,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
   final int? dueAt;
   final int? lastReviewedAt;
   final int? notifiedAt;
+  final int? remindAt;
   final int? queuePosition;
   const FlashcardsData({
     required this.id,
@@ -2125,6 +2186,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
     this.dueAt,
     this.lastReviewedAt,
     this.notifiedAt,
+    this.remindAt,
     this.queuePosition,
   });
   @override
@@ -2157,6 +2219,9 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
     }
     if (!nullToAbsent || notifiedAt != null) {
       map['notified_at'] = Variable<int>(notifiedAt);
+    }
+    if (!nullToAbsent || remindAt != null) {
+      map['remind_at'] = Variable<int>(remindAt);
     }
     if (!nullToAbsent || queuePosition != null) {
       map['queue_position'] = Variable<int>(queuePosition);
@@ -2192,6 +2257,9 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
       notifiedAt: notifiedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(notifiedAt),
+      remindAt: remindAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remindAt),
       queuePosition: queuePosition == null && nullToAbsent
           ? const Value.absent()
           : Value(queuePosition),
@@ -2216,6 +2284,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
       dueAt: serializer.fromJson<int?>(json['dueAt']),
       lastReviewedAt: serializer.fromJson<int?>(json['lastReviewedAt']),
       notifiedAt: serializer.fromJson<int?>(json['notifiedAt']),
+      remindAt: serializer.fromJson<int?>(json['remindAt']),
       queuePosition: serializer.fromJson<int?>(json['queuePosition']),
     );
   }
@@ -2235,6 +2304,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
       'dueAt': serializer.toJson<int?>(dueAt),
       'lastReviewedAt': serializer.toJson<int?>(lastReviewedAt),
       'notifiedAt': serializer.toJson<int?>(notifiedAt),
+      'remindAt': serializer.toJson<int?>(remindAt),
       'queuePosition': serializer.toJson<int?>(queuePosition),
     };
   }
@@ -2252,6 +2322,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
     Value<int?> dueAt = const Value.absent(),
     Value<int?> lastReviewedAt = const Value.absent(),
     Value<int?> notifiedAt = const Value.absent(),
+    Value<int?> remindAt = const Value.absent(),
     Value<int?> queuePosition = const Value.absent(),
   }) => FlashcardsData(
     id: id ?? this.id,
@@ -2272,6 +2343,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
         ? lastReviewedAt.value
         : this.lastReviewedAt,
     notifiedAt: notifiedAt.present ? notifiedAt.value : this.notifiedAt,
+    remindAt: remindAt.present ? remindAt.value : this.remindAt,
     queuePosition: queuePosition.present
         ? queuePosition.value
         : this.queuePosition,
@@ -2298,6 +2370,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
       notifiedAt: data.notifiedAt.present
           ? data.notifiedAt.value
           : this.notifiedAt,
+      remindAt: data.remindAt.present ? data.remindAt.value : this.remindAt,
       queuePosition: data.queuePosition.present
           ? data.queuePosition.value
           : this.queuePosition,
@@ -2319,6 +2392,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
           ..write('dueAt: $dueAt, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
           ..write('notifiedAt: $notifiedAt, ')
+          ..write('remindAt: $remindAt, ')
           ..write('queuePosition: $queuePosition')
           ..write(')'))
         .toString();
@@ -2338,6 +2412,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
     dueAt,
     lastReviewedAt,
     notifiedAt,
+    remindAt,
     queuePosition,
   );
   @override
@@ -2356,6 +2431,7 @@ class FlashcardsData extends DataClass implements Insertable<FlashcardsData> {
           other.dueAt == this.dueAt &&
           other.lastReviewedAt == this.lastReviewedAt &&
           other.notifiedAt == this.notifiedAt &&
+          other.remindAt == this.remindAt &&
           other.queuePosition == this.queuePosition);
 }
 
@@ -2372,6 +2448,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
   final Value<int?> dueAt;
   final Value<int?> lastReviewedAt;
   final Value<int?> notifiedAt;
+  final Value<int?> remindAt;
   final Value<int?> queuePosition;
   const FlashcardsCompanion({
     this.id = const Value.absent(),
@@ -2386,6 +2463,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
     this.dueAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
     this.queuePosition = const Value.absent(),
   });
   FlashcardsCompanion.insert({
@@ -2401,6 +2479,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
     this.dueAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
     this.queuePosition = const Value.absent(),
   }) : groupId = Value(groupId),
        createdAt = Value(createdAt),
@@ -2418,6 +2497,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
     Expression<int>? dueAt,
     Expression<int>? lastReviewedAt,
     Expression<int>? notifiedAt,
+    Expression<int>? remindAt,
     Expression<int>? queuePosition,
   }) {
     return RawValuesInsertable({
@@ -2433,6 +2513,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
       if (dueAt != null) 'due_at': dueAt,
       if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
       if (notifiedAt != null) 'notified_at': notifiedAt,
+      if (remindAt != null) 'remind_at': remindAt,
       if (queuePosition != null) 'queue_position': queuePosition,
     });
   }
@@ -2450,6 +2531,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
     Value<int?>? dueAt,
     Value<int?>? lastReviewedAt,
     Value<int?>? notifiedAt,
+    Value<int?>? remindAt,
     Value<int?>? queuePosition,
   }) {
     return FlashcardsCompanion(
@@ -2465,6 +2547,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
       dueAt: dueAt ?? this.dueAt,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       notifiedAt: notifiedAt ?? this.notifiedAt,
+      remindAt: remindAt ?? this.remindAt,
       queuePosition: queuePosition ?? this.queuePosition,
     );
   }
@@ -2508,6 +2591,9 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
     if (notifiedAt.present) {
       map['notified_at'] = Variable<int>(notifiedAt.value);
     }
+    if (remindAt.present) {
+      map['remind_at'] = Variable<int>(remindAt.value);
+    }
     if (queuePosition.present) {
       map['queue_position'] = Variable<int>(queuePosition.value);
     }
@@ -2529,6 +2615,7 @@ class FlashcardsCompanion extends UpdateCompanion<FlashcardsData> {
           ..write('dueAt: $dueAt, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
           ..write('notifiedAt: $notifiedAt, ')
+          ..write('remindAt: $remindAt, ')
           ..write('queuePosition: $queuePosition')
           ..write(')'))
         .toString();

@@ -14,6 +14,8 @@ import 'reminder_settings.dart';
 ///   swiped or not shown) is notified again today, at the daily slot;
 /// - a notification not shown at its moment today (the phone was off, the
 ///   alarm held back) is shown now, whatever its delay;
+/// - a card whose notification was swiped away today is notified again at
+///   its swipe reminder, if one is set;
 /// - with a time range and one notification per card, the cards due at
 ///   the start of the range on a day are spread evenly over the range, in
 ///   the `NotificationOrder` of that day; a grouped reminder stays at the
@@ -57,6 +59,22 @@ class DeliveryPlanner {
     guards,
   );
 
+  /// When the cards of a notification swiped away at [swipedAt] are
+  /// notified again, [delay] later; `null` when that moment falls after the
+  /// end of the day or in the quiet hours: the cards then come back at the
+  /// daily slot of the next day, like an ignored notification.
+  DateTime? swipeReminderAt(
+    DateTime swipedAt, {
+    required Duration delay,
+    NotificationGuards? guards,
+  }) {
+    final remindAt = swipedAt.add(delay);
+    final sameDay = calendar.dayOf(remindAt) == calendar.dayOf(swipedAt);
+    final quiet =
+        guards?.isQuiet(ClockTime(remindAt.hour, remindAt.minute)) ?? false;
+    return sameDay && !quiet ? remindAt : null;
+  }
+
   /// Notification moments before the quiet hours.
   Map<int, DateTime> _moments(
     Iterable<Flashcard> cards,
@@ -68,6 +86,13 @@ class DeliveryPlanner {
     final moments = <int, DateTime>{};
     final ranges = <DateTime, List<Flashcard>>{};
     for (final card in cards) {
+      // A swipe reminder of an earlier day is over: the card comes back at
+      // the daily slot, like any card left from an earlier day.
+      final reminder = NotificationTiming.swipeReminder(card);
+      if (reminder != null && calendar.dayOf(reminder) == today) {
+        moments[card.id] = reminder;
+        continue;
+      }
       final dueAt = card.dueAt!;
       final missed = calendar
           .dayOf(_outOfQuietHours(dueAt, guards))

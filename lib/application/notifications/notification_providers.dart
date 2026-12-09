@@ -15,6 +15,7 @@ import 'notification_presenter.dart';
 import 'notification_session.dart';
 import 'notification_target.dart';
 import 'planned_alarm_store.dart';
+import 'swipe_reminders.dart';
 
 /// Platform implementations, always overridden: by the platform layer in the
 /// app and in background tasks, by fakes in tests.
@@ -86,6 +87,17 @@ final notificationActionHandlerProvider = Provider(
     reviews: ref.watch(reviewServiceProvider),
     groupedReminders: ref.watch(groupedRemindersProvider),
     presenter: ref.watch(notificationPresenterProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+final swipeRemindersProvider = Provider(
+  (ref) => SwipeReminders(
+    cards: ref.watch(cardRepositoryProvider),
+    settings: ref.watch(notificationSettingsRepositoryProvider),
+    groupedReminders: ref.watch(groupedRemindersProvider),
+    planner: ref.watch(notificationPlannerProvider),
+    deliveryPlanner: ref.watch(deliveryPlannerProvider),
     clock: ref.watch(clockProvider),
   ),
 );

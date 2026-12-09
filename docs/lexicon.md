@@ -81,7 +81,11 @@ A period during which a [distillation](#distillation) introduces no card. There 
 
 ### Notification moment
 
-Moment at which a scheduled card is notified (`DeliveryPlanner`). It is usually its [due date](#due-date), but a time range spreads the cards of a day over the range.
+Moment at which a scheduled card is notified (`DeliveryPlanner`). It is usually its [due date](#due-date), but a time range spreads the cards of a day over the range, and a [swipe reminder](#swipe-reminder) brings a swiped card back later the same day.
+
+### Swipe reminder
+
+The notification of a card that comes back after its notification was swiped away, once the delay set in Settings has passed (`flashcards.remind_at`). A swipe records no answer: it only puts the card off. Off by default, a swiped card then waits for the next day.
 
 ### Wake-up
 

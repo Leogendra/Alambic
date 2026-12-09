@@ -173,8 +173,9 @@ void main() {
     );
   });
 
-  test('v2 to v3 drops the grouped reminder action, keeps the groups apart '
-      'and keeps the other settings', () async {
+  test('v2 to v3 drops the grouped reminder action, keeps the groups apart, '
+      'leaves the swipe reminder off and keeps the other settings and the '
+      'cards', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 2,
       newVersion: 3,
@@ -210,6 +211,34 @@ void main() {
             autoGroupThreshold: 5,
           ),
         );
+        batch.insert(
+          oldDb.cardGroups,
+          const v2.CardGroupsData(
+            id: 1,
+            name: 'Capitals',
+            presetId: 1,
+            createdAt: 0,
+            askedSides: 'front',
+            afterLastStep: 'acquired',
+            remanenceInterval: 'sixMonths',
+            typedAnswer: 0,
+            backHidden: 0,
+          ),
+        );
+        batch.insert(
+          oldDb.flashcards,
+          const v2.FlashcardsData(
+            id: 1,
+            groupId: 1,
+            frontText: 'Peru',
+            backText: 'Lima',
+            createdAt: 0,
+            state: 'active',
+            step: 2,
+            dueAt: 1000,
+            notifiedAt: 900,
+          ),
+        );
       },
       validateItems: (newDb) async {
         expect(
@@ -223,12 +252,28 @@ void main() {
             rangeEnd: 17 * 60,
             notificationMode: 'grouped',
             mixGroups: 0,
+            swipeReminderMinutes: null,
             smoothDueDates: 1,
             quietHoursEnabled: 1,
             quietStart: 23 * 60,
             quietEnd: 7 * 60,
             autoGroupEnabled: 0,
             autoGroupThreshold: 5,
+          ),
+        );
+        expect(
+          await newDb.select(newDb.flashcards).getSingle(),
+          const v3.FlashcardsData(
+            id: 1,
+            groupId: 1,
+            frontText: 'Peru',
+            backText: 'Lima',
+            createdAt: 0,
+            state: 'active',
+            step: 2,
+            dueAt: 1000,
+            notifiedAt: 900,
+            remindAt: null,
           ),
         );
       },

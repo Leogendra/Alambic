@@ -86,13 +86,21 @@ class AlambicDatabase extends _$AlambicDatabase {
             },
             // The grouped reminders always offer to chain their cards: the
             // column that chose it goes. The groups can be mixed, kept apart
-            // by default. The other settings stay.
+            // by default. A swiped notification may come back the same day,
+            // off by default. The other settings stay.
             from2To3: (migrator, schema) async {
               await migrator.alterTable(
                 TableMigration(
                   schema.appSettings,
-                  newColumns: [schema.appSettings.mixGroups],
+                  newColumns: [
+                    schema.appSettings.mixGroups,
+                    schema.appSettings.swipeReminderMinutes,
+                  ],
                 ),
+              );
+              await migrator.addColumn(
+                schema.flashcards,
+                schema.flashcards.remindAt,
               );
             },
           ),

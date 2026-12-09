@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/segment_option.dart';
@@ -28,23 +27,23 @@ class GroupSettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(strings.groupSettingsTitle)),
       body: group == null
           ? const SizedBox.shrink()
-          : ListView(
-              padding: scrollPadding(
-                context,
-                const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          : SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  SurfacePanel(children: [_nameRow(context, ref, group)]),
+                  const SizedBox(height: 24),
+                  SurfacePanel(
+                    children: [
+                      _askedSidesRow(context, ref, group),
+                      _typedAnswerRow(context, ref, group),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SurfacePanel(children: [_deleteRow(context, ref, group)]),
+                ],
               ),
-              children: [
-                SurfacePanel(children: [_nameRow(context, ref, group)]),
-                const SizedBox(height: 24),
-                SurfacePanel(
-                  children: [
-                    _askedSidesRow(context, ref, group),
-                    _typedAnswerRow(context, ref, group),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                SurfacePanel(children: [_deleteRow(context, ref, group)]),
-              ],
             ),
     );
   }

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/preset_labels.dart';
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/badge_label.dart';
 import '../../app/widgets/compact_button.dart';
@@ -26,31 +25,31 @@ class PresetsScreen extends ConsumerWidget {
     final presets = ref.watch(presetsProvider).value ?? const <Preset>[];
     return Scaffold(
       appBar: AppBar(title: Text(strings.presetsTitle)),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        ),
-        children: [
-          const _SmoothDueDatesSetting(),
-          const SizedBox(height: 20),
-          for (final preset in presets) ...[
-            _PresetTile(
-              preset: preset,
-              isGlobal: catalog?.globalPresetId == preset.id,
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            const _SmoothDueDatesSetting(),
+            const SizedBox(height: 20),
+            for (final preset in presets) ...[
+              _PresetTile(
+                preset: preset,
+                isGlobal: catalog?.globalPresetId == preset.id,
+              ),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 4),
+            OutlinedButton.icon(
+              onPressed: () => openPresetEditor(
+                context,
+                ref.read(presetServiceProvider).newDraft(strings.presetNewName),
+              ),
+              icon: const Icon(Icons.add),
+              label: Text(strings.presetsNew),
             ),
-            const SizedBox(height: 12),
           ],
-          const SizedBox(height: 4),
-          OutlinedButton.icon(
-            onPressed: () => openPresetEditor(
-              context,
-              ref.read(presetServiceProvider).newDraft(strings.presetNewName),
-            ),
-            icon: const Icon(Icons.add),
-            label: Text(strings.presetsNew),
-          ),
-        ],
+        ),
       ),
     );
   }

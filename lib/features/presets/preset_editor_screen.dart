@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/interval_labels.dart';
-import '../../app/layout/scroll_padding.dart';
 import '../../app/widgets/section_label.dart';
 import '../../app/formatting/preset_labels.dart';
 import '../../application/presets/preset_providers.dart';
@@ -58,18 +57,18 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
           TextButton(onPressed: _save, child: Text(strings.commonSave)),
         ],
       ),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            _nameField(strings),
+            const SizedBox(height: 24),
+            _stepsSection(strings),
+            const SizedBox(height: 24),
+            _failureSection(strings),
+          ],
         ),
-        children: [
-          _nameField(strings),
-          const SizedBox(height: 24),
-          _stepsSection(strings),
-          const SizedBox(height: 24),
-          _failureSection(strings),
-        ],
       ),
     );
   }

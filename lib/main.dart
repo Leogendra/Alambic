@@ -15,7 +15,7 @@ import 'notifications/android/android_notifications.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Drawn under the system bars, as Android 15 imposes; every screen keeps
-  // its content clear of them (see `scrollPadding` and the SafeAreas).
+  // its content clear of them (see the SafeAreas).
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await AndroidNotifications.initialize();
   final database = AlambicDatabase.open();

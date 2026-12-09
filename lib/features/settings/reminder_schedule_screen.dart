@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/clock_time_conversions.dart';
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/segment_option.dart';
@@ -31,48 +30,48 @@ class ReminderScheduleScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(strings.scheduleTitle)),
       body: reminders == null
           ? const SizedBox.shrink()
-          : ListView(
-              padding: scrollPadding(
-                context,
-                const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              ),
-              children: [
-                SegmentedChoice<ScheduleKind>(
-                  options: [
-                    SegmentOption(
-                      ScheduleKind.fixedTime,
-                      strings.scheduleFixed,
-                    ),
-                    SegmentOption(
-                      ScheduleKind.timeRange,
-                      strings.scheduleRange,
-                    ),
-                  ],
-                  selected: reminders.scheduleKind,
-                  onSelected: (kind) =>
-                      _save(ref, reminders.copyWith(scheduleKind: kind)),
-                ),
-                const SizedBox(height: 14),
-                SettingsGroup(children: _timeRows(context, ref, reminders)),
-                QuietHoursNotice(reminders),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-                  child: Text(
-                    switch (reminders.scheduleKind) {
-                      ScheduleKind.fixedTime => strings.scheduleHint,
-                      ScheduleKind.timeRange =>
-                        '${strings.scheduleRangeHint} ${strings.scheduleHint}',
-                    },
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: colors.textSecondary,
+          : SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  SegmentedChoice<ScheduleKind>(
+                    options: [
+                      SegmentOption(
+                        ScheduleKind.fixedTime,
+                        strings.scheduleFixed,
+                      ),
+                      SegmentOption(
+                        ScheduleKind.timeRange,
+                        strings.scheduleRange,
+                      ),
+                    ],
+                    selected: reminders.scheduleKind,
+                    onSelected: (kind) =>
+                        _save(ref, reminders.copyWith(scheduleKind: kind)),
+                  ),
+                  const SizedBox(height: 14),
+                  SettingsGroup(children: _timeRows(context, ref, reminders)),
+                  QuietHoursNotice(reminders),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+                    child: Text(
+                      switch (reminders.scheduleKind) {
+                        ScheduleKind.fixedTime => strings.scheduleHint,
+                        ScheduleKind.timeRange =>
+                          '${strings.scheduleRangeHint} ${strings.scheduleHint}',
+                      },
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                const _QuietHoursSetting(),
-              ],
+                  const SizedBox(height: 24),
+                  const _QuietHoursSetting(),
+                ],
+              ),
             ),
     );
   }

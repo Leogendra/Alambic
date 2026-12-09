@@ -63,10 +63,10 @@ Future<void> pumpUnderSystemBars(
 
 /// Checks that no text and no tappable element shows under a system bar.
 ///
-/// Elements outside any list are checked as they are. A list may scroll
-/// under the bars, but its first element must show below the status bar at
-/// the top of the list, and its last element above the navigation bar at
-/// the end of the list.
+/// Elements outside any list are checked as they are. A list stops above
+/// the navigation bar, so that nothing scrolls under it; its first element
+/// must show below the status bar at the top of the list, and its last
+/// element above the navigation bar at the end of the list.
 Future<void> expectClearOfSystemBars(WidgetTester tester) async {
   final size = tester.view.physicalSize / tester.view.devicePixelRatio;
   final statusBar = Rect.fromLTWH(0, 0, size.width, statusBarHeight);
@@ -78,6 +78,19 @@ Future<void> expectClearOfSystemBars(WidgetTester tester) async {
   );
   _expectNoneUnder(tester, [statusBar, navigationBar], inList: null);
   for (final list in _verticalLists(tester)) {
+    // A list inside another one is clipped by it.
+    if (Scrollable.maybeOf(list.context) == null) {
+      final viewport = list.context.findRenderObject()! as RenderBox;
+      final area = MatrixUtils.transformRect(
+        viewport.getTransformTo(null),
+        Offset.zero & viewport.size,
+      );
+      expect(
+        area.overlaps(navigationBar),
+        isFalse,
+        reason: 'the list at $area scrolls under $navigationBar',
+      );
+    }
     list.position.jumpTo(list.position.minScrollExtent);
     await tester.pumpAndSettle();
     _expectNoneUnder(tester, [statusBar], inList: list);

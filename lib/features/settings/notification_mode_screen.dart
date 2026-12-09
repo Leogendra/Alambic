@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/layout/scroll_padding.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../app/widgets/count_stepper.dart';
 import '../../app/widgets/panel_row.dart';
@@ -27,56 +26,57 @@ class NotificationModeScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(strings.notificationModeTitle)),
       body: reminders == null
           ? const SizedBox.shrink()
-          : ListView(
-              padding: scrollPadding(
-                context,
-                const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              ),
-              children: [
-                ChoiceTile(
-                  label: strings.notificationModePerCard,
-                  detail: strings.notificationModePerCardHint,
-                  isSelected:
-                      reminders.notificationMode == NotificationMode.perCard,
-                  onTap: () => _save(
-                    ref,
-                    reminders.copyWith(
-                      notificationMode: NotificationMode.perCard,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ChoiceTile(
-                  label: strings.notificationModeGrouped,
-                  detail: strings.notificationModeGroupedHint,
-                  isSelected:
-                      reminders.notificationMode == NotificationMode.grouped,
-                  onTap: () => _save(
-                    ref,
-                    reminders.copyWith(
-                      notificationMode: NotificationMode.grouped,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SettingsGroup(
-                  children: [
-                    PanelRow(
-                      title: strings.notificationMixGroups,
-                      subtitle: strings.notificationMixGroupsHint,
-                      trailing: Switch(
-                        value: reminders.mixGroups,
-                        onChanged: (mixed) =>
-                            _save(ref, reminders.copyWith(mixGroups: mixed)),
+          : SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  ChoiceTile(
+                    label: strings.notificationModePerCard,
+                    detail: strings.notificationModePerCardHint,
+                    isSelected:
+                        reminders.notificationMode == NotificationMode.perCard,
+                    onTap: () => _save(
+                      ref,
+                      reminders.copyWith(
+                        notificationMode: NotificationMode.perCard,
                       ),
                     ),
-                  ],
-                ),
-                if (reminders.notificationMode == NotificationMode.perCard) ...[
+                  ),
+                  const SizedBox(height: 8),
+                  ChoiceTile(
+                    label: strings.notificationModeGrouped,
+                    detail: strings.notificationModeGroupedHint,
+                    isSelected:
+                        reminders.notificationMode == NotificationMode.grouped,
+                    onTap: () => _save(
+                      ref,
+                      reminders.copyWith(
+                        notificationMode: NotificationMode.grouped,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 24),
-                  const _AutoGroupSetting(),
+                  SettingsGroup(
+                    children: [
+                      PanelRow(
+                        title: strings.notificationMixGroups,
+                        subtitle: strings.notificationMixGroupsHint,
+                        trailing: Switch(
+                          value: reminders.mixGroups,
+                          onChanged: (mixed) =>
+                              _save(ref, reminders.copyWith(mixGroups: mixed)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (reminders.notificationMode ==
+                      NotificationMode.perCard) ...[
+                    const SizedBox(height: 24),
+                    const _AutoGroupSetting(),
+                  ],
                 ],
-              ],
+              ),
             ),
     );
   }

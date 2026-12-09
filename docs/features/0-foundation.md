@@ -1,6 +1,6 @@
 # Feature 0 — Technical foundation
 
-Status: in progress (2026-11-26)
+Status: in progress (2026-12-10)
 
 ## Goal
 
@@ -39,7 +39,7 @@ A settings row (`PanelRow`) can start with an icon, shows the current value in s
 The app draws edge to edge, under transparent status and navigation bars whose icons follow the theme; Android 15 imposes this anyway. Every screen keeps its texts and buttons clear of the bars, in both navigation modes:
 
 - Screens without an app bar (the tabs, a session, the onboarding) and the bottom sheets sit in a `SafeArea`. The tab bar lifts itself above the navigation bar.
-- A list under an app bar runs under the navigation bar, but ends with a margin of the bar's height (`scrollPadding`), so its last element can always be brought above it.
+- A list under an app bar sits in a `SafeArea` that leaves its top to the app bar: it stops above the navigation bar, whose transparent band shows the page background, so no content ever scrolls under the system buttons.
 - The main button of a page with text input sits under its list rather than at its end (`BottomActionArea`): the page body shrinks above the keyboard, so the button stays visible while typing.
 
 ### Settings
@@ -87,7 +87,7 @@ When the database is created, the Standard and Intensive presets are inserted an
 - [x] Dependency versions are pinned exactly in `pubspec.yaml` and `pubspec.lock`.
 - [x] The app follows the light or dark theme of the phone, or the one chosen in Settings, in DM Sans.
 - [x] Both themes keep the contrast ratios of [Theme and contrast](#theme-and-contrast); no component has a shadow.
-- [x] No text or button shows under the status bar or the navigation bar; a list can always bring its last element above the navigation bar, and the main button of a page stays above the keyboard.
+- [x] No text or button shows under the status bar or the navigation bar; a list stops above the navigation bar, and the main button of a page stays above the keyboard.
 - [x] The app and its notifications speak English or French, from the phone language or the choice in Settings.
 - [x] English is the base language: its texts are the template, and French translates every one of them.
 - [x] The main navigation shows three tabs and a "+" button that opens "Add a card" and "Add several cards".
@@ -102,7 +102,7 @@ When the database is created, the Standard and Intensive presets are inserted an
 - Screen tests show the English interface, the base language. A test that depends on the French translation asks for French explicitly. A test that only goes through a screen reads the labels it taps from the English texts, so that rewording one does not break it.
 
 - The contrast rules are computed with the WCAG formula on the tokens of both themes, so that a change of value that breaks one fails without looking at a screen.
-- The system bars are simulated as a 32 px status bar and a 48 px navigation bar (the three-button one, the tallest) around every tab, page, sheet and onboarding screen. No text or tappable element may overlap them; a list is checked at its top and at the end of its scroll, since it may legitimately pass under the bars in between. A screen or sheet added or redone joins this check. Dialogs do not: Flutter centres them clear of the bars.
+- The system bars are simulated as a 32 px status bar and a 48 px navigation bar (the three-button one, the tallest) around every tab, page, sheet and onboarding screen. No text or tappable element may overlap them, and no list may extend under the navigation bar; the elements of a list are checked at its top and at the end of its scroll. A screen or sheet added or redone joins this check. Dialogs do not: Flutter centres them clear of the bars.
 - A screen test pumps its screen at the size of the mockup screens (390 × 844) and checks its key texts. At each state worth seeing, `expectNoOverflow` lays the screen out again on a small phone (360 × 640) and with text twice as large, and fails on an overflow; `captureShot` writes an image of it to `build/shots/` when the run asks for it (`stack.md` §Commands). No test compares pixels: the images are for looking at the screens and comparing them with the mockup. A screen added or redone gets a screen test that calls both.
 - The shell is covered by screen tests in light and dark theme. The Settings tab is covered in English and in French, in light and dark theme, and each category is opened from it; the version and the browser are replaced by an in-memory fake, so that the tests need no platform plugin.
 - The schema is tested on a real, not mocked, in-memory SQLite database: initial content and cascading deletion rules.

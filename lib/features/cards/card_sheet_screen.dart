@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../application/cards/card_providers.dart';
 import '../../application/groups/group_providers.dart';
@@ -89,30 +88,30 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          children: [
+            _FacesPanel(
+              card: card,
+              side: group?.askedSides.shownSide ?? CardSide.front,
+              backRevealed: _backRevealed,
+              onReveal: () => setState(() => _backRevealed = true),
+            ),
+            const SizedBox(height: 14),
+            CardProgressPanel(
+              card: card,
+              preset: preset,
+              end: end,
+              formatter: formatter,
+              onChangeStep: () =>
+                  _changeStep(card, preset, end, formatter, dailySlot),
+            ),
+            const SizedBox(height: 28),
+            LastAnswers(cardId: card.id, formatter: formatter),
+          ],
         ),
-        children: [
-          _FacesPanel(
-            card: card,
-            side: group?.askedSides.shownSide ?? CardSide.front,
-            backRevealed: _backRevealed,
-            onReveal: () => setState(() => _backRevealed = true),
-          ),
-          const SizedBox(height: 14),
-          CardProgressPanel(
-            card: card,
-            preset: preset,
-            end: end,
-            formatter: formatter,
-            onChangeStep: () =>
-                _changeStep(card, preset, end, formatter, dailySlot),
-          ),
-          const SizedBox(height: 28),
-          LastAnswers(cardId: card.id, formatter: formatter),
-        ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,

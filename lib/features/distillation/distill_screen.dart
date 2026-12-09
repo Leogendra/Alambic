@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
 import '../../app/formatting/reminder_settings_labels.dart';
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/count_stepper.dart';
 import '../../app/widgets/panel_row.dart';
@@ -84,41 +83,41 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
           ],
         ),
       ),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        ),
-        children: [
-          if (summary != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                strings.distillIntro(
-                  reminders == null ? '' : strings.scheduleLabel(reminders),
-                ),
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: colors.textSecondary,
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            if (summary != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  strings.distillIntro(
+                    reminders == null ? '' : strings.scheduleLabel(reminders),
+                  ),
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.45,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
-            ),
-          const SizedBox(height: 16),
-          ..._rhythmSection(strings),
-          const SizedBox(height: 16),
-          _prioritizePanel(strings),
-          const SizedBox(height: 16),
-          DistillationPresetSection(groupId: widget.groupId),
-          const SizedBox(height: 16),
-          SequenceEndSection(groupId: widget.groupId),
-          if (widget.isAdjusting) ...[
             const SizedBox(height: 16),
-            _pauseButton(strings, colors, pausedAt),
+            ..._rhythmSection(strings),
+            const SizedBox(height: 16),
+            _prioritizePanel(strings),
+            const SizedBox(height: 16),
+            DistillationPresetSection(groupId: widget.groupId),
+            const SizedBox(height: 16),
+            SequenceEndSection(groupId: widget.groupId),
+            if (widget.isAdjusting) ...[
+              const SizedBox(height: 16),
+              _pauseButton(strings, colors, pausedAt),
+            ],
+            const SizedBox(height: 24),
+            _footer(strings, colors, cards, distillation),
           ],
-          const SizedBox(height: 24),
-          _footer(strings, colors, cards, distillation),
-        ],
+        ),
       ),
     );
   }

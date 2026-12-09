@@ -13,6 +13,7 @@ import '../../application/cards/card_providers.dart';
 import '../../application/distillation/distillation_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/notifications/guard_providers.dart';
+import '../../application/notifications/notification_providers.dart';
 import '../../application/presets/preset_providers.dart';
 import '../../application/time/minute_ticker.dart';
 import '../../domain/cards/flashcard.dart';
@@ -296,9 +297,13 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     );
   }
 
+  /// Asks for notifications first, where needed: without them, no card of
+  /// the distillation would be notified. Refused, it activates all the same,
+  /// the cards staying reviewable in the app.
   Future<void> _activate() async {
     final navigator = Navigator.of(context);
     setState(() => _activating = true);
+    await ref.read(notificationPresenterProvider).requestPermission();
     await ref
         .read(distillationServiceProvider)
         .activate(widget.groupId, _settings);

@@ -19,6 +19,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Fixed
 
+- "Start distilling" now asks for notifications when they are not allowed. Before, a user who skipped that step during the welcome screens never received the cards of a distillation.
 - "Correct", "Again" and a typed answer now update the notification in place. Before, it closed and came back on top of the drawer to show the next review. In a chain, the next card is shown once and keeps the face it asks.
 
 ## [1.2.0] - 2026-12-07

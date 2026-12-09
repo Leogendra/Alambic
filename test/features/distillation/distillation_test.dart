@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
@@ -16,6 +17,7 @@ import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/home/home_screen.dart';
 import 'package:alambic/features/presets/preset_editor_screen.dart';
 
+import '../../support/fake_notifications.dart';
 import '../../support/fixed_clock.dart';
 import '../../support/screen_harness.dart';
 import '../../support/sample_data.dart';
@@ -264,12 +266,17 @@ void main() {
     );
   });
 
-  testScreen('activates the distillation from the screen', (tester) async {
+  testScreen('activates the distillation from the screen, after asking for '
+      'notifications', (tester) async {
     await seed(tester, activate: false);
+    final presenter = FakePresenter();
     await pumpScreen(
       tester,
       DistillScreen(groupId: japaneseId),
-      overrides: screenOverrides(database, sampleNow),
+      overrides: [
+        ...screenOverrides(database, sampleNow),
+        notificationPresenterProvider.overrideWithValue(presenter),
+      ],
     );
     await tester.tap(find.byTooltip(l10n.distillMoreCards));
     await tester.pumpAndSettle();
@@ -280,11 +287,36 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.distillActivate));
     await tester.pumpAndSettle();
+    expect(presenter.notificationPermissionRequests, 1);
     final distillations = await tester.runAsync(
       () => DistillationRepository(database).getAll(),
     );
     expect(distillations!.single.groupId, japaneseId);
     expect(distillations.single.cardsPerBatch, 2);
+    expect(find.byType(DistillScreen), findsNothing);
+  });
+
+  testScreen('notifications refused, activates the distillation all the '
+      'same', (tester) async {
+    await seed(tester, activate: false);
+    final presenter = FakePresenter()..notificationsAllowed = false;
+    await pumpScreen(
+      tester,
+      DistillScreen(groupId: japaneseId),
+      overrides: [
+        ...screenOverrides(database, sampleNow),
+        notificationPresenterProvider.overrideWithValue(presenter),
+      ],
+    );
+    await tester.scrollUntilVisible(find.text(l10n.distillActivate), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.distillActivate));
+    await tester.pumpAndSettle();
+    expect(presenter.notificationPermissionRequests, 1);
+    final distillations = await tester.runAsync(
+      () => DistillationRepository(database).getAll(),
+    );
+    expect(distillations!.single.groupId, japaneseId);
     expect(find.byType(DistillScreen), findsNothing);
   });
 

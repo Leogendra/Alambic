@@ -25,6 +25,9 @@ class InterfaceSettingsController extends Notifier<InterfaceSettings> {
   Future<void> setTheme(ThemeChoice theme) =>
       _update(state.copyWith(theme: theme));
 
+  Future<void> setAmoledBlack(bool amoledBlack) =>
+      _update(state.copyWith(amoledBlack: amoledBlack));
+
   Future<void> _update(InterfaceSettings settings) async {
     state = settings;
     await ref.read(interfaceSettingsStoreProvider).save(settings);

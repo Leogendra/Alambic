@@ -12,6 +12,9 @@ abstract final class AlambicTheme {
 
   static ThemeData dark() => _build(Brightness.dark, AlambicColors.dark);
 
+  /// The dark theme on a pure black page, for OLED screens.
+  static ThemeData black() => _build(Brightness.dark, AlambicColors.black);
+
   /// The app draws edge to edge: both system bars are transparent, their
   /// icons dark on the light theme and light on the dark one.
   static SystemUiOverlayStyle systemOverlayStyle(Brightness brightness) {

@@ -60,6 +60,26 @@ class AlambicColors extends ThemeExtension<AlambicColors> {
     againForeground: Color(0xFFFDBA74),
   );
 
+  /// The dark theme on a pure black page, which an OLED screen leaves off.
+  /// Only [background] differs from [dark].
+  static const AlambicColors black = AlambicColors(
+    background: Color(0xFF000000),
+    surface: Color(0xFF1B1D24),
+    surfaceRaised: Color(0xFF30333D),
+    well: Color(0xFF0E0F13),
+    border: Color(0xFF30333C),
+    divider: Color(0xFF262930),
+    textPrimary: Color(0xFFF5F5F7),
+    textSecondary: Color(0xFFA4A7B0),
+    textTertiary: Color(0xFFD5D7DD),
+    accent: Color(0xFF2E6BF0),
+    onAccent: Color(0xFFFFFFFF),
+    accentText: Color(0xFF8EA6FF),
+    accentTint: Color(0xFF1A2A5C),
+    againBackground: Color(0xFF4A2710),
+    againForeground: Color(0xFFFDBA74),
+  );
+
   /// Background of the pages.
   final Color background;
 

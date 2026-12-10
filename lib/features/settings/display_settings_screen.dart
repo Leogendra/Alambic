@@ -57,6 +57,16 @@ class DisplaySettingsScreen extends ConsumerWidget {
                 }
               },
             ),
+            // The light theme has no black variant: the choice is kept, and
+            // shown again with the dark theme.
+            if (settings.theme != ThemeChoice.light)
+              PanelRow(
+                title: strings.settingsAmoledBlack,
+                trailing: Switch(
+                  value: settings.amoledBlack,
+                  onChanged: controller.setAmoledBlack,
+                ),
+              ),
           ],
         ),
       ],

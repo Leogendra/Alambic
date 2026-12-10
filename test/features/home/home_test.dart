@@ -46,13 +46,18 @@ void main() {
     });
   }
 
-  for (final brightness in Brightness.values) {
-    testScreen('home in ${brightness.name} theme', (tester) async {
+  for (final (name, brightness, amoledBlack) in [
+    ('light', Brightness.light, false),
+    ('dark', Brightness.dark, false),
+    ('black', Brightness.dark, true),
+  ]) {
+    testScreen('home in $name theme', (tester) async {
       await seed(tester);
       await pumpScreen(
         tester,
         const Scaffold(body: SafeArea(child: HomeScreen())),
         brightness: brightness,
+        amoledBlack: amoledBlack,
         overrides: screenOverrides(database, renderAt),
       );
       expect(find.text('Japanese 1'), findsNWidgets(2));
@@ -60,11 +65,7 @@ void main() {
       expect(find.text('TODAY'), findsOneWidget);
       // The global pause is started from Settings, not from Home.
       expect(find.byIcon(Icons.pause), findsNothing);
-      await captureShot(
-        tester,
-        find.byType(HomeScreen),
-        'home_${brightness.name}',
-      );
+      await captureShot(tester, find.byType(HomeScreen), 'home_$name');
       await expectNoOverflow(tester);
     });
   }

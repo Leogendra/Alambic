@@ -120,6 +120,7 @@ void main() {
   for (final (themeName, colors) in [
     ('light', AlambicColors.light),
     ('dark', AlambicColors.dark),
+    ('black', AlambicColors.black),
   ]) {
     group('$themeName theme', () {
       for (final rule in rules) {

@@ -884,5 +884,9 @@
   },
   "themeSystem": "Same as the phone",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "settingsAmoledBlack": "AMOLED black",
+  "@settingsAmoledBlack": {
+    "description": "Switch that turns the background of the dark theme pure black, for OLED screens."
+  }
 }

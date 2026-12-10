@@ -9,6 +9,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.
 - "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped reminder for every group.
 - "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.
+- "AMOLED black", in Settings › Display, puts the dark theme on a pure black background, for OLED screens. It is off by default.
 
 ### Changed
 

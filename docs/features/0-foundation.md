@@ -25,6 +25,8 @@ The tokens form a few steps of depth:
 
 The tokens must keep WCAG contrast ratios: 7:1 for primary text on every background, 4.5:1 for secondary and accent text and for the text of a filled button, 3:1 for the filled accent on a surface, 1.15:1 between a surface and the page, 1.3:1 for a border on its surface and 1.4:1 for a selected segment on its track. The values of the tokens may move as long as these ratios hold. In the light theme, a white selected segment can only stand out from a grey track, so `well` is grey there, and input fields, which share it, are grey too. The neutrals of the dark theme are slightly blue, to move away from pure grey.
 
+The dark theme has a black variant, `AlambicColors.black`, for OLED screens, which leave black pixels off. Only `background` differs: the page is pure black, while the surfaces, hollows and borders keep their dark values. The steps of depth therefore hold, and the variant passes the same contrast ratios.
+
 Input fields sit on `well` with a `border` outline, which turns `accentText` when they have the focus. The progress bar of a session lies on the page background, where `well` would vanish, so its track is `border`.
 
 A selected state never rests on its fill alone. The two shared selection components show it twice:
@@ -61,6 +63,7 @@ The Display category of Settings has two choices, applied at once:
 
 - **Language**: the language of the phone (default), English or French. Following the phone means French on a French phone and English for any other language, including the ones the app does not have. The notifications speak the same language as the screens, background tasks included: both go through the same rule. English is the base language: every text is written in English first, and French translates all of them.
 - **Theme**: the setting of the phone (default), light or dark.
+- **AMOLED black**: a switch, off by default, that puts the dark theme on its black page whenever the dark theme applies, including when it follows the phone. It is hidden while the theme is light, where it would have no effect, and keeps its value meanwhile.
 
 These choices are [interface preferences](10-onboarding.md#interface-preferences): they stay on the phone and out of the export. They are read before the first frame, so that the app never opens in the wrong language or theme.
 
@@ -87,6 +90,7 @@ When the database is created, the Standard and Intensive presets are inserted an
 - [x] Dependency versions are pinned exactly in `pubspec.yaml` and `pubspec.lock`.
 - [x] The app follows the light or dark theme of the phone, or the one chosen in Settings, in DM Sans.
 - [x] Both themes keep the contrast ratios of [Theme and contrast](#theme-and-contrast); no component has a shadow.
+- [x] "AMOLED black" turns the page of the dark theme pure black at once, and is offered only while the theme is not light.
 - [x] No text or button shows under the status bar or the navigation bar; a list stops above the navigation bar, and the main button of a page stays above the keyboard.
 - [x] The app and its notifications speak English or French, from the phone language or the choice in Settings.
 - [x] English is the base language: its texts are the template, and French translates every one of them.
@@ -97,11 +101,11 @@ When the database is created, the Standard and Intensive presets are inserted an
 
 ## Test strategy
 
-- The language rule is tested on its own (phone language, unsupported language, choice in Settings), and switching the language and the theme from Settings is driven on the real app widget: from French to English, from English to French, and back to the phone language.
+- The language rule is tested on its own (phone language, unsupported language, choice in Settings), and switching the language and the theme from Settings is driven on the real app widget: from French to English, from English to French, and back to the phone language. The AMOLED black switch is driven there too: shown or hidden with the theme, and the page read back from the theme once it is on.
 - Both ARB files are checked to hold the same texts and the same placeholders.
 - Screen tests show the English interface, the base language. A test that depends on the French translation asks for French explicitly. A test that only goes through a screen reads the labels it taps from the English texts, so that rewording one does not break it.
 
-- The contrast rules are computed with the WCAG formula on the tokens of both themes, so that a change of value that breaks one fails without looking at a screen.
+- The contrast rules are computed with the WCAG formula on the tokens of both themes and of the black variant, so that a change of value that breaks one fails without looking at a screen.
 - The system bars are simulated as a 32 px status bar and a 48 px navigation bar (the three-button one, the tallest) around every tab, page, sheet and onboarding screen. No text or tappable element may overlap them, and no list may extend under the navigation bar; the elements of a list are checked at its top and at the end of its scroll. A screen or sheet added or redone joins this check. Dialogs do not: Flutter centres them clear of the bars.
 - A screen test pumps its screen at the size of the mockup screens (390 × 844) and checks its key texts. At each state worth seeing, `expectNoOverflow` lays the screen out again on a small phone (360 × 640) and with text twice as large, and fails on an overflow; `captureShot` writes an image of it to `build/shots/` when the run asks for it (`stack.md` §Commands). No test compares pixels: the images are for looking at the screens and comparing them with the mockup. A screen added or redone gets a screen test that calls both.
 - The shell is covered by screen tests in light and dark theme. The Settings tab is covered in English and in French, in light and dark theme, and each category is opened from it; the version and the browser are replaced by an in-memory fake, so that the tests need no platform plugin.

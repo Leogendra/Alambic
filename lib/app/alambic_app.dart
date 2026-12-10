@@ -21,7 +21,9 @@ class AlambicApp extends ConsumerWidget {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AlambicTheme.light(),
-      darkTheme: AlambicTheme.dark(),
+      darkTheme: settings.amoledBlack
+          ? AlambicTheme.black()
+          : AlambicTheme.dark(),
       themeMode: switch (settings.theme) {
         ThemeChoice.system => ThemeMode.system,
         ThemeChoice.light => ThemeMode.light,

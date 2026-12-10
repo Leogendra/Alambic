@@ -1,0 +1,47 @@
+Afghanistan;Kabul
+Armenia;Yerevan
+Azerbaijan;Baku
+Bahrain;Manama
+Bangladesh;Dhaka
+Bhutan;Thimphu
+Brunei;Bandar Seri Begawan
+Cambodia;Phnom Penh
+China;Beijing
+Cyprus;Nicosia
+Georgia;Tbilisi
+India;New Delhi
+Indonesia;Jakarta
+Iran;Tehran
+Iraq;Baghdad
+Israel;Jerusalem
+Japan;Tokyo
+Jordan;Amman
+Kazakhstan;Astana
+Kuwait;Kuwait City
+Kyrgyzstan;Bishkek
+Laos;Vientiane
+Lebanon;Beirut
+Malaysia;Kuala Lumpur
+Maldives;Malé
+Mongolia;Ulan Bator
+Myanmar;Naypyidaw
+Nepal;Kathmandu
+North Korea;Pyongyang
+Oman;Muscat
+Pakistan;Islamabad
+Philippines;Manila
+Qatar;Doha
+Saudi Arabia;Riyadh
+Singapore;Singapore
+South Korea;Seoul
+Sri Lanka;Colombo
+Syria;Damascus
+Tajikistan;Dushanbe
+Thailand;Bangkok
+Timor-Leste;Dili
+Türkiye;Ankara
+Turkmenistan;Ashgabat
+United Arab Emirates;Abu Dhabi
+Uzbekistan;Tashkent
+Vietnam;Hanoi
+Yemen;Sana'a

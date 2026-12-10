@@ -1,0 +1,35 @@
+Antigua-et-Barbuda;Saint John's
+Argentine;Buenos Aires
+Bahamas;Nassau
+Barbade;Bridgetown
+Bélize;Belmopan
+Bolivie;Sucre / La Paz
+Brésil;Brasilia
+Canada;Ottawa
+Chili;Santiago
+Colombie;Bogota
+Costa Rica;San José
+Cuba;La Havane
+Dominique;Roseau
+Équateur;Quito
+États-Unis;Washington
+Grenade;Saint-Georges
+Guatémala;Guatémala
+Guyana;Georgetown
+Haïti;Port-au-Prince
+Honduras;Tégucigalpa
+Jamaïque;Kingston
+Mexique;Mexico
+Nicaragua;Managua
+Panama;Panama
+Paraguay;Assomption (Asuncion)
+Pérou;Lima
+République dominicaine;Saint-Domingue
+Saint-Christophe-et-Niévès;Basseterre
+Saint-Vincent-et-les-Grenadines;Kingstown
+Sainte-Lucie;Castries
+Salvador;San Salvador
+Suriname;Paramaribo
+Trinité-et-Tobago;Port-d'Espagne (Port of Spain)
+Uruguay;Montévidéo
+Vénézuéla;Caracas

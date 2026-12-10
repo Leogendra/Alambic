@@ -32,6 +32,14 @@ Option of a group (`CardGroup.askedSides`; "Asked side") that decides the [asked
 
 A flat list of cards sharing a [preset](#preset) (`CardGroup`), with its [distillation](#distillation), its [asked sides](#asked-sides), its end of sequence ([remanence](#remanence) or [acquired](#acquired)) and its [typed answer](#typed-answer) option. Every card is in a group.
 
+### Sample theme
+
+A set of example cards shipped with the app, such as the capitals (`SampleTheme`). It is split into parts, such as the regions of the world, each written once per language, and its whole gathers every part. Whole or part, it is offered as a variant (`SampleVariant`).
+
+### Sample group
+
+A group created from the cards of a [sample theme](#sample-theme) rather than typed by the user ("From an example"), from three choices: its theme, its variant and the language of its cards (`SampleEdition`). Once created, it is an ordinary group.
+
 ### Preset
 
 The rhythm of the reviews (`Preset`): interval sequence and behaviour on failure. It says nothing of when in the day nor how a card is notified: that is the [schedule](#schedule) of the app. A group follows a whole preset, the global one at its creation; a card follows its group.

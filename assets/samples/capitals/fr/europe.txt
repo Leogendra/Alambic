@@ -1,0 +1,45 @@
+Albanie;Tirana
+Allemagne;Berlin
+Andorre;Andorre-la-Vieille
+Autriche;Vienne
+Belgique;Bruxelles
+Biélorussie;Minsk
+Bosnie-Herzégovine;Sarajevo
+Bulgarie;Sofia
+Croatie;Zagreb
+Danemark;Copenhague
+Espagne;Madrid
+Estonie;Tallinn
+Finlande;Helsinki
+France;Paris
+Grèce;Athènes
+Hongrie;Budapest
+Irlande;Dublin
+Islande;Reykjavik
+Italie;Rome
+Kosovo;Pristina
+Lettonie;Riga
+Liechtenstein;Vaduz
+Lituanie;Vilnius
+Luxembourg;Luxembourg
+Macédoine du Nord;Skopje
+Malte;La Valette
+Moldavie;Chisinau
+Monaco;Monaco
+Monténégro;Podgorica
+Norvège;Oslo
+Pays-Bas;Amsterdam
+Pologne;Varsovie
+Portugal;Lisbonne
+Roumanie;Bucarest
+Royaume-Uni;Londres
+Russie;Moscou
+Saint-Marin;Saint-Marin
+Serbie;Belgrade
+Slovaquie;Bratislava
+Slovénie;Ljubljana
+Suède;Stockholm
+Suisse;Berne
+Tchéquie;Prague
+Ukraine;Kiev
+Vatican;Vatican City

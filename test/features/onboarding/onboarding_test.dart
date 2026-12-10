@@ -136,12 +136,12 @@ void main() {
     expect(presenter.notificationPermissionRequests, 1);
     expect(alarms.permissionRequests, 1);
 
-    expect(find.text('Capitals'), findsOneWidget);
+    expect(find.text('Capitals · World'), findsOneWidget);
     expect(find.text('197 cards'), findsOneWidget);
     expect(find.text(l10n.onboardingSampleBody(197)), findsOneWidget);
     await finishWith(tester, l10n.onboardingGetStarted);
 
-    expect(await groupNames(tester), ['Capitals']);
+    expect(await groupNames(tester), ['Capitals · World']);
     final cards = await tester.runAsync(
       () => CardRepository(database).getAll(),
     );
@@ -235,7 +235,7 @@ void main() {
     await tapAndSettle(tester, find.text('Autoriser les notifications'));
     await finishWith(tester, 'Ouvrir le groupe');
 
-    expect(await groupNames(tester), ['Capitales']);
+    expect(await groupNames(tester), ['Capitales · Monde']);
     final cards = await tester.runAsync(
       () => CardRepository(database).getAll(),
     );
@@ -270,13 +270,13 @@ void main() {
       () => SampleServices(
         database,
         FixedClock(sampleNow),
-      ).groups.create('Capitals'),
+      ).groups.create('Capitals · World'),
     ))!;
     await pumpApp(tester);
     await reachSampleGroup(tester);
     await finishWith(tester, l10n.onboardingGetStarted);
 
-    expect(await groupNames(tester), ['Capitals']);
+    expect(await groupNames(tester), ['Capitals · World']);
     final cards = await tester.runAsync(
       () => CardRepository(database).getAll(),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/samples/sample_group.dart';
+import '../../data/samples/sample_edition.dart';
 import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../cards/card_providers.dart';
 import 'group_providers.dart';
@@ -10,7 +10,7 @@ final sampleGroupServiceProvider = Provider(
   (ref) => SampleGroupService(
     groups: ref.watch(groupServiceProvider),
     cards: ref.watch(cardServiceProvider),
-    loadCards: (edition) => edition.sample.load(edition.languageCode),
+    loadPart: (theme, part, languageCode) => theme.load(part, languageCode),
   ),
 );
 

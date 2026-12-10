@@ -1,0 +1,54 @@
+Afrique du Sud;Prétoria / Le Cap / Bloemfontein
+Algérie;Alger
+Angola;Luanda
+Bénin;Porto-Novo
+Botswana;Gaborone
+Burkina;Ouagadougou
+Burundi;Gitega
+Cameroun;Yaoundé
+Cap-Vert;Praia
+Centrafrique;Bangui
+Comores;Moroni
+Congo;Brazzaville
+Côte d'Ivoire;Yamoussoukro
+Djibouti;Djibouti
+Égypte;Le Caire
+Érythrée;Asmara
+Eswatini;Mbabané
+Éthiopie;Addis Abeba
+Gabon;Libreville
+Gambie;Banjul
+Ghana;Accra
+Guinée;Conakry
+Guinée équatoriale;Malabo
+Guinée-Bissao;Bissao
+Kénya;Nairobi
+Lésotho;Maséru
+Libéria;Monrovia
+Libye;Tripoli
+Madagascar;Antananarivo (Tananarive)
+Malawi;Lilongwé
+Mali;Bamako
+Maroc;Rabat
+Maurice;Port-Louis
+Mauritanie;Nouakchott
+Mozambique;Maputo
+Namibie;Windhoek
+Niger;Niamey
+Nigéria;Abuja
+Ouganda;Kampala
+République démocratique du Congo;Kinshasa
+Rwanda;Kigali
+Sao Tomé-et-Principe;Sao Tomé
+Sénégal;Dakar
+Seychelles;Victoria
+Sierra Leone;Freetown
+Somalie;Mogadiscio
+Soudan;Khartoum
+Soudan du Sud;Djouba
+Tanzanie;Dodoma
+Tchad;Ndjamena
+Togo;Lomé
+Tunisie;Tunis
+Zambie;Lusaka
+Zimbabwé;Hararé

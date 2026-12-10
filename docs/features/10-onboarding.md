@@ -1,6 +1,6 @@
 # Feature 10 — Onboarding
 
-Status: implemented (2026-12-07)
+Status: implemented (2026-12-11)
 
 ## Goal
 
@@ -25,16 +25,9 @@ The four screens follow each other with a button at the bottom, under a row of d
 
 ### Sample group
 
-A sample group is a group of example cards shipped with the app. There is one so far, the capitals of the world: 197 cards, the country on the front and its capital on the back ("Afghanistan" → "Kabul"), all [pending](../lexicon.md#pending) in alphabetical order of the country. It exists in English and in French: "Capitals" with English country names, "Capitales" with French ones. A sample group follows the global preset of the moment, its back is off and it does not distill.
+The onboarding presents and creates one [sample group](../lexicon.md#sample-group) ([Feature 11](11-sample-groups.md)): the capitals of the world, 197 cards, the country on the front and its capital on the back ("Afghanistan" → "Kabul"), in the language of the app at that moment, "Capitals · World" in English and "Capitales · Monde" in French. A later change of language does not translate them.
 
-Two places create one:
-
-- "Get started" at the end of the onboarding, which creates the capitals in the language of the app at that moment. A later change of language does not translate them. "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion.
-- "New" in the Groups tab, which offers every sample group in each of its languages, whatever the language of the app ([Feature 4](4-groups.md#groups-tab)). This is how a user gets a sample group back after deleting it, or gets it in another language.
-
-A sample group is named in its own language. When a group already bears that name, it is opened as it is, cards untouched, instead of being created a second time. Once created, it is an ordinary group, which can be renamed or deleted.
-
-The cards of each language are a text file in the app's assets (`assets/samples/capitals_en.txt`, `assets/samples/capitals_fr.txt`), in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). A catalog of the sample groups lists the languages each one is written in. A file is read without the asset cache: it is only needed to show the group or to create it.
+"Get started" creates it, and "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion. "New" in the Groups tab is how a user gets it back after deleting it, or gets it in another language or one region at a time ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). As any creation of a sample group, a group already bearing its name is opened as it is instead of being created a second time.
 
 ### Interface preferences
 
@@ -59,7 +52,6 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 ## Test strategy
 
 - The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, the sample group created with the group page opened, skip from the first and the last screen creating no group, back, the French name, no new group at a later launch after its deletion, and the preference saved at the end.
-- The sample group's cards and what its creation stores (order, pending, preset, back, no distillation) are tested on the service, over the asset files themselves, every language of the catalog included.
 - The time given to the presets is tested on the preset service: fixed-time presets move, time-range presets do not.
 - Each screen is covered by a screen test with a capture in English, the first one in dark theme too and the reminders screen in French too.
 - The Android notification itself is not covered by a test: it is checked on a device.
@@ -68,8 +60,6 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 
 - `lib/features/onboarding/` — the four screens and their shared layout.
 - `lib/application/onboarding/` — the group to open once the tabs show.
-- `lib/application/groups/sample_group_service.dart` — the creation of a sample group, shared with the Groups tab.
-- `lib/data/samples/` and `assets/samples/` — the catalog of the sample groups and their cards.
 - `lib/data/preferences/` — interface preferences and their shared_preferences store.
 - `lib/application/preferences/` — the notifier holding the preferences, and its providers.
 - `lib/app/alambic_app.dart` — chooses between the welcome screens and the tabs.

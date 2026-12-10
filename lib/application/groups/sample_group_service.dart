@@ -1,6 +1,9 @@
-import '../../data/samples/sample_group.dart';
+import '../../data/samples/sample_edition.dart';
+import '../../data/samples/sample_theme.dart';
+import '../../data/samples/sample_variant.dart';
 import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../domain/cards/bulk/bulk_card_parser.dart';
+import '../../domain/text/folded_text.dart';
 import '../cards/card_draft.dart';
 import '../cards/card_service.dart';
 import 'group_service.dart';
@@ -12,21 +15,38 @@ class SampleGroupService {
   const SampleGroupService({
     required this._groups,
     required this._cards,
-    required this._loadCards,
+    required this._loadPart,
   });
 
   final GroupService _groups;
   final CardService _cards;
 
-  /// The text of the cards of an edition, one `front;back` line per card.
-  final Future<String> Function(SampleEdition edition) _loadCards;
+  /// The text of the cards of a part of a theme in a language, one
+  /// `front;back` line per card.
+  final Future<String> Function(
+    SampleTheme theme,
+    SampleVariant part,
+    String languageCode,
+  )
+  _loadPart;
 
-  /// The cards of [edition], in their queue order.
-  Future<List<BulkCardDraft>> cards(SampleEdition edition) async =>
-      BulkCardParser.parse(
-        await _loadCards(edition),
-        BulkCardParser.defaultSeparator,
-      ).drafts;
+  /// The cards of [edition], in their queue order: the cards of each of its
+  /// parts, sorted by their front when its theme is alphabetical.
+  Future<List<BulkCardDraft>> cards(SampleEdition edition) async {
+    final theme = edition.theme;
+    final texts = await Future.wait([
+      for (final part in theme.partsOf(edition.variant))
+        _loadPart(theme, part, edition.languageCode),
+    ]);
+    final drafts = [
+      for (final text in texts)
+        ...BulkCardParser.parse(text, BulkCardParser.defaultSeparator).drafts,
+    ];
+    if (theme.isAlphabetical) {
+      drafts.sort((a, b) => FoldedText.compare(a.front, b.front));
+    }
+    return drafts;
+  }
 
   /// Creates the group [name] with the cards of [edition], pending in their
   /// order; it follows the global preset, without the back nor a

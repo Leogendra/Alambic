@@ -128,11 +128,6 @@ void main() {
       );
       await tester.tap(find.text(l10n.commonNew));
       await tester.pumpAndSettle();
-      // The sample cards are read from the assets.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
     }
 
     Finder inDialog(String text) => find.descendant(
@@ -140,9 +135,37 @@ void main() {
       matching: find.text(text),
     );
 
-    /// Touches [text] in the dialog and waits for the group page it opens.
-    Future<void> pickSample(WidgetTester tester, String text) async {
-      await tester.tap(inDialog(text));
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(text, findRichText: true),
+    );
+
+    /// The sample cards are read from the assets.
+    Future<void> waitForSampleCards(WidgetTester tester) async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens the sheet of the capitals, from "New".
+    Future<void> openCapitals(WidgetTester tester) async {
+      await openNew(tester);
+      await tester.tap(inDialog('Capitals'));
+      await tester.pumpAndSettle();
+      await waitForSampleCards(tester);
+    }
+
+    /// Touches [text] in the sheet.
+    Future<void> tapInSheet(WidgetTester tester, String text) async {
+      await tester.ensureVisible(inSheet(text));
+      await tester.tap(inSheet(text));
+      await tester.pumpAndSettle();
+    }
+
+    /// Touches "Create the group" and waits for the group page it opens.
+    Future<void> createFromSheet(WidgetTester tester) async {
+      await tapInSheet(tester, l10n.sampleSheetCreate);
       for (
         var wait = 0;
         wait < 100 && find.byType(GroupDetailScreen).evaluate().isEmpty;
@@ -163,15 +186,13 @@ void main() {
       return {for (final group in groups!) group.name: group.id};
     }
 
-    testScreen('offers an empty group or a sample group in every language', (
+    testScreen('offers an empty group or a theme of sample groups', (
       tester,
     ) async {
       await openNew(tester);
       expect(inDialog(l10n.newGroupEmpty), findsOneWidget);
       expect(inDialog('Capitals'), findsOneWidget);
-      expect(inDialog('English · 197 cards'), findsOneWidget);
-      expect(inDialog('Capitales'), findsOneWidget);
-      expect(inDialog('Français · 197 cards'), findsOneWidget);
+      expect(inDialog(l10n.newGroupSampleDetail), findsOneWidget);
       await captureShot(tester, find.byType(SimpleDialog), 'groups_new');
       await expectNoOverflow(tester);
     });
@@ -188,19 +209,50 @@ void main() {
       expect((await groupIds(tester)).keys, contains('History'));
     });
 
-    testScreen('a sample group in another language than the app is created '
-        'in its language, then opened', (tester) async {
-      await openNew(tester);
-      await pickSample(tester, 'Capitales');
+    testScreen('a theme opens on the whole world, in the language of the '
+        'app', (tester) async {
+      await openCapitals(tester);
+      expect(inSheet('Capitals · World'), findsOneWidget);
+      expect(inSheet('197 cards'), findsOneWidget);
+      expect(inSheet('Afghanistan  →  Kabul'), findsOneWidget);
+      for (final region in [
+        'World',
+        'Africa',
+        'Americas',
+        'Asia',
+        'Europe',
+        'Oceania',
+      ]) {
+        expect(inSheet(region), findsOneWidget);
+      }
+      await captureShot(tester, find.byType(BottomSheet), 'groups_new_sample');
+      await expectNoOverflow(tester);
+    });
 
-      final groupId = (await groupIds(tester))['Capitales'];
+    testScreen('a region in another language than the app is created in its '
+        'language, then opened', (tester) async {
+      await openCapitals(tester);
+      await tapInSheet(tester, 'Europe');
+      await tapInSheet(tester, 'Français');
+      await waitForSampleCards(tester);
+      expect(inSheet('Capitales · Europe'), findsOneWidget);
+      expect(inSheet('45 cards'), findsOneWidget);
+      expect(inSheet('Albanie  →  Tirana'), findsOneWidget);
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_new_sample_region',
+      );
+      await createFromSheet(tester);
+
+      final groupId = (await groupIds(tester))['Capitales · Europe'];
       expect(groupId, isNotNull);
       final cards = await tester.runAsync(
         () => CardRepository(database).getCardsOfGroup(groupId!),
       );
-      expect(cards, hasLength(197));
+      expect(cards, hasLength(45));
       expect(cards!.every((card) => card.isPending), isTrue);
-      expect(cards.map((card) => card.backText), contains('Kaboul'));
+      expect(cards.map((card) => card.backText), contains('Bruxelles'));
       expect(
         tester
             .widget<GroupDetailScreen>(find.byType(GroupDetailScreen))
@@ -211,22 +263,26 @@ void main() {
 
     testScreen('a sample group already named so is opened, not created '
         'again', (tester) async {
-      await openNew(tester);
-      await pickSample(tester, 'Capitals');
+      await openCapitals(tester);
+      final existingId = await tester.runAsync(
+        () => samples.groups.create('Capitals · World'),
+      );
+      await createFromSheet(tester);
 
       expect(
-        (await groupIds(tester)).keys.where((name) => name == 'Capitals'),
+        (await groupIds(tester)).keys
+            .where((name) => name == 'Capitals · World'),
         hasLength(1),
       );
       final cards = await tester.runAsync(
-        () => CardRepository(database).getCardsOfGroup(capitalsId),
+        () => CardRepository(database).getCardsOfGroup(existingId!),
       );
-      expect(cards, hasLength(4));
+      expect(cards, isEmpty);
       expect(
         tester
             .widget<GroupDetailScreen>(find.byType(GroupDetailScreen))
             .groupId,
-        capitalsId,
+        existingId,
       );
     });
   });

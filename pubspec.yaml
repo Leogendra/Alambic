@@ -42,8 +42,8 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/samples/capitals_en.txt
-    - assets/samples/capitals_fr.txt
+    - assets/samples/capitals/en/
+    - assets/samples/capitals/fr/
   fonts:
     - family: DM Sans
       fonts:

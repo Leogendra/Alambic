@@ -7,7 +7,8 @@ import '../../app/theme/alambic_theme.dart';
 import '../../application/groups/sample_group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
-import '../../data/samples/sample_group.dart';
+import '../../data/samples/sample_edition.dart';
+import '../../data/samples/sample_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'distillation_page.dart';
 import 'permissions_page.dart';
@@ -26,8 +27,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
   static const int pageCount = 4;
 
-  /// The sample group the onboarding presents and creates.
-  static const SampleGroup sample = SampleGroup.capitals;
+  /// The theme of the sample group the onboarding presents and creates: its
+  /// whole.
+  static const SampleTheme sampleTheme = SampleTheme.capitals;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -43,7 +45,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   /// The sample group in the language of the app.
   SampleEdition get _edition => (
-    sample: OnboardingScreen.sample,
+    theme: OnboardingScreen.sampleTheme,
+    variant: OnboardingScreen.sampleTheme.whole,
     languageCode: Localizations.localeOf(context).languageCode,
   );
 

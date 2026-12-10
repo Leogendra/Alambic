@@ -1,0 +1,16 @@
+Australia;Canberra
+Cook Islands;Avarua
+Fiji;Suva
+Kiribati;South Tarawa
+Marshall Islands;Majuro
+Micronesia;Palikir
+Nauru;Yaren
+New Zealand;Wellington
+Niue;Alofi
+Palau;Ngerulmud
+Papua New Guinea;Port Moresby
+Samoa;Apia
+Solomon Islands;Honiara
+Tonga;Nuku'alofa
+Tuvalu;Funafuti
+Vanuatu;Port Vila

@@ -1,6 +1,6 @@
 # Feature 10 — Onboarding
 
-Status: implemented (2026-12-11)
+Status: implemented (2026-12-12)
 
 ## Goal
 
@@ -20,7 +20,7 @@ The three screens follow each other with a button at the bottom, under a row of 
 
    The button of the screen, "Allow notifications", asks for the notification permission (the Android 13 dialog), then opens the system page of exact alarms when they are refused, and ends the onboarding without waiting for the user to come back from it. Both can be refused: the app still works, with Settings offering both again ([Feature 7](7-notifications.md#exact-alarms-restarts-and-permissions)).
 
-"Allow notifications" on the last screen marks the onboarding as done and opens the tabs on Groups, with "New" pointed out: the whole screen is dimmed but "New", framed in the accent colour, with "Tap New to create your first group: an empty one, or one from the templates." under it. Touching "New" opens its usual choice, an empty group or a template ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). Touching anywhere else, or going back, only lifts the dimming. It shows once: it is held in memory by a notifier (`newGroupTourProvider`), which the Groups tab clears when it shows it, so an app closed before it is gone does not show it again. "Skip" on any screen marks the onboarding as done and leaves the user on Home, without "New" pointed out and without asking the permissions when they were not reached. The onboarding creates no group.
+"Allow notifications" on the last screen marks the onboarding as done and opens the tabs on Groups, with "New" pointed out: the whole screen is lightly dimmed but "New", framed in the accent colour, with "Tap New to create your first group: an empty one, or one from the templates." under it. It arrives in motion, so that the dimming reads as laid over the tab rather than as part of its layout. The tab first shows undimmed for a quarter of a second. Then the dimming comes in while the frame closes onto "New" from twice its size, and the message rises under it. Until the user touches the screen, a ring goes out of the frame every 1.6 seconds, to show that "New" waits for a touch. When the system asks for no animation, the dimming only fades in, and nothing moves. Touching "New" opens its usual choice, an empty group or a template ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). Touching anywhere else, or going back, only lifts the dimming. It shows once: it is held in memory by a notifier (`newGroupTourProvider`), which the Groups tab clears when it shows it, so an app closed before it is gone does not show it again. "Skip" on any screen marks the onboarding as done and leaves the user on Home, without "New" pointed out and without asking the permissions when they were not reached. The onboarding creates no group.
 
 ### Sample group
 
@@ -41,12 +41,14 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 - [x] The third screen asks for notifications, then for exact alarms only while they are refused, with a single button, and sets the fixed time of the app's schedule.
 - [x] "Test notification" shows at once a card notification tied to no card, after asking for notifications; refused, it shows nothing.
 - [x] The onboarding creates no group. Going through it opens the Groups tab with "New" pointed out, once; touching "New" opens its choice, touching elsewhere only lifts the dimming. "Skip", from any screen, opens Home without it.
+- [x] "New" pointed out arrives after a pause, its frame closing onto it, then rings until the screen is touched. With animations disabled by the system, it only fades in.
 - [x] "Back" returns to the previous screen, from the second one on.
 - [x] The notification permission is not asked at launch anymore.
 
 ## Test strategy
 
 - The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, no group created and "New" pointed out at the end, touched or dismissed, skip from the first and the last screen opening Home, back, and the preference saved at the end.
+- The pointer is also tested alone, over a plain screen: the message hidden during the pause then shown, the ring still going after its arrival and stopped once touched, the result of a touch on and off the target, and nothing moving when the system asks for no animation. The path through the app waits a fixed time for the pointer to arrive, since its ring never lets the screen settle.
 - The time given to the presets is tested on the preset service: fixed-time presets move, time-range presets do not.
 - Each screen, and "New" pointed out, is covered by a screen test with a capture in English, the first one in dark theme too and the reminders screen in French too.
 - The Android notification itself is not covered by a test: it is checked on a device.
@@ -55,7 +57,7 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 
 - `lib/features/onboarding/` — the three screens and their shared layout.
 - `lib/application/onboarding/` — whether the Groups tab points out "New" once the tabs show.
-- `lib/app/widgets/spotlight_route.dart` — the dimming around "New".
+- `lib/app/widgets/spotlight_route.dart` — the dimming around "New", its arrival and its ring.
 - `lib/data/preferences/` — interface preferences and their shared_preferences store.
 - `lib/application/preferences/` — the notifier holding the preferences, and its providers.
 - `lib/app/alambic_app.dart` — chooses between the welcome screens and the tabs.

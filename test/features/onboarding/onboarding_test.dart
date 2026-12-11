@@ -96,7 +96,9 @@ void main() {
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
   }
 
-  /// Ends the onboarding with [button], once the group is stored.
+  /// Ends the onboarding with [button], once the preference is saved. "New",
+  /// pointed out, rings until touched: the tabs never settle, so this waits
+  /// for the pointer to have arrived.
   Future<void> finishWith(WidgetTester tester, String button) async {
     await tester.tap(find.text(button));
     for (var wait = 0; wait < 100 && !store.saved.onboardingDone; wait++) {
@@ -105,7 +107,9 @@ void main() {
       );
       await tester.pump();
     }
-    await tester.pumpAndSettle();
+    for (var frame = 0; frame < 30; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
   }
 
   Future<List<String>> groupNames(WidgetTester tester) async {

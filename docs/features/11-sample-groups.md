@@ -30,7 +30,7 @@ A file is read without the asset cache, since it is only needed to show a group 
 
 - the variants, two by two, World first and selected when the sheet opens;
 - the language of the cards, one segment per language named in itself ("English", "Français"), the language of the app by default, whatever the language picked afterwards;
-- a panel showing the group the choices make: its name, its number of cards and its first three cards ("Afghanistan → Kabul"), updated at each choice;
+- a panel showing the group the choices make: its name, its number of cards and its first three cards ("Afghanistan → Kabul"), updated at each choice. While the cards of a new choice are read, it keeps showing the previous ones, so that the sheet keeps its height;
 - "Create the group", which creates the group with its cards waiting, then opens its page.
 
 ### Name and creation
@@ -45,6 +45,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 - [x] "New" offers one tile per theme; its sheet offers the world and each region, and each language of the theme.
 - [x] The sheet opens on the world, in the language of the app when the theme is written in it, and shows the name of the group, its number of cards and its first three cards, updated at each choice.
+- [x] The sheet keeps its height while the cards of a new choice are read.
 - [x] "Create the group" creates the group "<theme> · <variant>", named in the language of its cards, with its cards pending in alphabetical order, then opens it.
 - [x] A group already bearing that name is opened unchanged, and no group is created.
 - [x] The world capitals gather the five regions: 197 cards, "Afghanistan" first.
@@ -56,7 +57,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 - The alphabetical order, whatever the case and the accents, is tested as pure logic.
 - The catalog is tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, no card twice, the world gathering the regions in alphabetical order, a region read alone, and the countries across two continents.
 - What a creation stores (the order, pending cards, the global preset, no back, no distillation) and a name already taken are tested on the service, over an in-memory database.
-- "New" is driven on the tab, read back from the database: the theme offered (captured), the sheet opened on the world in the language of the app (captured), a region in another language than the app created and opened (captured), and a name already taken opened unchanged.
+- "New" is driven on the tab, read back from the database: the theme offered (captured), the sheet opened on the world in the language of the app (captured), its height kept while a region is read, a region in another language than the app created and opened (captured), and a name already taken opened unchanged.
 
 ## File mapping
 

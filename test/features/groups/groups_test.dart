@@ -229,6 +229,20 @@ void main() {
       await expectNoOverflow(tester);
     });
 
+    testScreen('the sheet keeps its height while the cards of a new choice '
+        'are read', (tester) async {
+      await openCapitals(tester);
+      final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
+      // One frame: the cards of Europe are not read yet.
+      await tester.ensureVisible(inSheet('Europe'));
+      await tester.tap(inSheet('Europe'));
+      await tester.pump();
+      expect(tester.getSize(find.byType(BottomSheet)).height, sheetHeight);
+      await waitForSampleCards(tester);
+      expect(inSheet('45 cards'), findsOneWidget);
+      expect(inSheet('Albania  →  Tirana'), findsOneWidget);
+    });
+
     testScreen('a region in another language than the app is created in its '
         'language, then opened', (tester) async {
       await openCapitals(tester);

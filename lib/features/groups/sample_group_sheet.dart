@@ -44,6 +44,10 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
   /// `null` until the user picks one.
   String? _languageCode;
 
+  /// The cards last read, shown while those of a new choice are read, so
+  /// that the sheet keeps its height. `null` until the first are read.
+  List<BulkCardDraft>? _shownCards;
+
   /// The language of the app when the theme is written in it, its first
   /// language otherwise.
   String get _defaultLanguageCode {
@@ -62,6 +66,8 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
       variant: _variant,
       languageCode: _languageCode ?? _defaultLanguageCode,
     );
+    final cards = _shownCards =
+        ref.watch(sampleCardsProvider(edition)).value ?? _shownCards;
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -91,10 +97,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
                 setState(() => _languageCode = languageCode),
           ),
           const SizedBox(height: 20),
-          _Preview(
-            name: editionGroupName(edition),
-            cards: ref.watch(sampleCardsProvider(edition)).value,
-          ),
+          _Preview(name: editionGroupName(edition), cards: cards),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(edition),
@@ -139,7 +142,7 @@ class _Preview extends StatelessWidget {
 
   final String name;
 
-  /// `null` while they are being read.
+  /// `null` while the first cards of the sheet are read.
   final List<BulkCardDraft>? cards;
 
   static const int _shownCardCount = 3;
@@ -164,8 +167,8 @@ class _Preview extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              // Empty while the cards are read, so that the panel keeps its
-              // height.
+              // Empty while the first cards are read, so that this line keeps
+              // its height.
               Text(
                 cards == null ? '' : strings.cardCount(cards.length),
                 style: TextStyle(fontSize: 14, color: colors.textSecondary),

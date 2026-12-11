@@ -1,14 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
 import '../../application/cards/card_providers.dart';
 import '../../application/groups/group_providers.dart';
-import '../../application/groups/sample_group_providers.dart';
-import '../../data/samples/sample_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
@@ -16,7 +13,7 @@ import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
 import 'new_group_dialog.dart';
-import 'sample_group_sheet.dart';
+import 'sample_groups_screen.dart';
 
 /// Groups tab: card search on top, then the groups.
 class GroupsScreen extends ConsumerStatefulWidget {
@@ -121,10 +118,14 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     switch (choice) {
       case null:
         return;
-      case EmptyGroupChoice():
+      case NewGroupChoice.empty:
         await _createEmptyGroup();
-      case SampleThemeChoice(:final theme):
-        await _createSampleGroup(theme);
+      case NewGroupChoice.sample:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => const SampleGroupsScreen(),
+          ),
+        );
     }
   }
 
@@ -137,21 +138,6 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     );
     if (name != null) {
       await ref.read(groupServiceProvider).create(name);
-    }
-  }
-
-  /// Lets the user pick a sample group of [theme], then creates it, named in
-  /// its own language, or finds the one already named so, and opens it.
-  Future<void> _createSampleGroup(SampleTheme theme) async {
-    final edition = await showSampleGroupSheet(context, theme);
-    if (edition == null || !mounted) {
-      return;
-    }
-    final groupId = await ref
-        .read(sampleGroupServiceProvider)
-        .createOrFind(edition, name: editionGroupName(edition));
-    if (mounted) {
-      _openGroup(groupId);
     }
   }
 }

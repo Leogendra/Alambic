@@ -15,7 +15,7 @@ Every card is in a group: a group is created from the Groups tab, or on the fly 
 The tab shows a search field, then the groups in alphabetical order, one row each in a single panel. Each row gives the name and the number of cards, followed by "distillation" once the group's distillation is activated ("48 cards · distillation"), and a badge with the number of [due](../lexicon.md#due) cards when there are any. While its distillation is paused, the row is greyed and reads "Paused" instead ("64 cards · Paused"), with a pause icon when no card is due. "New", under the last group, opens a dialog with two kinds of group:
 
 - "Empty group" asks for a name, then creates the group.
-- Under "From an example", one tile per [sample theme](../lexicon.md#sample-theme), "Capitals" with "World or by region". Touching one opens the choice of its variant and of the language of its cards, then creates the [sample group](../lexicon.md#sample-group) and opens its page, or opens the group already bearing its name ([Feature 11](11-sample-groups.md#choosing-a-sample-group)).
+- "Template", with "Browse ready-made groups", opens the "Templates" page: the [sample themes](../lexicon.md#sample-theme) in the language of the cards of the user's choice. Touching one opens the choice of its variant, then creates the [sample group](../lexicon.md#sample-group) and opens its page in place of "Templates", or opens the group already bearing its name ([Feature 11](11-sample-groups.md#choosing-a-sample-group)).
 
 "New" gives way to the search results like the list.
 

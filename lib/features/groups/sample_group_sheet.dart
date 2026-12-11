@@ -5,8 +5,6 @@ import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../app/widgets/section_label.dart';
-import '../../app/widgets/segment_option.dart';
-import '../../app/widgets/segmented_choice.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/sample_group_providers.dart';
 import '../../data/samples/sample_edition.dart';
@@ -15,24 +13,26 @@ import '../../data/samples/sample_variant.dart';
 import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Bottom sheet to pick a sample group of [theme]: its variant, the whole
-/// by default, and the language of its cards, the app's by default, above
-/// the name, the number of cards and the first cards of the group. Returns
-/// the edition to create, or `null` when dismissed.
+/// Bottom sheet to pick a sample group of [theme] with its cards in
+/// [languageCode]: its variant, the whole by default, above the name, the
+/// number of cards and the first cards of the group. Returns the edition to
+/// create, or `null` when dismissed.
 Future<SampleEdition?> showSampleGroupSheet(
   BuildContext context,
-  SampleTheme theme,
-) => showModalBottomSheet<SampleEdition>(
+  SampleTheme theme, {
+  required String languageCode,
+}) => showModalBottomSheet<SampleEdition>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (context) => _SampleGroupSheet(theme),
+  builder: (context) => _SampleGroupSheet(theme, languageCode),
 );
 
 class _SampleGroupSheet extends ConsumerStatefulWidget {
-  const _SampleGroupSheet(this.theme);
+  const _SampleGroupSheet(this.theme, this.languageCode);
 
   final SampleTheme theme;
+  final String languageCode;
 
   @override
   ConsumerState<_SampleGroupSheet> createState() => _SampleGroupSheetState();
@@ -41,22 +41,9 @@ class _SampleGroupSheet extends ConsumerStatefulWidget {
 class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
   late SampleVariant _variant = widget.theme.whole;
 
-  /// `null` until the user picks one.
-  String? _languageCode;
-
   /// The cards last read, shown while those of a new choice are read, so
   /// that the sheet keeps its height. `null` until the first are read.
   List<BulkCardDraft>? _shownCards;
-
-  /// The language of the app when the theme is written in it, its first
-  /// language otherwise.
-  String get _defaultLanguageCode {
-    final appLanguageCode = Localizations.localeOf(context).languageCode;
-    final languageCodes = widget.theme.languageCodes;
-    return languageCodes.contains(appLanguageCode)
-        ? appLanguageCode
-        : languageCodes.first;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +51,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
     final SampleEdition edition = (
       theme: widget.theme,
       variant: _variant,
-      languageCode: _languageCode ?? _defaultLanguageCode,
+      languageCode: widget.languageCode,
     );
     final cards = _shownCards =
         ref.watch(sampleCardsProvider(edition)).value ?? _shownCards;
@@ -82,20 +69,6 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
           ),
           SectionLabel(strings.sampleSheetVariant),
           _variantGrid(strings),
-          const SizedBox(height: 20),
-          SectionLabel(strings.sampleSheetLanguage),
-          SegmentedChoice<String>(
-            options: [
-              for (final languageCode in widget.theme.languageCodes)
-                SegmentOption(
-                  languageCode,
-                  languageStrings(languageCode).languageName,
-                ),
-            ],
-            selected: edition.languageCode,
-            onSelected: (languageCode) =>
-                setState(() => _languageCode = languageCode),
-          ),
           const SizedBox(height: 20),
           _Preview(name: editionGroupName(edition), cards: cards),
           const SizedBox(height: 16),

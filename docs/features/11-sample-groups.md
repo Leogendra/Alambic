@@ -4,7 +4,7 @@ Status: implemented (2026-12-11)
 
 ## Goal
 
-Give the user groups of ready-made cards to start from, without typing them: [sample themes](../lexicon.md#sample-theme) such as the capitals of the world, which the user takes whole or one region at a time, in the language of their choice. Adding a theme, a region or a language takes files and names, never a new screen.
+Give the user groups of ready-made cards to start from, without typing them: [sample themes](../lexicon.md#sample-theme) such as the capitals of the world, which the user takes whole or one region at a time, in the language of their choice. The screens call them "templates", since "preset" already names the rhythms of the reviews ([Feature 2](2-presets.md)). Adding a theme, a region or a language takes files and names, never a new screen.
 
 Out of scope: images on the cards of a sample group, which a theme of flags would need, and the choice of the group created at the end of the onboarding, which is always the world capitals ([Feature 10](10-onboarding.md#sample-group)).
 
@@ -26,12 +26,15 @@ A file is read without the asset cache, since it is only needed to show a group 
 
 ### Choosing a sample group
 
-"New", in the Groups tab, lists under "From an example" one tile per theme, named in the language of the app, with the line "World or by region" ([Feature 4](4-groups.md#groups-tab)). Touching a theme opens a sheet, which holds from top to bottom:
+"New", in the Groups tab, offers "Template", with "Browse ready-made groups", beside "Empty group" ([Feature 4](4-groups.md#groups-tab)). It opens the "Templates" page, which lists in one panel the themes written in the language of the cards, one row each, named in the language of the app, with the line "World or by region".
+
+The language of the cards is the language the user reads. It is a pill at the right of the title bar, named in itself ("English", "Français"), shown when the catalog has more than one language. It opens a sheet with one tile per language of the catalog, the language of the app first, then the others by their name, each with its number of templates. The page opens on the language of the app when a theme is written in it, on the first of the others otherwise, and keeps the language picked until it is closed.
+
+Touching a theme opens a sheet, in the language of the page, which holds from top to bottom:
 
 - the variants, two by two, World first and selected when the sheet opens;
-- the language of the cards, one segment per language named in itself ("English", "Français"), the language of the app by default, whatever the language picked afterwards;
 - a panel showing the group the choices make: its name, its number of cards and its first three cards ("Afghanistan → Kabul"), updated at each choice. While the cards of a new choice are read, it keeps showing the previous ones, so that the sheet keeps its height;
-- "Create the group", which creates the group with its cards waiting, then opens its page.
+- "Create the group", which creates the group with its cards waiting, then opens its page in place of "Templates", so that going back returns to the Groups tab.
 
 ### Name and creation
 
@@ -43,10 +46,12 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 ## Acceptance criteria
 
-- [x] "New" offers one tile per theme; its sheet offers the world and each region, and each language of the theme.
-- [x] The sheet opens on the world, in the language of the app when the theme is written in it, and shows the name of the group, its number of cards and its first three cards, updated at each choice.
+- [x] "New" offers "Empty group" and "Template"; "Template" opens the "Templates" page, which lists the themes written in the language of the cards.
+- [x] The page opens on the language of the app; the pill of the title bar offers each language of the catalog, the app's first, with its number of templates, and the list follows the language picked.
+- [x] The sheet of a theme offers the world and each region, and no choice of language: its cards are in the language of the page.
+- [x] The sheet opens on the world and shows the name of the group, its number of cards and its first three cards, updated at each choice.
 - [x] The sheet keeps its height while the cards of a new choice are read.
-- [x] "Create the group" creates the group "<theme> · <variant>", named in the language of its cards, with its cards pending in alphabetical order, then opens it.
+- [x] "Create the group" creates the group "<theme> · <variant>", named in the language of its cards, with its cards pending in alphabetical order, then opens it in place of "Templates".
 - [x] A group already bearing that name is opened unchanged, and no group is created.
 - [x] The world capitals gather the five regions: 197 cards, "Afghanistan" first.
 - [x] Every file of the catalog is read without a rejected line, each variant has as many cards in every language, and no card appears twice in a theme.
@@ -57,7 +62,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 - The alphabetical order, whatever the case and the accents, is tested as pure logic.
 - The catalog is tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, no card twice, the world gathering the regions in alphabetical order, a region read alone, and the countries across two continents.
 - What a creation stores (the order, pending cards, the global preset, no back, no distillation) and a name already taken are tested on the service, over an in-memory database.
-- "New" is driven on the tab, read back from the database: the theme offered (captured), the sheet opened on the world in the language of the app (captured), its height kept while a region is read, a region in another language than the app created and opened (captured), and a name already taken opened unchanged.
+- "New" is driven on the tab, read back from the database: the two kinds of group offered (captured), "Templates" in the language of the app (captured), the choice of the language from the title bar (captured), the sheet opened on the world with no choice of language (captured), its height kept while a region is read, a region in another language than the app created and opened in place of "Templates" (captured), and a name already taken opened unchanged.
 
 ## File mapping
 
@@ -66,7 +71,9 @@ A sample group follows the global preset of the moment, its back is off and it d
 - `lib/application/groups/sample_group_service.dart` — the cards of an edition and the creation of its group, shared with the onboarding.
 - `lib/domain/text/folded_text.dart` — the order whatever the case and the accents, shared with the typed answer.
 - `lib/app/formatting/sample_group_labels.dart` — the names of the themes, of the variants and of the groups.
-- `lib/features/groups/new_group_dialog.dart` and `lib/features/groups/sample_group_sheet.dart` — the choice of a theme, then of a variant and a language.
+- `lib/features/groups/new_group_dialog.dart` — "Empty group" or "Template".
+- `lib/features/groups/sample_groups_screen.dart` — "Templates": the language of the cards, then the choice of a theme.
+- `lib/features/groups/sample_group_sheet.dart` — the choice of a variant, and the preview of the group.
 
 ## Technical details
 

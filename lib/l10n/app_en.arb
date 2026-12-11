@@ -240,10 +240,31 @@
   "groupNameLabel": "Name",
   "newGroupEmpty": "Empty group",
   "newGroupEmptyHint": "Name it, then add your cards.",
-  "newGroupFromExample": "From an example",
+  "newGroupSample": "Template",
+  "newGroupSampleHint": "Browse pre-made groups",
+  "sampleGroupsTitle": "Templates",
+  "sampleGroupsLanguage": "Cards in",
+  "@sampleGroupsLanguage": {
+    "description": "Title of the choice of the language of the cards of the templates, followed by the language (\"Cards in English\")."
+  },
+  "sampleGroupsLanguageOf": "Cards in {language}",
+  "@sampleGroupsLanguageOf": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleGroupsCount": "{count, plural, =1{1 template} other{{count} templates}}",
+  "@sampleGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "newGroupSampleDetail": "World or by region",
   "sampleSheetVariant": "Region",
-  "sampleSheetLanguage": "Language of the cards",
   "sampleSheetFirstCards": "First cards",
   "sampleSheetCreate": "Create the group",
   "groupOngoingSection": "In progress · {count}",

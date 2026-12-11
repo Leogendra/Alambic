@@ -38,7 +38,7 @@ A set of example cards shipped with the app, such as the capitals (`SampleTheme`
 
 ### Sample group
 
-A group created from the cards of a [sample theme](#sample-theme) rather than typed by the user ("From an example"), from three choices: its theme, its variant and the language of its cards (`SampleEdition`). Once created, it is an ordinary group.
+A group created from the cards of a [sample theme](#sample-theme) rather than typed by the user ("Template"), from three choices: its theme, its variant and the language of its cards (`SampleEdition`). Once created, it is an ordinary group.
 
 ### Preset
 

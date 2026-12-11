@@ -27,7 +27,7 @@ The four screens follow each other with a button at the bottom, under a row of d
 
 The onboarding presents and creates one [sample group](../lexicon.md#sample-group) ([Feature 11](11-sample-groups.md)): the capitals of the world, 197 cards, the country on the front and its capital on the back ("Afghanistan" → "Kabul"), in the language of the app at that moment, "Capitals · World" in English and "Capitales · Monde" in French. A later change of language does not translate them.
 
-"Get started" creates it, and "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion. "New" in the Groups tab is how a user gets it back after deleting it, or gets it in another language or one region at a time ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). As any creation of a sample group, a group already bearing its name is opened as it is instead of being created a second time.
+"Get started" creates it, and "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion. "New" in the Groups tab is how a user gets it back after deleting it, or gets it in another language or one continent at a time ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). As any creation of a sample group, a group already bearing its name is opened as it is instead of being created a second time.
 
 ### Interface preferences
 

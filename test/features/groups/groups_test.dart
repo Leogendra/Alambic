@@ -223,7 +223,7 @@ void main() {
       expect(onTemplates('English'), findsOneWidget);
       expect(onTemplates('Capitals'), findsOneWidget);
       expect(onTemplates('GEOGRAPHY'), findsOneWidget);
-      expect(onTemplates('World or by region'), findsOneWidget);
+      expect(onTemplates('World or by continent'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(SampleGroupsScreen),
@@ -276,7 +276,7 @@ void main() {
       for (final region in [
         'World',
         'Africa',
-        'Americas',
+        'America',
         'Asia',
         'Europe',
         'Oceania',

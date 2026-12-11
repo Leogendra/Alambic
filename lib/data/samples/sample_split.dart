@@ -2,7 +2,7 @@ import 'localized_text.dart';
 import 'sample_part.dart';
 
 /// A way to split the cards of sample themes into parts, shared by the
-/// themes split so: the regions of the world for the capitals. Its whole
+/// themes split so: the continents for the capitals. Its whole
 /// gathers all the parts, so that each card is written once.
 class SampleSplit {
   const SampleSplit({
@@ -15,10 +15,10 @@ class SampleSplit {
 
   final String id;
 
-  /// The title of the choice of a part ("Region").
+  /// The title of the choice of a part ("Continent").
   final LocalizedText label;
 
-  /// The line under a theme split so ("World or by region").
+  /// The line under a theme split so ("World or by continent").
   final LocalizedText summary;
 
   /// The variant that has no file of its own: every part together.

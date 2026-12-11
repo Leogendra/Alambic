@@ -143,6 +143,8 @@ class _Preview extends StatelessWidget {
             children: [
               Text(
                 name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -188,6 +190,8 @@ class _Preview extends StatelessWidget {
                         TextSpan(text: card.back),
                       ],
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 15),
                   ),
               ],

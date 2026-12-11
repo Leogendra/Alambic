@@ -1,7 +1,7 @@
 import 'localized_text.dart';
 
 /// A selection of the cards of a sample theme: one of the parts its cards
-/// are split into, such as a region of the world, or their whole.
+/// are split into, such as a continent, or their whole.
 class SamplePart {
   const SamplePart({required this.id, required this.names});
 

@@ -4,7 +4,7 @@ Status: implemented (2026-12-11)
 
 ## Goal
 
-Give the user groups of ready-made cards to start from, without typing them: [sample themes](../lexicon.md#sample-theme) such as the capitals of the world, which the user takes whole or one region at a time, in the language of their choice. The screens call them "templates", since "preset" already names the rhythms of the reviews ([Feature 2](2-presets.md)). Adding a theme, a region or a language takes files and lines of the catalog file, never code.
+Give the user groups of ready-made cards to start from, without typing them: [sample themes](../lexicon.md#sample-theme) such as the capitals of the world, which the user takes whole or one continent at a time, in the language of their choice. The screens call them "templates", since "preset" already names the rhythms of the reviews ([Feature 2](2-presets.md)). Adding a theme, a part or a language takes files and lines of the catalog file, never code.
 
 Out of scope: images on the cards of a sample group, which a theme of flags would need, and the choice of the group created at the end of the onboarding, which is always the world capitals ([Feature 10](10-onboarding.md#sample-group)).
 
@@ -18,16 +18,16 @@ The catalog is described by one file, `assets/samples/catalog.json`, read once b
 
 - `languages`: each language of the cards, named in itself ("Français");
 - `categories`: the headings of the themes, named in each language;
-- `splits`: the ways to split a theme, shared by the themes split so, each with the title of the choice ("Region"), the line under its themes ("World or by region"), its whole and its parts, named in each language;
+- `splits`: the ways to split a theme, shared by the themes split so, each with the title of the choice ("Continent"), the line under its themes ("World or by continent"), its whole and its parts, named in each language;
 - `themes`: each theme, in the order of the page, with its category, its split or `null`, its order (`alphabetical` or `file`), its languages and its name in each.
 
 A theme refers to its category and its split by their id. A theme that is not split is a single file, `all.txt`, offered without a choice of variant, and its group is named after the theme alone.
 
-The capitals come in six variants: the world, then the five regions of the United Nations geoscheme (M49), Africa, Americas, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Cyprus, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. The four countries outside the United Nations members follow their region: Kosovo and Vatican City in Europe, the Cook Islands and Niue in Oceania. The 197 countries split into 54 in Africa, 35 in the Americas, 47 in Asia, 45 in Europe and 16 in Oceania.
+The capitals come in six variants: the world, then the five continents as the regions of the United Nations geoscheme (M49) draw them: Africa, America, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Cyprus, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. The four countries outside the United Nations members follow their continent: Kosovo and Vatican City in Europe, the Cook Islands and Niue in Oceania. The 197 countries split into 54 in Africa, 35 in America, 47 in Asia, 45 in Europe and 16 in Oceania.
 
 ### Files
 
-Each part of a theme is a text file per language, `assets/samples/<theme>/<language>/<part>.txt`, in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). The world has no file: it gathers every region of the theme. Each country is therefore written once per language, and correcting a capital changes one line.
+Each part of a theme is a text file per language, `assets/samples/<theme>/<language>/<part>.txt`, in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). The world has no file: it gathers every part of the theme. Each country is therefore written once per language, and correcting a capital changes one line.
 
 The cards of the capitals are sorted alphabetically by their front, whatever the case and the accents: "Égypte" comes among the E, between "Danemark" and "Espagne". The order of the lines in a file therefore does not matter. This order is the [queue](../lexicon.md#queue) of the group created. A theme can instead keep the order of its files, part after part, for cards that build on one another.
 
@@ -35,13 +35,13 @@ A file is read without the asset cache, since it is only needed to show a group 
 
 ### Choosing a sample group
 
-"New", in the Groups tab, offers "Template", with "Browse ready-made groups", beside "Empty group" ([Feature 4](4-groups.md#groups-tab)). It opens the "Templates" page, which lists the themes written in the language of the cards, in one panel per category under its name, one row each, named in the language of the app, with the line of their split ("World or by region"). A text the catalog does not write in the language of the app is shown in that of the cards.
+"New", in the Groups tab, offers "Template", with "Browse ready-made groups", beside "Empty group" ([Feature 4](4-groups.md#groups-tab)). It opens the "Templates" page, which lists the themes written in the language of the cards, in one panel per category under its name, one row each, named in the language of the app, with the line of their split ("World or by continent"). A text the catalog does not write in the language of the app is shown in that of the cards.
 
 The language of the cards is the language the user reads. It is a pill at the right of the title bar, named in itself ("English", "Français"), shown when the catalog has more than one language. It opens a sheet with one tile per language of the catalog, the language of the app first, then the others by their name, each with its number of templates. The page opens on the language of the app when a theme is written in it, on the first of the others otherwise, and keeps the language picked until it is closed.
 
 Touching a theme opens a sheet, in the language of the page, which holds from top to bottom:
 
-- the title of the split ("Region") and the variants, two by two, World first and selected when the sheet opens; a theme that is not split has none;
+- the title of the split ("Continent") and the variants, two by two, World first and selected when the sheet opens; a theme that is not split has none;
 - a panel showing the group the choices make: its name, its number of cards and its first three cards ("Afghanistan → Kabul"), updated at each choice. While the cards of a new choice are read, it keeps showing the previous ones, so that the sheet keeps its height;
 - "Create the group", which creates the group with its cards waiting, then opens its page in place of "Templates", so that going back returns to the Groups tab.
 
@@ -57,12 +57,12 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 - [x] "New" offers "Empty group" and "Template"; "Template" opens the "Templates" page, which lists the themes written in the language of the cards, under their category.
 - [x] The page opens on the language of the app; the pill of the title bar offers each language of the catalog, the app's first, with its number of templates, and the list follows the language picked.
-- [x] The sheet of a theme offers the world and each region, and no choice of language: its cards are in the language of the page.
+- [x] The sheet of a theme offers the world and each continent, and no choice of language: its cards are in the language of the page.
 - [x] The sheet opens on the world and shows the name of the group, its number of cards and its first three cards, updated at each choice.
 - [x] The sheet keeps its height while the cards of a new choice are read.
 - [x] "Create the group" creates the group "<theme> · <variant>", named in the language of its cards, with its cards pending in alphabetical order, then opens it in place of "Templates".
 - [x] A group already bearing that name is opened unchanged, and no group is created.
-- [x] The world capitals gather the five regions: 197 cards, "Afghanistan" first.
+- [x] The world capitals gather the five continents: 197 cards, "Afghanistan" first.
 - [x] Every file of the catalog is read without a rejected line, each variant has as many cards in every language, and no card appears twice in a theme.
 - [x] A country across two continents is placed as in the United Nations geoscheme.
 - [x] The catalog file gives no id twice, names each language of the cards, writes every text of a theme in each of its languages, and has the folder of each theme and language declared in `pubspec.yaml`.
@@ -72,9 +72,9 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 - The alphabetical order, whatever the case and the accents, is tested as pure logic.
 - The catalog file is tested on itself: unique ids, the names of the languages, every text in each language of its themes, the folders declared in `pubspec.yaml`, the theme of the onboarding in every language of the app. Its parsing is tested on inline catalogs: a theme that is not split, an unknown category refused.
-- The cards are tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, no card twice, the world gathering the regions in alphabetical order, a region read alone, and the countries across two continents.
+- The cards are tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, no card twice, the world gathering the continents in alphabetical order, a continent read alone, and the countries across two continents.
 - What a creation stores (the order, pending cards, the global preset, no back, no distillation) and a name already taken are tested on the service, over an in-memory database.
-- "New" is driven on the tab, read back from the database: the two kinds of group offered (captured), "Templates" in the language of the app (captured), the choice of the language from the title bar (captured), the sheet opened on the world with no choice of language (captured), its height kept while a region is read, a region in another language than the app created and opened in place of "Templates" (captured), and a name already taken opened unchanged.
+- "New" is driven on the tab, read back from the database: the two kinds of group offered (captured), "Templates" in the language of the app (captured), the choice of the language from the title bar (captured), the sheet opened on the world with no choice of language (captured), its height kept while a continent is read, a continent in another language than the app created and opened in place of "Templates" (captured), and a name already taken opened unchanged.
 
 ## File mapping
 

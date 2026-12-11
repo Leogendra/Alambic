@@ -10,11 +10,11 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped reminder for every group.
 - "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.
 - "AMOLED black", in Settings › Display, puts the dark theme on a pure black background, for OLED screens. It is off by default.
-- The capitals sample group now also comes one region at a time: Africa, Americas, Asia, Europe and Oceania. "New" in the Groups tab offers "Template", a page of the ready-made groups by category, in the language of your choice, picked at the top right. A template then lets you pick the region, and previews the group before creating it.
+- The capitals sample group now also comes one continent at a time: Africa, America, Asia, Europe and Oceania. "New" in the Groups tab offers "Template", a page of the ready-made groups by category, in the language of your choice, picked at the top right. A template then lets you pick the continent, and previews the group before creating it.
 
 ### Changed
 
-- Sample groups are now named after their region: the capitals of the world are "Capitals · World", or "Capitales · Monde" in French. A group created earlier as "Capitals" keeps its name and its cards.
+- Sample groups are now named after their continent: the capitals of the world are "Capitals · World", or "Capitales · Monde" in French. A group created earlier as "Capitals" keeps its name and its cards.
 - Notifications now come in a random order, which changes every day, group after group, instead of the order in which the cards were created. "Start here" chains the cards in that order too.
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.
 - Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.

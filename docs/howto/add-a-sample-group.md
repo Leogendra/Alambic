@@ -1,6 +1,6 @@
 # How-to — Add a sample group
 
-This procedure adds cards to the catalog of [sample groups](../lexicon.md#sample-group): a new [sample theme](../lexicon.md#sample-theme), a new region of an existing theme, or a new language. Read [Feature 11](../features/11-sample-groups.md) first: it states how a theme is split into parts, how its whole gathers them, and how its cards are ordered and named.
+This procedure adds cards to the catalog of [sample groups](../lexicon.md#sample-group): a new [sample theme](../lexicon.md#sample-theme), a new part of an existing theme, or a new language. Read [Feature 11](../features/11-sample-groups.md) first: it states how a theme is split into parts, how its whole gathers them, and how its cards are ordered and named.
 
 ## Steps
 
@@ -8,7 +8,7 @@ This procedure adds cards to the catalog of [sample groups](../lexicon.md#sample
 2. For a new theme or a new language, declare its folder `assets/samples/<theme>/<language>/` under `flutter: assets:` in `pubspec.yaml`. A folder entry takes every file in it, so a new part of a declared folder needs nothing.
 3. Describe it in `assets/samples/catalog.json`:
    - a new theme goes in `themes`, in the place it is listed: its `id` (its folder), its `category`, its `split` (or `null`), its `order` (`alphabetical` or `file`), its `languages` and its `names`;
-   - a new category goes in `categories`, a new way to split in `splits`, with its `label`, its `summary`, its `whole` and its `parts`; a new region of an existing split goes in its `parts`;
+   - a new category goes in `categories`, a new way to split in `splits`, with its `label`, its `summary`, its `whole` and its `parts`; a new part of an existing split goes in its `parts`;
    - a new language goes in the `languages` of the theme, its name written in itself in `languages`, and every text the theme uses gets a translation in it.
 4. Run `flutter test test/data/sample_catalog_test.dart test/application/sample_group_service_test.dart`. The first fails on an id given twice, a language without its name, a text missing in a language of a theme, and a folder missing from `pubspec.yaml`. The second reads every file of every theme and fails on a rejected line, on a variant whose card count differs between languages, and on a card written twice.
 5. Add a line to `CHANGELOG.md` and update the catalog of [Feature 11](../features/11-sample-groups.md#catalog).

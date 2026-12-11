@@ -58,6 +58,7 @@ android {
             // Installs next to the Play Store build instead of replacing it.
             applicationIdSuffix = ".dev"
             manifestPlaceholders["appLabel"] = "Alambic Dev"
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         release {
             // Without key.properties, falls back to the debug keys so `flutter run --release` works.

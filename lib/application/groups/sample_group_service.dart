@@ -1,6 +1,6 @@
 import '../../data/samples/sample_edition.dart';
+import '../../data/samples/sample_part.dart';
 import '../../data/samples/sample_theme.dart';
-import '../../data/samples/sample_variant.dart';
 import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../domain/cards/bulk/bulk_card_parser.dart';
 import '../../domain/text/folded_text.dart';
@@ -25,7 +25,7 @@ class SampleGroupService {
   /// `front;back` line per card.
   final Future<String> Function(
     SampleTheme theme,
-    SampleVariant part,
+    SamplePart part,
     String languageCode,
   )
   _loadPart;

@@ -1,0 +1,40 @@
+{
+  "languages": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "categories": [
+    {
+      "id": "geography",
+      "names": { "en": "Geography", "fr": "Géographie" }
+    }
+  ],
+  "splits": [
+    {
+      "id": "continents",
+      "label": { "en": "Continent", "fr": "Continent" },
+      "summary": { "en": "World or by continent", "fr": "Monde ou par continent" },
+      "whole": {
+        "id": "world",
+        "names": { "en": "World", "fr": "Monde" }
+      },
+      "parts": [
+        { "id": "africa", "names": { "en": "Africa", "fr": "Afrique" } },
+        { "id": "america", "names": { "en": "America", "fr": "Amérique" } },
+        { "id": "asia", "names": { "en": "Asia", "fr": "Asie" } },
+        { "id": "europe", "names": { "en": "Europe", "fr": "Europe" } },
+        { "id": "oceania", "names": { "en": "Oceania", "fr": "Océanie" } }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "capitals",
+      "category": "geography",
+      "split": "continents",
+      "order": "alphabetical",
+      "languages": ["en", "fr"],
+      "names": { "en": "Capitals", "fr": "Capitales" }
+    }
+  ]
+}

@@ -4,16 +4,20 @@ This procedure adds cards to the catalog of [sample groups](../lexicon.md#sample
 
 ## Steps
 
-1. Write the cards in `assets/samples/<theme>/<language>/<part>.txt`, one `front;back` line per card, encoded in UTF-8. With an alphabetical theme, the order of the lines does not matter.
+1. Write the cards in `assets/samples/<theme>/<language>/<part>.txt`, one `front;back` line per card, encoded in UTF-8. A theme that is not split has a single file, `all.txt`. With an alphabetical theme, the order of the lines does not matter.
 2. For a new theme or a new language, declare its folder `assets/samples/<theme>/<language>/` under `flutter: assets:` in `pubspec.yaml`. A folder entry takes every file in it, so a new part of a declared folder needs nothing.
-3. For a new theme, add its value to `SampleTheme` (`lib/data/samples/sample_theme.dart`), with its languages, its whole, its parts and whether it is alphabetical. For a new region, add it to `SampleVariant`. For a new language, add its code to the `languageCodes` of the theme.
-4. Name each new theme and variant in `lib/l10n/app_en.arb`, then in `lib/l10n/app_fr.arb`, and add it to the `switch` of `lib/app/formatting/sample_group_labels.dart`. Run `flutter pub get` to generate the texts.
-5. Run `flutter test test/application/sample_group_service_test.dart`. Its catalog tests read every file of every theme and fail on a rejected line, on a variant whose card count differs between languages, and on a card written twice.
-6. Add a line to `CHANGELOG.md` and update the catalog of [Feature 11](../features/11-sample-groups.md#catalog).
+3. Describe it in `assets/samples/catalog.json`:
+   - a new theme goes in `themes`, in the place it is listed: its `id` (its folder), its `category`, its `split` (or `null`), its `order` (`alphabetical` or `file`), its `languages` and its `names`;
+   - a new category goes in `categories`, a new way to split in `splits`, with its `label`, its `summary`, its `whole` and its `parts`; a new region of an existing split goes in its `parts`;
+   - a new language goes in the `languages` of the theme, its name written in itself in `languages`, and every text the theme uses gets a translation in it.
+4. Run `flutter test test/data/sample_catalog_test.dart test/application/sample_group_service_test.dart`. The first fails on an id given twice, a language without its name, a text missing in a language of a theme, and a folder missing from `pubspec.yaml`. The second reads every file of every theme and fails on a rejected line, on a variant whose card count differs between languages, and on a card written twice.
+5. Add a line to `CHANGELOG.md` and update the catalog of [Feature 11](../features/11-sample-groups.md#catalog).
+
+No Dart code and no text of `lib/l10n/` changes: the names of the catalog are in its file.
 
 ## What to respect
 
 - Every language of a theme holds the same cards, split the same way: a user who switches the language in the sheet expects the same group, and the catalog tests check it.
 - A card is written in one part only, since the whole is the union of the parts and a card in two parts would appear twice in it.
-- The name of a theme and of a variant is translated in every language of the app, since the name of a sample group is built from them in the language of its cards.
+- Every text of a theme (its name, its category, the label, summary and parts of its split) is written in every language of its cards, since the name of a sample group is built from them in that language. The screens show them in the language of the app when the catalog has it, in that of the cards otherwise.
 - A theme in a language with letters outside the accent table of `lib/domain/text/folded_text.dart` needs them added there, or they sort after "z" ([Feature 11](../features/11-sample-groups.md#technical-details)).

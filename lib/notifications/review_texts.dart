@@ -90,7 +90,7 @@ class ReviewTexts {
       };
 
   /// The sample card of the test notification, from the onboarding.
-  String get testGroupName => strings.sampleThemeCapitals;
+  String get testGroupName => strings.testNotificationGroup;
 
   String get testQuestion => strings.onboardingNotificationQuestion;
 

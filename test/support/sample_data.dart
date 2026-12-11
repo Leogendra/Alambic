@@ -5,6 +5,7 @@ import 'package:alambic/application/cards/card_service.dart';
 import 'package:alambic/application/clock.dart';
 import 'package:alambic/application/distillation/distillation_service.dart';
 import 'package:alambic/application/groups/group_service.dart';
+import 'package:alambic/application/groups/sample_group_providers.dart';
 import 'package:alambic/application/reviews/review_service.dart';
 import 'package:alambic/application/scheduling/ignored_schedule_changes.dart';
 import 'package:alambic/application/time/minute_ticker.dart';
@@ -26,6 +27,7 @@ import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 import 'fake_app_about.dart';
 import 'fixed_clock.dart';
 import 'test_images.dart';
+import 'test_sample_catalog.dart';
 
 /// Moment at which sample data is created and screens are rendered:
 /// Tuesday 10 November 2026, 9am.
@@ -150,4 +152,5 @@ List<Override> screenOverrides(
   clockProvider.overrideWithValue(() => now),
   currentMomentProvider.overrideWith((ref) => Stream.value(now)),
   appAboutProvider.overrideWithValue(about ?? FakeAppAbout()),
+  sampleCatalogProvider.overrideWithValue(testSampleCatalog),
 ];

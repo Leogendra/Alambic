@@ -1,56 +1,60 @@
 import 'package:flutter/services.dart';
 
-import 'sample_variant.dart';
+import 'localized_text.dart';
+import 'sample_category.dart';
+import 'sample_part.dart';
+import 'sample_split.dart';
 
 /// A theme of sample groups, the groups of example cards shipped with the
-/// app. Its cards are split into parts, one text file per part and language
-/// in the format of the bulk add; its whole gathers all the parts, so that
-/// each card is written once.
-enum SampleTheme {
-  capitals(
-    languageCodes: ['en', 'fr'],
-    whole: SampleVariant.world,
-    parts: [
-      SampleVariant.africa,
-      SampleVariant.americas,
-      SampleVariant.asia,
-      SampleVariant.europe,
-      SampleVariant.oceania,
-    ],
-    isAlphabetical: true,
-  );
-
+/// app. Its cards are in one text file per part and language, in the format
+/// of the bulk add: the parts of its [split], or the single [SamplePart.all]
+/// when it is not split.
+class SampleTheme {
   const SampleTheme({
-    required this.languageCodes,
-    required this.whole,
-    required this.parts,
+    required this.id,
+    required this.category,
+    required this.split,
     required this.isAlphabetical,
+    required this.languageCodes,
+    required this.names,
   });
 
-  final List<String> languageCodes;
+  /// The name of its folder in `assets/samples/`.
+  final String id;
+  final SampleCategory category;
 
-  /// The variant that has no file of its own: every part together.
-  final SampleVariant whole;
-
-  /// The variants written in a file each.
-  final List<SampleVariant> parts;
+  /// `null` when its cards are not split.
+  final SampleSplit? split;
 
   /// Whether its cards are sorted by their front, whatever the order of the
   /// lines in the files. Otherwise they keep that order, part after part.
   final bool isAlphabetical;
 
+  /// The languages its cards are written in.
+  final List<String> languageCodes;
+  final LocalizedText names;
+
+  /// The variant offered first: every card of the theme.
+  SamplePart get whole => split?.whole ?? SamplePart.all;
+
+  /// The parts written in a file each.
+  List<SamplePart> get parts => split?.parts ?? const [SamplePart.all];
+
   /// The variants offered to the user, the whole first.
-  List<SampleVariant> get variants => [whole, ...parts];
+  List<SamplePart> get variants => switch (split) {
+    null => const [SamplePart.all],
+    final split => [split.whole, ...split.parts],
+  };
 
   /// The parts whose files hold the cards of [variant].
-  List<SampleVariant> partsOf(SampleVariant variant) =>
+  List<SamplePart> partsOf(SamplePart variant) =>
       variant == whole ? parts : [variant];
 
-  String assetFor(SampleVariant part, String languageCode) =>
-      'assets/samples/$name/$languageCode/${part.name}.txt';
+  String assetFor(SamplePart part, String languageCode) =>
+      'assets/samples/$id/$languageCode/${part.id}.txt';
 
   /// Read only to create a group or to show it before: not worth keeping in
   /// the cache of the bundle.
-  Future<String> load(SampleVariant part, String languageCode) =>
+  Future<String> load(SamplePart part, String languageCode) =>
       rootBundle.loadString(assetFor(part, languageCode), cache: false);
 }

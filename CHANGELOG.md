@@ -10,7 +10,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped reminder for every group.
 - "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.
 - "AMOLED black", in Settings › Display, puts the dark theme on a pure black background, for OLED screens. It is off by default.
-- The capitals sample group now also comes one region at a time: Africa, Americas, Asia, Europe and Oceania. "New" in the Groups tab offers "Template", a page of the ready-made groups in the language of your choice, picked at the top right. A template then lets you pick the region, and previews the group before creating it.
+- The capitals sample group now also comes one region at a time: Africa, Americas, Asia, Europe and Oceania. "New" in the Groups tab offers "Template", a page of the ready-made groups by category, in the language of your choice, picked at the top right. A template then lets you pick the region, and previews the group before creating it.
 
 ### Changed
 

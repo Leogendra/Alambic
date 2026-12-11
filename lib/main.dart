@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/alambic_app.dart';
 import 'application/distillation/distillation_providers.dart';
+import 'application/groups/sample_group_providers.dart';
 import 'application/notifications/notification_providers.dart';
 import 'application/preferences/interface_settings_providers.dart';
 import 'data/data_providers.dart';
 import 'data/database/alambic_database.dart';
 import 'data/images/image_store.dart';
 import 'data/preferences/shared_preferences_interface_settings_store.dart';
+import 'data/samples/sample_catalog.dart';
 import 'notifications/android/android_notifications.dart';
 
 Future<void> main() async {
@@ -23,6 +25,7 @@ Future<void> main() async {
     overrides: [
       databaseProvider.overrideWithValue(database),
       imageStoreProvider.overrideWithValue(await ImageStore.open()),
+      sampleCatalogProvider.overrideWithValue(await SampleCatalog.load()),
       // Read before the first frame, so that the app opens directly on the
       // right screen, in the right language and theme.
       ...await interfaceSettingsOverrides(

@@ -34,7 +34,7 @@ A flat list of cards sharing a [preset](#preset) (`CardGroup`), with its [distil
 
 ### Sample theme
 
-A set of example cards shipped with the app, such as the capitals (`SampleTheme`). It is split into parts, such as the regions of the world, each written once per language, and its whole gathers every part. Whole or part, it is offered as a variant (`SampleVariant`).
+A set of example cards shipped with the app, such as the capitals (`SampleTheme`), described with the others in a catalog file (`SampleCatalog`). It can be split into parts, such as the regions of the world, each written once per language, and its whole gathers every part. Whole or part, it is offered as a variant (`SamplePart`).
 
 ### Sample group
 

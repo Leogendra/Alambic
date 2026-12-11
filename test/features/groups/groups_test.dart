@@ -222,7 +222,8 @@ void main() {
       expect(onTemplates(l10n.sampleGroupsTitle), findsOneWidget);
       expect(onTemplates('English'), findsOneWidget);
       expect(onTemplates('Capitals'), findsOneWidget);
-      expect(onTemplates(l10n.newGroupSampleDetail), findsOneWidget);
+      expect(onTemplates('GEOGRAPHY'), findsOneWidget);
+      expect(onTemplates('World or by region'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(SampleGroupsScreen),

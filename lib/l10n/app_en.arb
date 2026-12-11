@@ -263,8 +263,6 @@
       }
     }
   },
-  "newGroupSampleDetail": "World or by region",
-  "sampleSheetVariant": "Region",
   "sampleSheetFirstCards": "First cards",
   "sampleSheetCreate": "Create the group",
   "groupOngoingSection": "In progress · {count}",
@@ -900,31 +898,9 @@
   "languageSystem": "Phone language",
   "languageFrench": "Français",
   "languageEnglish": "English",
-  "languageName": "English",
-  "@languageName": {
-    "description": "The name of the language of this file, written in this language."
-  },
-  "sampleThemeCapitals": "Capitals",
-  "@sampleThemeCapitals": {
-    "description": "Name of the theme of the sample groups of capitals, also the group of the test notification."
-  },
-  "sampleVariantWorld": "World",
-  "sampleVariantAfrica": "Africa",
-  "sampleVariantAmericas": "Americas",
-  "sampleVariantAsia": "Asia",
-  "sampleVariantEurope": "Europe",
-  "sampleVariantOceania": "Oceania",
-  "sampleGroupName": "{theme} · {variant}",
-  "@sampleGroupName": {
-    "description": "Name of a sample group: its theme, then its variant (\"Capitals · Europe\").",
-    "placeholders": {
-      "theme": {
-        "type": "String"
-      },
-      "variant": {
-        "type": "String"
-      }
-    }
+  "testNotificationGroup": "Capitals",
+  "@testNotificationGroup": {
+    "description": "Group shown in the header of the test notification, whose card asks a capital."
   },
   "themeSystem": "Same as the phone",
   "themeLight": "Light",

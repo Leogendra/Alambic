@@ -5,15 +5,20 @@ import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../app/widgets/panel_row.dart';
+import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/sample_group_providers.dart';
+import '../../data/samples/sample_catalog.dart';
+import '../../data/samples/sample_category.dart';
+import '../../data/samples/sample_edition.dart';
 import '../../data/samples/sample_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'group_detail_screen.dart';
 import 'sample_group_sheet.dart';
 
 /// "Templates", pushed by "New": the sample themes written in the language
-/// of the cards, one row each, with that language in the title bar.
+/// of the cards, one row each under their category, with that language in
+/// the title bar.
 /// Touching a theme opens its sheet; the group it creates, or the one
 /// already named so, replaces this page.
 class SampleGroupsScreen extends ConsumerStatefulWidget {
@@ -29,22 +34,22 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
 
   /// Every language of the catalog, the app's first, then the others by
   /// their name.
-  List<String> get _languageCodes {
+  List<String> _languageCodes(SampleCatalog catalog) {
     final appLanguageCode = Localizations.localeOf(context).languageCode;
     int rank(String code) => code == appLanguageCode ? 0 : 1;
-    String name(String code) => languageStrings(code).languageName;
-    return {for (final theme in SampleTheme.values) ...theme.languageCodes}
-        .toList()
-      ..sort((a, b) {
-        final byRank = rank(a).compareTo(rank(b));
-        return byRank != 0 ? byRank : name(a).compareTo(name(b));
-      });
+    return catalog.languageCodes.toList()..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0
+          ? byRank
+          : catalog.languageName(a).compareTo(catalog.languageName(b));
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final languageCodes = _languageCodes;
+    final catalog = ref.watch(sampleCatalogProvider);
+    final languageCodes = _languageCodes(catalog);
     final languageCode = _languageCode ?? languageCodes.first;
     return Scaffold(
       appBar: AppBar(
@@ -55,8 +60,9 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: Center(
                 child: _LanguagePill(
-                  languageCode: languageCode,
-                  onTap: () => _pickLanguage(languageCodes, languageCode),
+                  name: catalog.languageName(languageCode),
+                  onTap: () =>
+                      _pickLanguage(catalog, languageCodes, languageCode),
                 ),
               ),
             ),
@@ -67,28 +73,59 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            SurfacePanel(
-              children: [
-                for (final theme in _themesIn(languageCode))
-                  PanelRow(
-                    title: strings.sampleThemeName(theme),
-                    subtitle: strings.newGroupSampleDetail,
-                    onTap: () => _createSampleGroup(theme, languageCode),
-                  ),
-              ],
-            ),
+            for (final (index, section) in _sections(
+              catalog,
+              languageCode,
+            ).indexed) ...[
+              if (index > 0) const SizedBox(height: 24),
+              SectionLabel(
+                sampleLabel(context, section.category.names, languageCode),
+              ),
+              SurfacePanel(
+                children: [
+                  for (final theme in section.themes)
+                    PanelRow(
+                      title: sampleLabel(context, theme.names, languageCode),
+                      subtitle: switch (theme.split) {
+                        null => null,
+                        final split => sampleLabel(
+                          context,
+                          split.summary,
+                          languageCode,
+                        ),
+                      },
+                      onTap: () => _createSampleGroup(theme, languageCode),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  static List<SampleTheme> _themesIn(String languageCode) => [
-    for (final theme in SampleTheme.values)
-      if (theme.languageCodes.contains(languageCode)) theme,
-  ];
+  /// The categories that have themes written in [languageCode], each with
+  /// those themes, in the order of the catalog.
+  static List<({SampleCategory category, List<SampleTheme> themes})> _sections(
+    SampleCatalog catalog,
+    String languageCode,
+  ) {
+    final themes = catalog.themesIn(languageCode);
+    return [
+      for (final category in catalog.categories)
+        (
+          category: category,
+          themes: [
+            for (final theme in themes)
+              if (theme.category == category) theme,
+          ],
+        ),
+    ].where((section) => section.themes.isNotEmpty).toList();
+  }
 
   Future<void> _pickLanguage(
+    SampleCatalog catalog,
     List<String> languageCodes,
     String selected,
   ) async {
@@ -97,9 +134,9 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => _LanguageSheet(
+        catalog: catalog,
         languageCodes: languageCodes,
         selected: selected,
-        themeCount: (languageCode) => _themesIn(languageCode).length,
       ),
     );
     if (picked != null) {
@@ -124,7 +161,7 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
     }
     final groupId = await ref
         .read(sampleGroupServiceProvider)
-        .createOrFind(edition, name: editionGroupName(edition));
+        .createOrFind(edition, name: edition.groupName);
     if (mounted) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -138,15 +175,14 @@ class _SampleGroupsScreenState extends ConsumerState<SampleGroupsScreen> {
 /// The language of the cards in the title bar, named in itself, which opens
 /// the choice of another.
 class _LanguagePill extends StatelessWidget {
-  const _LanguagePill({required this.languageCode, required this.onTap});
+  const _LanguagePill({required this.name, required this.onTap});
 
-  final String languageCode;
+  final String name;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AlambicColors.of(context);
-    final name = languageStrings(languageCode).languageName;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: BorderSide(color: colors.border),
@@ -196,14 +232,14 @@ class _LanguagePill extends StatelessWidget {
 /// itself, with its number of templates. Returns the code picked.
 class _LanguageSheet extends StatelessWidget {
   const _LanguageSheet({
+    required this.catalog,
     required this.languageCodes,
     required this.selected,
-    required this.themeCount,
   });
 
+  final SampleCatalog catalog;
   final List<String> languageCodes;
   final String selected;
-  final int Function(String languageCode) themeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -224,8 +260,10 @@ class _LanguageSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ChoiceTile(
-                label: languageStrings(languageCode).languageName,
-                detail: strings.sampleGroupsCount(themeCount(languageCode)),
+                label: catalog.languageName(languageCode),
+                detail: strings.sampleGroupsCount(
+                  catalog.themesIn(languageCode).length,
+                ),
                 isSelected: languageCode == selected,
                 onTap: () => Navigator.of(context).pop(languageCode),
               ),

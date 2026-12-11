@@ -1,14 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/theme/alambic_theme.dart';
 import '../../application/groups/sample_group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
 import '../../data/samples/sample_edition.dart';
-import '../../data/samples/sample_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'distillation_page.dart';
 import 'permissions_page.dart';
@@ -27,9 +25,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
   static const int pageCount = 4;
 
-  /// The theme of the sample group the onboarding presents and creates: its
-  /// whole.
-  static const SampleTheme sampleTheme = SampleTheme.capitals;
+  /// The id of the theme of the sample group the onboarding presents and
+  /// creates: its whole.
+  static const String sampleThemeId = 'capitals';
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -43,12 +41,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _back() => setState(() => _page--);
 
-  /// The sample group in the language of the app.
-  SampleEdition get _edition => (
-    theme: OnboardingScreen.sampleTheme,
-    variant: OnboardingScreen.sampleTheme.whole,
-    languageCode: Localizations.localeOf(context).languageCode,
-  );
+  /// The sample group in the language of the app, or in the first language
+  /// of its theme when it is not written in that of the app.
+  SampleEdition get _edition {
+    final theme = ref
+        .read(sampleCatalogProvider)
+        .theme(OnboardingScreen.sampleThemeId);
+    final appLanguageCode = Localizations.localeOf(context).languageCode;
+    return (
+      theme: theme,
+      variant: theme.whole,
+      languageCode: theme.languageCodes.contains(appLanguageCode)
+          ? appLanguageCode
+          : theme.languageCodes.first,
+    );
+  }
 
   /// Ends the onboarding. When [openGroup], creates the sample group, or finds
   /// the one a previous onboarding made, for the tabs to open.
@@ -57,7 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (openGroup) {
       final groupId = await ref
           .read(sampleGroupServiceProvider)
-          .createOrFind(_edition, name: editionGroupName(_edition));
+          .createOrFind(_edition, name: _edition.groupName);
       ref.read(firstGroupProvider.notifier).remember(groupId);
     }
     await ref.read(interfaceSettingsProvider.notifier).completeOnboarding();
@@ -94,7 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   2 => PermissionsPage(onNext: _next),
                   _ => SampleGroupPage(
-                    name: editionGroupName(_edition),
+                    name: _edition.groupName,
                     cards: sampleCards,
                     onStart: _isFinishing
                         ? null

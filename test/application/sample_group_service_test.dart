@@ -8,14 +8,15 @@ import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/data/repositories/preset_repository.dart';
 import 'package:alambic/data/samples/sample_edition.dart';
+import 'package:alambic/data/samples/sample_part.dart';
 import 'package:alambic/data/samples/sample_theme.dart';
-import 'package:alambic/data/samples/sample_variant.dart';
 import 'package:alambic/domain/cards/bulk/bulk_card_parser.dart';
 import 'package:alambic/domain/groups/asked_sides.dart';
 
 import '../support/fixed_clock.dart';
 import '../support/sample_data.dart';
 import '../support/test_database.dart';
+import '../support/test_sample_catalog.dart';
 
 void main() {
   late AlambicDatabase database;
@@ -23,13 +24,18 @@ void main() {
 
   Future<String> readPart(
     SampleTheme theme,
-    SampleVariant part,
+    SamplePart part,
     String languageCode,
   ) => File(theme.assetFor(part, languageCode)).readAsString();
 
-  SampleEdition capitals(SampleVariant variant, String languageCode) => (
-    theme: SampleTheme.capitals,
-    variant: variant,
+  final capitalsTheme = testSampleCatalog.theme('capitals');
+
+  SamplePart region(String id) =>
+      capitalsTheme.variants.singleWhere((variant) => variant.id == id);
+
+  SampleEdition capitals(String variantId, String languageCode) => (
+    theme: capitalsTheme,
+    variant: region(variantId),
     languageCode: languageCode,
   );
 
@@ -48,14 +54,14 @@ void main() {
   group('catalog', () {
     test('every part of every theme is read without error, in each of its '
         'languages', () async {
-      for (final theme in SampleTheme.values) {
+      for (final theme in testSampleCatalog.themes) {
         for (final languageCode in theme.languageCodes) {
           for (final part in theme.parts) {
             final result = BulkCardParser.parse(
               await readPart(theme, part, languageCode),
               BulkCardParser.defaultSeparator,
             );
-            final reason = '${theme.name} ${part.name} $languageCode';
+            final reason = '${theme.id} ${part.id} $languageCode';
             expect(result.errors, isEmpty, reason: reason);
             expect(result.drafts, isNotEmpty, reason: reason);
           }
@@ -66,7 +72,7 @@ void main() {
     test(
       'each variant of a theme has as many cards in every language',
       () async {
-        for (final theme in SampleTheme.values) {
+        for (final theme in testSampleCatalog.themes) {
           for (final variant in theme.variants) {
             final counts = {
               for (final languageCode in theme.languageCodes)
@@ -79,7 +85,7 @@ void main() {
             expect(
               counts.values.toSet(),
               hasLength(1),
-              reason: '${theme.name} ${variant.name} $counts',
+              reason: '${theme.id} ${variant.id} $counts',
             );
           }
         }
@@ -87,7 +93,7 @@ void main() {
     );
 
     test('no card is written twice in a theme', () async {
-      for (final theme in SampleTheme.values) {
+      for (final theme in testSampleCatalog.themes) {
         for (final languageCode in theme.languageCodes) {
           final fronts = [
             for (final card in await samples.cards((
@@ -100,7 +106,7 @@ void main() {
           expect(
             fronts.toSet(),
             hasLength(fronts.length),
-            reason: '${theme.name} $languageCode',
+            reason: '${theme.id} $languageCode',
           );
         }
       }
@@ -109,12 +115,12 @@ void main() {
 
   test('reads the capitals of the world from every region, in alphabetical '
       'order whatever the accents', () async {
-    final english = await samples.cards(capitals(SampleVariant.world, 'en'));
+    final english = await samples.cards(capitals('world', 'en'));
     expect(english, hasLength(197));
     expect((english.first.front, english.first.back), ('Afghanistan', 'Kabul'));
     expect((english.last.front, english.last.back), ('Zimbabwe', 'Harare'));
 
-    final french = await samples.cards(capitals(SampleVariant.world, 'fr'));
+    final french = await samples.cards(capitals('world', 'fr'));
     expect(french, hasLength(197));
     expect((french.first.front, french.first.back), ('Afghanistan', 'Kaboul'));
     expect((french.last.front, french.last.back), ('Zimbabwé', 'Hararé'));
@@ -125,7 +131,7 @@ void main() {
   });
 
   test('reads the capitals of one region alone', () async {
-    final europe = await samples.cards(capitals(SampleVariant.europe, 'fr'));
+    final europe = await samples.cards(capitals('europe', 'fr'));
     expect(europe, hasLength(45));
     expect((europe.first.front, europe.first.back), ('Albanie', 'Tirana'));
     expect(europe.map((card) => card.front), isNot(contains('Turquie')));
@@ -134,22 +140,22 @@ void main() {
   test('places the countries across two continents as the United Nations '
       'do', () async {
     const expected = {
-      'Russia': SampleVariant.europe,
-      'Kosovo': SampleVariant.europe,
-      'Türkiye': SampleVariant.asia,
-      'Cyprus': SampleVariant.asia,
-      'Georgia': SampleVariant.asia,
-      'Armenia': SampleVariant.asia,
-      'Azerbaijan': SampleVariant.asia,
-      'Kazakhstan': SampleVariant.asia,
-      'Egypt': SampleVariant.africa,
-      'Cook Islands': SampleVariant.oceania,
-      'Niue': SampleVariant.oceania,
+      'Russia': 'europe',
+      'Kosovo': 'europe',
+      'Türkiye': 'asia',
+      'Cyprus': 'asia',
+      'Georgia': 'asia',
+      'Armenia': 'asia',
+      'Azerbaijan': 'asia',
+      'Kazakhstan': 'asia',
+      'Egypt': 'africa',
+      'Cook Islands': 'oceania',
+      'Niue': 'oceania',
     };
     final regionOf = {
-      for (final region in SampleTheme.capitals.parts)
-        for (final card in await samples.cards(capitals(region, 'en')))
-          card.front: region,
+      for (final region in capitalsTheme.parts)
+        for (final card in await samples.cards(capitals(region.id, 'en')))
+          card.front: region.id,
     };
     for (final MapEntry(key: country, value: region) in expected.entries) {
       expect(regionOf[country], region, reason: country);
@@ -159,7 +165,7 @@ void main() {
   test('creates the group with its cards pending in order, on the global '
       'preset, without the back nor a distillation', () async {
     final groupId = await samples.createOrFind(
-      capitals(SampleVariant.world, 'en'),
+      capitals('world', 'en'),
       name: 'Capitals · World',
     );
     final group = await GroupRepository(database).watchById(groupId).first;
@@ -180,7 +186,7 @@ void main() {
 
   test('creates the cards of a region in French', () async {
     final groupId = await samples.createOrFind(
-      capitals(SampleVariant.europe, 'fr'),
+      capitals('europe', 'fr'),
       name: 'Capitales · Europe',
     );
     final cards = await CardRepository(database).getCardsOfGroup(groupId);
@@ -192,7 +198,7 @@ void main() {
   });
 
   test('returns the group already named so, without adding any card', () async {
-    final edition = capitals(SampleVariant.world, 'en');
+    final edition = capitals('world', 'en');
     final first = await samples.createOrFind(edition, name: 'Capitals · World');
     final second = await samples.createOrFind(
       edition,

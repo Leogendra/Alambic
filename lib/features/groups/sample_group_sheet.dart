@@ -8,14 +8,14 @@ import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/sample_group_providers.dart';
 import '../../data/samples/sample_edition.dart';
+import '../../data/samples/sample_part.dart';
 import '../../data/samples/sample_theme.dart';
-import '../../data/samples/sample_variant.dart';
 import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Bottom sheet to pick a sample group of [theme] with its cards in
-/// [languageCode]: its variant, the whole by default, above the name, the
-/// number of cards and the first cards of the group. Returns the edition to
+/// [languageCode]: its variant when it is split, the whole by default, above
+/// the name, the number of cards and the first cards of the group. Returns the edition to
 /// create, or `null` when dismissed.
 Future<SampleEdition?> showSampleGroupSheet(
   BuildContext context,
@@ -39,7 +39,7 @@ class _SampleGroupSheet extends ConsumerStatefulWidget {
 }
 
 class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
-  late SampleVariant _variant = widget.theme.whole;
+  late SamplePart _variant = widget.theme.whole;
 
   /// The cards last read, shown while those of a new choice are read, so
   /// that the sheet keeps its height. `null` until the first are read.
@@ -63,14 +63,18 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
             child: Text(
-              strings.sampleThemeName(widget.theme),
+              sampleLabel(context, widget.theme.names, widget.languageCode),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          SectionLabel(strings.sampleSheetVariant),
-          _variantGrid(strings),
-          const SizedBox(height: 20),
-          _Preview(name: editionGroupName(edition), cards: cards),
+          if (widget.theme.split case final split?) ...[
+            SectionLabel(
+              sampleLabel(context, split.label, widget.languageCode),
+            ),
+            _variantGrid(),
+            const SizedBox(height: 20),
+          ],
+          _Preview(name: edition.groupName, cards: cards),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(edition),
@@ -82,7 +86,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
   }
 
   /// The variants two by two, the whole first.
-  Widget _variantGrid(AppLocalizations strings) {
+  Widget _variantGrid() {
     final variants = widget.theme.variants;
     return Column(
       spacing: 8,
@@ -94,7 +98,11 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
               for (final variant in variants.skip(index).take(2))
                 Expanded(
                   child: ChoiceTile(
-                    label: strings.sampleVariantName(variant),
+                    label: sampleLabel(
+                      context,
+                      variant.names,
+                      widget.languageCode,
+                    ),
                     isSelected: variant == _variant,
                     onTap: () => setState(() => _variant = variant),
                   ),

@@ -42,6 +42,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/samples/catalog.json
     - assets/samples/capitals/en/
     - assets/samples/capitals/fr/
   fonts:

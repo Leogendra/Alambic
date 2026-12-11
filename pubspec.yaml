@@ -45,6 +45,28 @@ flutter:
     - assets/samples/catalog.json
     - assets/samples/capitals/en/
     - assets/samples/capitals/fr/
+    - assets/samples/french_regions/fr/
+    - assets/samples/french_departments/fr/
+    - assets/samples/french_prefectures/fr/
+    - assets/samples/us_states/en/
+    - assets/samples/us_states/fr/
+    - assets/samples/french_presidents/fr/
+    - assets/samples/us_presidents/en/
+    - assets/samples/us_presidents/fr/
+    - assets/samples/chemical_symbols/en/
+    - assets/samples/chemical_symbols/fr/
+    - assets/samples/atomic_numbers/en/
+    - assets/samples/atomic_numbers/fr/
+    - assets/samples/morse/en/
+    - assets/samples/morse/fr/
+    - assets/samples/braille/en/
+    - assets/samples/braille/fr/
+    - assets/samples/nato_alphabet/en/
+    - assets/samples/nato_alphabet/fr/
+    - assets/samples/zodiac/en/
+    - assets/samples/zodiac/fr/
+    - assets/samples/greek_gods/en/
+    - assets/samples/greek_gods/fr/
   fonts:
     - family: DM Sans
       fonts:

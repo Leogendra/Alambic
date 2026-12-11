@@ -1,0 +1,9 @@
+Connecticut;Hartford
+Maine;Augusta
+Massachusetts;Boston
+New Hampshire;Concord
+Rhode Island;Providence
+Vermont;Montpelier
+New Jersey;Trenton
+New York;Albany
+Pennsylvanie;Harrisburg

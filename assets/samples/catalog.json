@@ -7,6 +7,22 @@
     {
       "id": "geography",
       "names": { "en": "Geography", "fr": "Géographie" }
+    },
+    {
+      "id": "history",
+      "names": { "en": "History", "fr": "Histoire" }
+    },
+    {
+      "id": "science",
+      "names": { "en": "Science", "fr": "Sciences" }
+    },
+    {
+      "id": "codes",
+      "names": { "en": "Alphabets", "fr": "Alphabets" }
+    },
+    {
+      "id": "culture",
+      "names": { "en": "Culture", "fr": "Culture" }
     }
   ],
   "splits": [
@@ -25,6 +41,51 @@
         { "id": "europe", "names": { "en": "Europe", "fr": "Europe" } },
         { "id": "oceania", "names": { "en": "Oceania", "fr": "Océanie" } }
       ]
+    },
+    {
+      "id": "periods",
+      "label": { "en": "Period", "fr": "Période" },
+      "summary": { "en": "All elements or by period", "fr": "Tous les éléments ou par période" },
+      "whole": {
+        "id": "elements",
+        "names": { "en": "All elements", "fr": "Tous les éléments" }
+      },
+      "parts": [
+        { "id": "periods_1_3", "names": { "en": "Periods 1 to 3", "fr": "Périodes 1 à 3" } },
+        { "id": "periods_4_5", "names": { "en": "Periods 4 and 5", "fr": "Périodes 4 et 5" } },
+        { "id": "period_6", "names": { "en": "Period 6", "fr": "Période 6" } },
+        { "id": "period_7", "names": { "en": "Period 7", "fr": "Période 7" } }
+      ]
+    },
+    {
+      "id": "france_zones",
+      "label": { "en": "Zone", "fr": "Zone" },
+      "summary": { "en": "All of France or by zone", "fr": "Toute la France ou par zone" },
+      "whole": {
+        "id": "france",
+        "names": { "en": "All of France", "fr": "Toute la France" }
+      },
+      "parts": [
+        { "id": "northwest", "names": { "en": "Northwest", "fr": "Nord-Ouest" } },
+        { "id": "northeast", "names": { "en": "Northeast", "fr": "Nord-Est" } },
+        { "id": "southwest", "names": { "en": "Southwest", "fr": "Sud-Ouest" } },
+        { "id": "southeast_overseas", "names": { "en": "Southeast and overseas", "fr": "Sud-Est et outre-mer" } }
+      ]
+    },
+    {
+      "id": "us_regions",
+      "label": { "en": "Region", "fr": "Région" },
+      "summary": { "en": "All states or by region", "fr": "Tous les États ou par région" },
+      "whole": {
+        "id": "states",
+        "names": { "en": "All states", "fr": "Tous les États" }
+      },
+      "parts": [
+        { "id": "northeast", "names": { "en": "Northeast", "fr": "Nord-Est" } },
+        { "id": "midwest", "names": { "en": "Midwest", "fr": "Midwest" } },
+        { "id": "south", "names": { "en": "South", "fr": "Sud" } },
+        { "id": "west", "names": { "en": "West", "fr": "Ouest" } }
+      ]
     }
   ],
   "themes": [
@@ -35,6 +96,110 @@
       "order": "alphabetical",
       "languages": ["en", "fr"],
       "names": { "en": "Capitals", "fr": "Capitales" }
+    },
+    {
+      "id": "french_regions",
+      "category": "geography",
+      "split": null,
+      "order": "alphabetical",
+      "languages": ["fr"],
+      "names": { "en": "French regional capitals", "fr": "Chefs-lieux des régions françaises" }
+    },
+    {
+      "id": "french_departments",
+      "category": "geography",
+      "split": "france_zones",
+      "order": "alphabetical",
+      "languages": ["fr"],
+      "names": { "en": "French departments", "fr": "Départements français" }
+    },
+    {
+      "id": "french_prefectures",
+      "category": "geography",
+      "split": "france_zones",
+      "order": "alphabetical",
+      "languages": ["fr"],
+      "names": { "en": "French department prefectures", "fr": "Préfectures des départements" }
+    },
+    {
+      "id": "us_states",
+      "category": "geography",
+      "split": "us_regions",
+      "order": "alphabetical",
+      "languages": ["en", "fr"],
+      "names": { "en": "US state capitals", "fr": "Capitales des États américains" }
+    },
+    {
+      "id": "french_presidents",
+      "category": "history",
+      "split": null,
+      "order": "file",
+      "languages": ["fr"],
+      "names": { "en": "French presidents", "fr": "Présidents français" }
+    },
+    {
+      "id": "us_presidents",
+      "category": "history",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "US presidents", "fr": "Présidents américains" }
+    },
+    {
+      "id": "chemical_symbols",
+      "category": "science",
+      "split": "periods",
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Chemical symbols", "fr": "Symboles chimiques" }
+    },
+    {
+      "id": "atomic_numbers",
+      "category": "science",
+      "split": "periods",
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Atomic numbers", "fr": "Numéros atomiques" }
+    },
+    {
+      "id": "morse",
+      "category": "codes",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Morse code", "fr": "Code Morse" }
+    },
+    {
+      "id": "braille",
+      "category": "codes",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Braille", "fr": "Braille" }
+    },
+    {
+      "id": "nato_alphabet",
+      "category": "codes",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "NATO alphabet", "fr": "Alphabet OTAN" }
+    },
+    {
+      "id": "zodiac",
+      "category": "culture",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Zodiac signs", "fr": "Signes du zodiaque" }
+    },
+    {
+      "id": "greek_gods",
+      "category": "culture",
+      "split": null,
+      "order": "file",
+      "languages": ["en", "fr"],
+      "names": { "en": "Greek gods", "fr": "Dieux grecs" }
     }
   ]
 }

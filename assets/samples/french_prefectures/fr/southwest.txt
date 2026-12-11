@@ -1,0 +1,25 @@
+Charente;Angoulême
+Charente-Maritime;La Rochelle
+Corrèze;Tulle
+Creuse;Guéret
+Dordogne;Périgueux
+Gironde;Bordeaux
+Landes;Mont-de-Marsan
+Lot-et-Garonne;Agen
+Pyrénées-Atlantiques;Pau
+Deux-Sèvres;Niort
+Vienne;Poitiers
+Haute-Vienne;Limoges
+Ariège;Foix
+Aude;Carcassonne
+Aveyron;Rodez
+Gard;Nîmes
+Haute-Garonne;Toulouse
+Gers;Auch
+Hérault;Montpellier
+Lot;Cahors
+Lozère;Mende
+Hautes-Pyrénées;Tarbes
+Pyrénées-Orientales;Perpignan
+Tarn;Albi
+Tarn-et-Garonne;Montauban

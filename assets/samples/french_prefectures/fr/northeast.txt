@@ -1,0 +1,26 @@
+Paris;Paris
+Seine-et-Marne;Melun
+Yvelines;Versailles
+Essonne;Évry-Courcouronnes
+Hauts-de-Seine;Nanterre
+Seine-Saint-Denis;Bobigny
+Val-de-Marne;Créteil
+Val-d'Oise;Pontoise
+Ardennes;Charleville-Mézières
+Aube;Troyes
+Marne;Châlons-en-Champagne
+Haute-Marne;Chaumont
+Meurthe-et-Moselle;Nancy
+Meuse;Bar-le-Duc
+Moselle;Metz
+Bas-Rhin;Strasbourg
+Haut-Rhin;Colmar
+Vosges;Épinal
+Côte-d'Or;Dijon
+Doubs;Besançon
+Jura;Lons-le-Saunier
+Nièvre;Nevers
+Haute-Saône;Vesoul
+Saône-et-Loire;Mâcon
+Yonne;Auxerre
+Territoire de Belfort;Belfort

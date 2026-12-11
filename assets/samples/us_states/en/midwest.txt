@@ -1,0 +1,12 @@
+Illinois;Springfield
+Indiana;Indianapolis
+Michigan;Lansing
+Ohio;Columbus
+Wisconsin;Madison
+Iowa;Des Moines
+Kansas;Topeka
+Minnesota;Saint Paul
+Missouri;Jefferson City
+Nebraska;Lincoln
+North Dakota;Bismarck
+South Dakota;Pierre

@@ -242,7 +242,8 @@ void main() {
         tester.getTopLeft(inSheet('English')).dy,
         lessThan(tester.getTopLeft(inSheet('Français')).dy),
       );
-      expect(inSheet('1 template'), findsNWidgets(2));
+      expect(inSheet('10 templates'), findsOneWidget);
+      expect(inSheet('14 templates'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(BottomSheet),

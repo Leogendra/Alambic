@@ -12,7 +12,7 @@ Out of scope: images on the cards of a sample group, which a theme of flags woul
 
 ### Catalog
 
-A [sample group](../lexicon.md#sample-group) is made of three choices: its theme, its variant and the language of its cards. The catalog holds one theme so far, the capitals, under Geography: the country on the front and its capital on the back ("Afghanistan" → "Kabul"), in English and in French.
+A [sample group](../lexicon.md#sample-group) is made of three choices: its theme, its variant and the language of its cards. The catalog holds fourteen themes in five categories, in English and in French, except four about France, which are in French only. They are listed under [Themes](#themes).
 
 The catalog is described by one file, `assets/samples/catalog.json`, read once before the first frame:
 
@@ -24,6 +24,37 @@ The catalog is described by one file, `assets/samples/catalog.json`, read once b
 A theme refers to its category and its split by their id. A theme that is not split is a single file, `all.txt`, offered without a choice of variant, and its group is named after the theme alone.
 
 The capitals come in six variants: the world, then the five continents as the regions of the United Nations geoscheme (M49) draw them: Africa, America, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Cyprus, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. The four countries outside the United Nations members follow their continent: Kosovo and Vatican City in Europe, the Cook Islands and Niue in Oceania. The 197 countries split into 54 in Africa, 35 in America, 47 in Asia, 45 in Europe and 16 in Oceania.
+
+### Themes
+
+Every theme is built from a public reference, not from memory, and each card is written once per language, in the wording of that language's sources. The French regional capitals, the French departments, their prefectures and the French presidents have no English cards: a reader of English has no use for them, and the French names are the ones that count. Their names stay written in English as well, for the list of an English app that picks the French cards.
+
+| Category | Theme | Cards | Variants | Source |
+|---|---|---|---|---|
+| Geography | Capitals (country → capital) | 197 | the world, 5 continents | UN geoscheme, above |
+| Geography | French regional capitals (region → chef-lieu) | 18 | none | INSEE, official geographic code 2026 |
+| Geography | French departments (code → name) | 101 | all of France, 4 zones (overseas with the southeast) | INSEE, official geographic code 2026 |
+| Geography | French department prefectures (department → prefecture) | 101 | same as the French departments | INSEE, official geographic code 2026 (chef-lieu) |
+| Geography | US state capitals (state → capital) | 50 | all states, 4 census regions | US Census Bureau regions, Wikidata |
+| History | French presidents (name → term) | 25 | none | elysee.fr |
+| History | US presidents (name → term) | 45 | none | Library of Congress |
+| Science | Chemical symbols (symbol → element) | 118 | all elements, 4 groups of periods | Wikidata, checked against PubChem |
+| Science | Atomic numbers (element → number) | 118 | all elements, 4 groups of periods | same |
+| Codes and alphabets | Morse code (character → code) | 36 | none | ITU-R M.1677-1 |
+| Codes and alphabets | Braille (letter → cell) | 26 | none | ICEB (UEB 2024) and CBFU |
+| Codes and alphabets | NATO alphabet (letter → word) | 26 | none | NATO, EU SERA.14020 (ICAO table) |
+| Culture | Zodiac signs (sign → dates) | 12 | none | fr.wikipedia, tropical zodiac |
+| Culture | Greek gods (god → domain) | 34 | none | en and fr Wikipedia, Theoi |
+
+The geography themes are alphabetical. The others keep the order of their files, which is the order of the subject (atomic number, chronology, alphabet, zodiac), so that a distillation introduces them in that order. The chemical symbols and the atomic numbers keep the order of the periods, grouped as 1 to 3, 4 and 5, 6 and 7.
+
+Choices that follow from the typed answer ([Feature 7](7-notifications.md)), which ignores case, accents, spaces, hyphens and apostrophes but nothing else:
+
+- a range of dates is written with an ASCII hyphen ("1879-1887", "March 21 - April 20"), since an en dash would have to be typed;
+- Morse is written with "·" (U+00B7) and "−" (U+2212), since typing "-" would be ignored and "A" would read as "E";
+- an answer holds one quantity or two joined by "and", never a list with commas, since a comma has to be typed.
+
+Two cards go stale: the term of the current French president ("depuis 2017") and of the current US president ("since 2025", second term). They are corrected by hand when the office changes. The zodiac dates differ by a day between sources, so one source was used for both languages.
 
 ### Files
 

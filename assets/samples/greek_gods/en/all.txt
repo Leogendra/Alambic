@@ -1,0 +1,34 @@
+Zeus;Sky and thunder
+Hera;Marriage
+Poseidon;Sea and earthquakes
+Demeter;Agriculture and harvest
+Athena;Wisdom and strategy
+Apollo;Music and prophecy
+Artemis;Hunting and wilderness
+Ares;War
+Aphrodite;Love and beauty
+Hephaestus;Fire and forge
+Hermes;Messenger of the gods
+Hestia;Hearth and home
+Dionysus;Wine and festivity
+Hades;Underworld and the dead
+Persephone;Queen of the underworld
+Eros;Love and desire
+Hecate;Magic and crossroads
+Helios;Sun
+Selene;Moon
+Eos;Dawn
+Nike;Victory
+Pan;Shepherds and flocks
+Asclepius;Medicine
+Hypnos;Sleep
+Thanatos;Death
+Nemesis;Divine retribution
+Hebe;Youth
+Iris;Rainbow
+Tyche;Fortune and chance
+Eris;Discord
+Nyx;Night
+Gaia;Earth
+Uranus;Primordial sky
+Cronus;King of the Titans

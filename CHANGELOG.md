@@ -11,6 +11,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.
 - "AMOLED black", in Settings › Display, puts the dark theme on a pure black background, for OLED screens. It is off by default.
 - The capitals sample group now also comes one continent at a time: Africa, America, Asia, Europe and Oceania. "New" in the Groups tab offers "Template", a page of the ready-made groups by category, in the language of your choice, picked at the top right. A template then lets you pick the continent, and previews the group before creating it.
+- Nine more templates, in English and in French: US state capitals (all states or by region), US presidents, chemical symbols and atomic numbers (all elements or by group of periods), Morse code, braille, the NATO alphabet, zodiac signs and Greek gods. Four more are in French only: French regional capitals, French departments and their prefectures (all of France or by zone), and French presidents.
 
 ### Changed
 

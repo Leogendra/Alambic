@@ -1,0 +1,25 @@
+Côtes-d'Armor;Saint-Brieuc
+Finistère;Quimper
+Ille-et-Vilaine;Rennes
+Morbihan;Vannes
+Calvados;Caen
+Eure;Évreux
+Manche;Saint-Lô
+Orne;Alençon
+Seine-Maritime;Rouen
+Loire-Atlantique;Nantes
+Maine-et-Loire;Angers
+Mayenne;Laval
+Sarthe;Le Mans
+Vendée;La Roche-sur-Yon
+Aisne;Laon
+Nord;Lille
+Oise;Beauvais
+Pas-de-Calais;Arras
+Somme;Amiens
+Cher;Bourges
+Eure-et-Loir;Chartres
+Indre;Châteauroux
+Indre-et-Loire;Tours
+Loir-et-Cher;Blois
+Loiret;Orléans

@@ -1,0 +1,34 @@
+Zeus;Ciel et foudre
+Héra;Mariage
+Poséidon;Mer et séismes
+Déméter;Agriculture et moissons
+Athéna;Sagesse et stratégie
+Apollon;Musique et divination
+Artémis;Chasse et nature sauvage
+Arès;Guerre
+Aphrodite;Amour et beauté
+Héphaïstos;Feu et forge
+Hermès;Messager des dieux
+Hestia;Foyer domestique
+Dionysos;Vin et fête
+Hadès;Enfers et morts
+Perséphone;Reine des Enfers
+Éros;Désir amoureux
+Hécate;Magie et carrefours
+Hélios;Soleil
+Séléné;Lune
+Éos;Aurore
+Niké;Victoire
+Pan;Bergers et troupeaux
+Asclépios;Médecine
+Hypnos;Sommeil
+Thanatos;Mort
+Némésis;Vengeance divine
+Hébé;Jeunesse
+Iris;Arc-en-ciel
+Tyché;Fortune et hasard
+Éris;Discorde
+Nyx;Nuit
+Gaïa;Terre
+Ouranos;Ciel primordial
+Cronos;Roi des Titans

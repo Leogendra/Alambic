@@ -27,7 +27,7 @@ The capitals come in six variants: the world, then the five continents as the re
 
 ### Files
 
-Each part of a theme is a text file per language, `assets/samples/<theme>/<language>/<part>.txt`, in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). The world has no file: it gathers every part of the theme. Each country is therefore written once per language, and correcting a capital changes one line.
+Each part of a theme is a text file per language, `assets/samples/<theme>/<language>/<part>.txt`, in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). The world has no file: it gathers every part of the theme, a card written in two parts (same front and same back) kept once; two cards that only share their front are both kept. Each country is therefore written once per language, and correcting a capital changes one line.
 
 The cards of the capitals are sorted alphabetically by their front, whatever the case and the accents: "Égypte" comes among the E, between "Danemark" and "Espagne". The order of the lines in a file therefore does not matter. This order is the [queue](../lexicon.md#queue) of the group created. A theme can instead keep the order of its files, part after part, for cards that build on one another.
 
@@ -72,7 +72,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 - The alphabetical order, whatever the case and the accents, is tested as pure logic.
 - The catalog file is tested on itself: unique ids, the names of the languages, every text in each language of its themes, the folders declared in `pubspec.yaml`, the theme of the onboarding in every language of the app. Its parsing is tested on inline catalogs: a theme that is not split, an unknown category refused.
-- The cards are tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, no card twice, the world gathering the continents in alphabetical order, a continent read alone, and the countries across two continents.
+- The cards are tested on the asset files themselves, through the service, for every theme and every language: no rejected line, as many cards per variant in every language, the world gathering the continents in alphabetical order, a continent read alone, and the countries across two continents. A whole read from fake parts keeps once a card written in two parts, and both cards sharing only their front.
 - What a creation stores (the order, pending cards, the global preset, no back, no distillation) and a name already taken are tested on the service, over an in-memory database.
 - "New" is driven on the tab, read back from the database: the two kinds of group offered (captured), "Templates" in the language of the app (captured), the choice of the language from the title bar (captured), the sheet opened on the world with no choice of language (captured), its height kept while a continent is read, a continent in another language than the app created and opened in place of "Templates" (captured), and a name already taken opened unchanged.
 

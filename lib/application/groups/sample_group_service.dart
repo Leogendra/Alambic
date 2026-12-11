@@ -31,16 +31,22 @@ class SampleGroupService {
   _loadPart;
 
   /// The cards of [edition], in their queue order: the cards of each of its
-  /// parts, sorted by their front when its theme is alphabetical.
+  /// parts, a card written in two parts kept once, sorted by their front when
+  /// its theme is alphabetical.
   Future<List<BulkCardDraft>> cards(SampleEdition edition) async {
     final theme = edition.theme;
     final texts = await Future.wait([
       for (final part in theme.partsOf(edition.variant))
         _loadPart(theme, part, edition.languageCode),
     ]);
+    final seen = <(String, String)>{};
     final drafts = [
       for (final text in texts)
-        ...BulkCardParser.parse(text, BulkCardParser.defaultSeparator).drafts,
+        for (final draft in BulkCardParser.parse(
+          text,
+          BulkCardParser.defaultSeparator,
+        ).drafts)
+          if (seen.add((draft.front, draft.back))) draft,
     ];
     if (theme.isAlphabetical) {
       drafts.sort((a, b) => FoldedText.compare(a.front, b.front));

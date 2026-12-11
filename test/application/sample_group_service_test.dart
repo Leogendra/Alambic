@@ -91,26 +91,23 @@ void main() {
         }
       },
     );
+  });
 
-    test('no card is written twice in a theme', () async {
-      for (final theme in testSampleCatalog.themes) {
-        for (final languageCode in theme.languageCodes) {
-          final fronts = [
-            for (final card in await samples.cards((
-              theme: theme,
-              variant: theme.whole,
-              languageCode: languageCode,
-            )))
-              card.front,
-          ];
-          expect(
-            fronts.toSet(),
-            hasLength(fronts.length),
-            reason: '${theme.id} $languageCode',
-          );
-        }
-      }
-    });
+  test('keeps once in the whole a card written in two parts, and two cards '
+      'that only share their front', () async {
+    final texts = {
+      'africa': 'Avocat;Lawyer\nCaire;Cairo',
+      'europe': 'Avocat;Lawyer\nAvocat;Avocado',
+    };
+    final services = SampleServices(database, FixedClock(sampleNow));
+    final drafts = await SampleGroupService(
+      groups: services.groups,
+      cards: services.cards,
+      loadPart: (theme, part, languageCode) async => texts[part.id] ?? '',
+    ).cards(capitals('world', 'fr'));
+    expect([
+      for (final draft in drafts) '${draft.front};${draft.back}',
+    ], unorderedEquals(['Avocat;Lawyer', 'Avocat;Avocado', 'Caire;Cairo']));
   });
 
   test('reads the capitals of the world from every region, in alphabetical '

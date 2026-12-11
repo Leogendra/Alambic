@@ -72,10 +72,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          if (split != null) ...[
-            _variantGrid(),
-            const SizedBox(height: 20),
-          ],
+          if (split != null) ...[_variantGrid(), const SizedBox(height: 20)],
           _Preview(name: edition.groupName, cards: cards),
           const SizedBox(height: 16),
           FilledButton(

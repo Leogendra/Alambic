@@ -8,18 +8,15 @@ import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/application/preferences/interface_settings_providers.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/preferences/interface_settings.dart';
-import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
 import 'package:alambic/domain/notifications/reminder_settings.dart';
 import 'package:alambic/domain/scheduling/clock_time.dart';
-import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/onboarding/onboarding_screen.dart';
 
 import '../../support/fake_interface_settings_store.dart';
 import '../../support/fake_notifications.dart';
-import '../../support/fixed_clock.dart';
 import '../../support/screen_harness.dart';
 import '../../support/sample_data.dart';
 import '../../support/test_database.dart';
@@ -99,11 +96,6 @@ void main() {
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
   }
 
-  Future<void> reachSampleGroup(WidgetTester tester) async {
-    await reachPermissions(tester);
-    await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
-  }
-
   /// Ends the onboarding with [button], once the group is stored.
   Future<void> finishWith(WidgetTester tester, String button) async {
     await tester.tap(find.text(button));
@@ -123,8 +115,8 @@ void main() {
     return [for (final group in groups!) group.name];
   }
 
-  testScreen('going through the four screens asks the permissions, creates '
-      'the sample group, then opens it', (tester) async {
+  testScreen('going through the three screens asks the permissions, creates '
+      'no group, then points out "New" in the Groups tab', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
     await waitForSampleCards(tester);
@@ -132,36 +124,42 @@ void main() {
     expect(find.text('197 CARDS, ONE A DAY'), findsOneWidget);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
 
-    await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
+    await finishWith(tester, l10n.onboardingAllowNotifications);
     expect(presenter.notificationPermissionRequests, 1);
     expect(alarms.permissionRequests, 1);
-
-    expect(find.text('Capitals · World'), findsOneWidget);
-    expect(find.text('197 cards'), findsOneWidget);
-    expect(find.text(l10n.onboardingSampleBody(197)), findsOneWidget);
-    await finishWith(tester, l10n.onboardingGetStarted);
-
-    expect(await groupNames(tester), ['Capitals · World']);
-    final cards = await tester.runAsync(
-      () => CardRepository(database).getAll(),
-    );
-    expect(cards, hasLength(197));
-    expect(cards!.every((card) => card.isPending), isTrue);
     expect(store.saved.onboardingDone, isTrue);
-    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(await groupNames(tester), isEmpty);
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.text(l10n.groupsNewTour), findsOneWidget);
+    await captureShot(tester, find.byType(Navigator).first, 'groups_new_tour');
+
+    await tapAndSettle(tester, find.text(l10n.commonNew));
+    expect(find.text(l10n.groupsNewTour), findsNothing);
+    expect(find.text(l10n.newGroupTitle), findsOneWidget);
+    expect(find.text(l10n.newGroupSample), findsOneWidget);
   });
 
-  testScreen('"Skip" opens the tabs without creating the sample group', (
-    tester,
-  ) async {
+  testScreen('touched elsewhere, the pointer on "New" goes away without '
+      'opening it', (tester) async {
     await pumpApp(tester);
-    await reachSampleGroup(tester);
+    await reachPermissions(tester);
+    await finishWith(tester, l10n.onboardingAllowNotifications);
+
+    await tapAndSettle(tester, find.text(l10n.groupsNewTour));
+    expect(find.text(l10n.groupsNewTour), findsNothing);
+    expect(find.text(l10n.newGroupTitle), findsNothing);
+    expect(find.text(l10n.commonNew), findsOneWidget);
+  });
+
+  testScreen('"Skip" opens Home, without pointing out "New"', (tester) async {
+    await pumpApp(tester);
+    await reachPermissions(tester);
     await finishWith(tester, l10n.onboardingSkip);
 
     expect(await groupNames(tester), isEmpty);
     expect(store.saved.onboardingDone, isTrue);
     expect(find.byType(MainShell), findsOneWidget);
-    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(find.text(l10n.groupsNewTour), findsNothing);
   });
 
   testScreen('"Skip" on the first screen ends the onboarding as well', (
@@ -182,11 +180,11 @@ void main() {
     alarms.exactAllowed = true;
     await pumpApp(tester);
     await reachPermissions(tester);
-    await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
+    await finishWith(tester, l10n.onboardingAllowNotifications);
 
     expect(presenter.notificationPermissionRequests, 1);
     expect(alarms.permissionRequests, 0);
-    expect(find.text(l10n.onboardingSampleTitle), findsOneWidget);
+    expect(find.byType(MainShell), findsOneWidget);
   });
 
   testScreen('"Back" returns to the previous screen, absent on the first', (
@@ -227,66 +225,6 @@ void main() {
     expect(presenter.testPrompt, isNull);
   });
 
-  testScreen('in French, the sample group is named in French', (tester) async {
-    await pumpApp(tester, locale: const Locale('fr'));
-    await tapAndSettle(tester, find.text('Suivant'));
-    await waitForSampleCards(tester);
-    await tapAndSettle(tester, find.text('Suivant'));
-    await tapAndSettle(tester, find.text('Autoriser les notifications'));
-    await finishWith(tester, 'Ouvrir le groupe');
-
-    expect(await groupNames(tester), ['Capitales · Monde']);
-    final cards = await tester.runAsync(
-      () => CardRepository(database).getAll(),
-    );
-    expect(cards!.map((card) => card.backText), contains('Kaboul'));
-  });
-
-  testScreen('the sample group is created once: a later launch, even after '
-      'its deletion, does not create it again', (tester) async {
-    await pumpApp(tester);
-    await reachSampleGroup(tester);
-    await finishWith(tester, l10n.onboardingGetStarted);
-    final groupId = (await tester.runAsync(
-      () => GroupRepository(database).watchAll().first,
-    ))!.single.id;
-    await tester.runAsync(
-      () => SampleServices(
-        database,
-        FixedClock(sampleNow),
-      ).groups.delete(groupId),
-    );
-
-    // A new launch: the group page "Get started" opened is gone with the app.
-    await tester.pumpWidget(const SizedBox());
-    await pumpApp(tester, onboardingDone: store.saved.onboardingDone);
-    expect(find.byType(MainShell), findsOneWidget);
-    expect(await groupNames(tester), isEmpty);
-  });
-
-  testScreen('replayed, "Get started" opens the group already named like the '
-      'sample group instead of creating it again', (tester) async {
-    final existingId = (await tester.runAsync(
-      () => SampleServices(
-        database,
-        FixedClock(sampleNow),
-      ).groups.create('Capitals · World'),
-    ))!;
-    await pumpApp(tester);
-    await reachSampleGroup(tester);
-    await finishWith(tester, l10n.onboardingGetStarted);
-
-    expect(await groupNames(tester), ['Capitals · World']);
-    final cards = await tester.runAsync(
-      () => CardRepository(database).getAll(),
-    );
-    expect(cards, isEmpty);
-    expect(
-      tester.widget<GroupDetailScreen>(find.byType(GroupDetailScreen)).groupId,
-      existingId,
-    );
-  });
-
   testScreen('the welcome screens', (tester) async {
     await pumpScreen(tester, const OnboardingScreen(), overrides: overrides());
     expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
@@ -311,14 +249,6 @@ void main() {
       tester,
       find.byType(OnboardingScreen),
       'onboarding_permissions',
-    );
-    await expectNoOverflow(tester);
-    await tapAndSettle(tester, find.text(l10n.onboardingAllowNotifications));
-    expect(find.text(l10n.onboardingSampleTitle), findsOneWidget);
-    await captureShot(
-      tester,
-      find.byType(OnboardingScreen),
-      'onboarding_sample_group',
     );
     await expectNoOverflow(tester);
   });

@@ -14,6 +14,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Changed
 
+- The onboarding no longer creates the capitals group. It now has three screens, then opens the Groups tab and points out "New", to create an empty group or one from the templates.
 - Sample groups are now named after their continent: the capitals of the world are "Capitals · World", or "Capitales · Monde" in French. A group created earlier as "Capitals" keeps its name and its cards.
 - Notifications now come in a random order, which changes every day, group after group, instead of the order in which the cards were created. "Start here" chains the cards in that order too.
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.

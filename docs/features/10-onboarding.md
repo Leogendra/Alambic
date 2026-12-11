@@ -4,13 +4,13 @@ Status: implemented (2026-12-11)
 
 ## Goal
 
-On the first launch, explain the app in a sentence, get the permissions without which nothing is notified, and leave the user a group to distill, whose first card arrives the same day. After that, the app always opens on its tabs.
+On the first launch, explain the app in a sentence, get the permissions without which nothing is notified, and lead the user to create a first group, empty or from a template. After that, the app always opens on its tabs.
 
 ## Implementation overview
 
 `AlambicApp` shows the welcome screens until they have been gone through once, then the tabs. Whether they were is an [interface preference](#interface-preferences), read before the first frame so that the app never flashes the wrong screen.
 
-The four screens follow each other with a button at the bottom, under a row of dots that shows where the user is. At the top, "Back" returns to the previous screen (the system back does too), and "Skip" ends the onboarding from any screen, as on the last one. Each screen puts its illustration first, then its title and its text, centred in the height:
+The three screens follow each other with a button at the bottom, under a row of dots that shows where the user is. At the top, "Back" returns to the previous screen (the system back does too), and "Skip" ends the onboarding from any screen, as on the last one. Each screen puts its illustration first, then its title and its text, centred in the height:
 
 1. **The principle**: "Learn it once, keep it for good.", under "One card, multiple reminders": a line of dots for the start of a card and its reminders after 1 day, 2 days, 1 week and 1 month, not to scale, and "Each correct answer spaces out the next reminder."
 2. **The distillation**: "Distill what you learn, one drop at a time.", under "197 cards, one a day": the cards of the [sample group](#sample-group) as a pile, then a dot for each day of a week from Monday, and "You choose the pace". The number is the sample group's, so the illustration waits for its cards to be read. The screen explains what [distilling](../lexicon.md#distillation) does before the user meets the word on the group page.
@@ -18,16 +18,13 @@ The four screens follow each other with a button at the bottom, under a row of d
    - the reminder time, the one saved (12:00 by default). A time picked becomes at once the fixed time of the app's [schedule](../lexicon.md#schedule), so that "Skip" keeps it. A notice under it says when that time falls in the [quiet hours](7-notifications.md#safeguards), which a fresh install has off: it shows only when the onboarding is replayed.
    - "Test notification", which shows at once the card notification of the illustration, "What is the capital of Peru?" in the group "Capitals". It asks for the notification permission first, since without it nothing would show. The notification is tied to no card but has the buttons of a real card notification ([Feature 7](7-notifications.md#exact-alarms-restarts-and-permissions)): "Reveal" shows "Lima" and "Hide" asks again, "Correct" and "Again" show what they would do, with demonstration delays, and record nothing. Touching it opens the app on Home.
 
-   The button of the screen, "Allow notifications", asks for the notification permission (the Android 13 dialog), then opens the system page of exact alarms when they are refused, and moves on to the next screen without waiting for the user to come back from it. Both can be refused: the app still works, with Settings offering both again ([Feature 7](7-notifications.md#exact-alarms-restarts-and-permissions)).
-4. **A group to get started**: the sample group, with its number of cards and its first card ("Afghanistan → Kabul"), and "197 capitals are waiting".
+   The button of the screen, "Allow notifications", asks for the notification permission (the Android 13 dialog), then opens the system page of exact alarms when they are refused, and ends the onboarding without waiting for the user to come back from it. Both can be refused: the app still works, with Settings offering both again ([Feature 7](7-notifications.md#exact-alarms-restarts-and-permissions)).
 
-"Get started" on the last screen creates the sample group, marks the onboarding as done and opens the tabs, with the page of the group above them. "Skip" on any screen marks the onboarding as done and leaves the user on Home, with no group created and without asking the permissions when they were not reached. Activating the distillation introduces its first card the same day, at the [daily slot](../lexicon.md#daily-slot) or right away when the slot has passed ([Feature 8](8-distillation.md)). The group to open is handed to the tabs by a notifier (`firstGroupProvider`), which forgets it once opened.
+"Allow notifications" on the last screen marks the onboarding as done and opens the tabs on Groups, with "New" pointed out: the whole screen is dimmed but "New", framed in the accent colour, with "Tap New to create your first group: an empty one, or one from the templates." under it. Touching "New" opens its usual choice, an empty group or a template ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). Touching anywhere else, or going back, only lifts the dimming. It shows once: it is held in memory by a notifier (`newGroupTourProvider`), which the Groups tab clears when it shows it, so an app closed before it is gone does not show it again. "Skip" on any screen marks the onboarding as done and leaves the user on Home, without "New" pointed out and without asking the permissions when they were not reached. The onboarding creates no group.
 
 ### Sample group
 
-The onboarding presents and creates one [sample group](../lexicon.md#sample-group) ([Feature 11](11-sample-groups.md)): the capitals of the world, 197 cards, the country on the front and its capital on the back ("Afghanistan" → "Kabul"), in the language of the app at that moment, "Capitals · World" in English and "Capitales · Monde" in French. A later change of language does not translate them.
-
-"Get started" creates it, and "Skip" creates nothing. The onboarding being done once per installation, so is this creation: a later launch does not create the group again, even after its deletion. "New" in the Groups tab is how a user gets it back after deleting it, or gets it in another language or one continent at a time ([Feature 11](11-sample-groups.md#choosing-a-sample-group)). As any creation of a sample group, a group already bearing its name is opened as it is instead of being created a second time.
+The distillation screen counts the cards of one [sample group](../lexicon.md#sample-group) ([Feature 11](11-sample-groups.md)): the capitals of the world, 197 cards, in the language of the app, or in the first language of the theme when it is not written in that of the app. The onboarding does not create it.
 
 ### Interface preferences
 
@@ -35,31 +32,30 @@ The preferences of the interface on this phone (whether the onboarding was done,
 
 ### Replay
 
-A debug build shows a "Development" panel at the end of Settings, whose "Replay the onboarding" row shows the four screens again, in place of the tabs. It only clears the preference above: finishing opens the group already named like the sample group, if there is one, as any creation of a sample group does, and creates it otherwise. A release build has no such row.
+A debug build shows a "Development" panel at the end of Settings, whose "Replay the onboarding" row shows the three screens again, in place of the tabs. It only clears the preference above. A release build has no such row.
 
 ## Acceptance criteria
 
-- [x] The first launch opens on the four welcome screens; later launches open on the tabs.
+- [x] The first launch opens on the three welcome screens; later launches open on the tabs.
 - [x] The second screen shows the number of cards of the sample group.
 - [x] The third screen asks for notifications, then for exact alarms only while they are refused, with a single button, and sets the fixed time of the app's schedule.
 - [x] "Test notification" shows at once a card notification tied to no card, after asking for notifications; refused, it shows nothing.
-- [x] The last screen shows the sample group; "Get started" creates it, with its 197 cards pending in order, named and written in the language of the app, and opens the group page with "Distill" pointed out. "Skip", from any screen, creates no group and opens Home.
+- [x] The onboarding creates no group. Going through it opens the Groups tab with "New" pointed out, once; touching "New" opens its choice, touching elsewhere only lifts the dimming. "Skip", from any screen, opens Home without it.
 - [x] "Back" returns to the previous screen, from the second one on.
-- [x] The sample group is created once: a later launch does not create it again, even after its deletion.
-- [x] When the onboarding is replayed, finishing it opens the group already named like the sample group, with its cards untouched, instead of creating a second one.
 - [x] The notification permission is not asked at launch anymore.
 
 ## Test strategy
 
-- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, the sample group created with the group page opened, skip from the first and the last screen creating no group, back, the French name, no new group at a later launch after its deletion, and the preference saved at the end.
+- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, no group created and "New" pointed out at the end, touched or dismissed, skip from the first and the last screen opening Home, back, and the preference saved at the end.
 - The time given to the presets is tested on the preset service: fixed-time presets move, time-range presets do not.
-- Each screen is covered by a screen test with a capture in English, the first one in dark theme too and the reminders screen in French too.
+- Each screen, and "New" pointed out, is covered by a screen test with a capture in English, the first one in dark theme too and the reminders screen in French too.
 - The Android notification itself is not covered by a test: it is checked on a device.
 
 ## File mapping
 
-- `lib/features/onboarding/` — the four screens and their shared layout.
-- `lib/application/onboarding/` — the group to open once the tabs show.
+- `lib/features/onboarding/` — the three screens and their shared layout.
+- `lib/application/onboarding/` — whether the Groups tab points out "New" once the tabs show.
+- `lib/app/widgets/spotlight_route.dart` — the dimming around "New".
 - `lib/data/preferences/` — interface preferences and their shared_preferences store.
 - `lib/application/preferences/` — the notifier holding the preferences, and its providers.
 - `lib/app/alambic_app.dart` — chooses between the welcome screens and the tabs.

@@ -217,6 +217,7 @@
   "cardIncomplete": "The front and the back each need a text or an image.",
   "cardGroupMissing": "Choose a group for this card.",
   "groupPickerTitle": "Put in a group",
+  "groupsNewTour": "Tap New to create your first group: an empty one, or one from the templates.",
   "groupsTitle": "Groups",
   "groupsSearchHint": "Search the cards",
   "groupsNoResult": "No card found",
@@ -865,17 +866,6 @@
   "testNotification": "Test notification",
   "onboardingTestNotificationHint": "Click on this button to receive a test notification.",
   "onboardingNext": "Next",
-  "onboardingSampleTitle": "A group to get started",
-  "onboardingSampleBody": "{count} capitals are waiting. Distill the group and the first one arrives today.",
-  "@onboardingSampleBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "onboardingSampleFirstCard": "First card",
-  "onboardingGetStarted": "Open the group",
   "onboardingSkip": "Skip",
   "presetNameStandard": "Standard",
   "presetNameIntensive": "Intensive",

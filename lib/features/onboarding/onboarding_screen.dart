@@ -10,23 +10,19 @@ import '../../data/samples/sample_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'distillation_page.dart';
 import 'permissions_page.dart';
-import 'sample_group_page.dart';
 import 'welcome_page.dart';
 
-/// The four welcome screens of the first launch: the principle, the
-/// distillation, the notification permissions with the reminder time, and
-/// the sample group.
-/// Going through them creates the sample group, named in the language of the
-/// app, and opens the app for good. Skipping them from any screen opens the
-/// app without creating it. The onboarding being shown once, so is the group
-/// created.
+/// The three welcome screens of the first launch: the principle, the
+/// distillation, and the notification permissions with the reminder time.
+/// Going through them opens the app for good on the Groups tab, which points
+/// out "New". Skipping them from any screen opens the app on Home.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
-  static const int pageCount = 4;
+  static const int pageCount = 3;
 
-  /// The id of the theme of the sample group the onboarding presents and
-  /// creates: its whole.
+  /// The id of the theme of the sample group whose number of cards the
+  /// distillation screen shows: its whole.
   static const String sampleThemeId = 'capitals';
 
   @override
@@ -57,15 +53,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  /// Ends the onboarding. When [openGroup], creates the sample group, or finds
-  /// the one a previous onboarding made, for the tabs to open.
-  Future<void> _finish({required bool openGroup}) async {
+  /// Ends the onboarding. When [pointOutNew], the tabs open on Groups with
+  /// "New" pointed out.
+  Future<void> _finish({required bool pointOutNew}) async {
     setState(() => _isFinishing = true);
-    if (openGroup) {
-      final groupId = await ref
-          .read(sampleGroupServiceProvider)
-          .createOrFind(_edition, name: _edition.groupName);
-      ref.read(firstGroupProvider.notifier).remember(groupId);
+    if (pointOutNew) {
+      ref.read(newGroupTourProvider.notifier).request();
     }
     await ref.read(interfaceSettingsProvider.notifier).completeOnboarding();
   }
@@ -90,7 +83,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               _TopBar(
                 onBack: _page == 0 ? null : _back,
-                onSkip: _isFinishing ? null : () => _finish(openGroup: false),
+                onSkip: _isFinishing ? null : () => _finish(pointOutNew: false),
               ),
               Expanded(
                 child: switch (_page) {
@@ -99,13 +92,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     sampleCardCount: sampleCards?.length,
                     onNext: _next,
                   ),
-                  2 => PermissionsPage(onNext: _next),
-                  _ => SampleGroupPage(
-                    name: _edition.groupName,
-                    cards: sampleCards,
-                    onStart: _isFinishing
-                        ? null
-                        : () => _finish(openGroup: true),
+                  _ => PermissionsPage(
+                    onNext: () => _finish(pointOutNew: true),
                   ),
                 },
               ),

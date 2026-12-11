@@ -6,7 +6,7 @@ Status: implemented (2026-12-11)
 
 Give the user groups of ready-made cards to start from, without typing them: [sample themes](../lexicon.md#sample-theme) such as the capitals of the world, which the user takes whole or one continent at a time, in the language of their choice. The screens call them "templates", since "preset" already names the rhythms of the reviews ([Feature 2](2-presets.md)). Adding a theme, a part or a language takes files and lines of the catalog file, never code.
 
-Out of scope: images on the cards of a sample group, which a theme of flags would need, and the choice of the group created at the end of the onboarding, which is always the world capitals ([Feature 10](10-onboarding.md#sample-group)).
+Out of scope: images on the cards of a sample group, which a theme of flags would need. The onboarding creates no sample group: it points out "New" ([Feature 10](10-onboarding.md)).
 
 ## Implementation overview
 
@@ -82,7 +82,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 - `assets/samples/` — the cards, one folder per theme and per language.
 - `lib/data/samples/` — the catalog read from its file (`SampleCatalog`), its themes, splits, parts and editions, the name of a group, and the reading of the card files.
 - `lib/application/groups/sample_group_providers.dart` — the catalog, overridden at startup, and the cards of an edition.
-- `lib/application/groups/sample_group_service.dart` — the cards of an edition and the creation of its group, shared with the onboarding.
+- `lib/application/groups/sample_group_service.dart` — the cards of an edition and the creation of its group.
 - `lib/domain/text/folded_text.dart` — the order whatever the case and the accents, shared with the typed answer.
 - `lib/app/formatting/sample_group_labels.dart` — a text of the catalog in the language of the app, or else in that of the cards.
 - `lib/features/groups/new_group_dialog.dart` — "Empty group" or "Template".

@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/alambic_colors.dart';
+import '../../app/widgets/spotlight_route.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
 import '../../application/cards/card_providers.dart';
 import '../../application/groups/group_providers.dart';
+import '../../application/onboarding/onboarding_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
@@ -15,7 +17,8 @@ import 'group_summary_tile.dart';
 import 'new_group_dialog.dart';
 import 'sample_groups_screen.dart';
 
-/// Groups tab: card search on top, then the groups.
+/// Groups tab: card search on top, then the groups. Right after the
+/// onboarding, "New" is pointed out.
 class GroupsScreen extends ConsumerStatefulWidget {
   const GroupsScreen({super.key});
 
@@ -25,6 +28,30 @@ class GroupsScreen extends ConsumerStatefulWidget {
 
 class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   String _query = '';
+  final GlobalKey _newButton = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(newGroupTourProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _pointOutNew());
+    }
+  }
+
+  /// Dims the tab but "New"; touching it goes on as "New" does.
+  Future<void> _pointOutNew() async {
+    if (!mounted || !ref.read(newGroupTourProvider.notifier).take()) {
+      return;
+    }
+    final touched = await showSpotlight(
+      context,
+      target: _newButton,
+      message: AppLocalizations.of(context).groupsNewTour,
+    );
+    if (touched && mounted) {
+      await _createGroup();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +97,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
           ),
         const SizedBox(height: 8),
         TextButton.icon(
+          key: _newButton,
           onPressed: _createGroup,
           icon: const Icon(Icons.add),
           label: Text(strings.commonNew),

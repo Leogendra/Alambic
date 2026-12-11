@@ -41,7 +41,7 @@ The language of the cards is the language the user reads. It is a pill at the ri
 
 Touching a theme opens a sheet, in the language of the page, which holds from top to bottom:
 
-- the title of the split ("Continent") and the variants, two by two, World first and selected when the sheet opens; a theme that is not split has none;
+- the title of the split ("Continent") as the title of the sheet, then the variants, two by two, World first and selected when the sheet opens; a theme that is not split is titled with its name and has no variants;
 - a panel showing the group the choices make: its name, its number of cards and its first three cards ("Afghanistan → Kabul"), updated at each choice. While the cards of a new choice are read, it keeps showing the previous ones, so that the sheet keeps its height;
 - "Create the group", which creates the group with its cards waiting, then opens its page in place of "Templates", so that going back returns to the Groups tab.
 

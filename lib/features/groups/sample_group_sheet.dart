@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/choice_tile.dart';
-import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/sample_group_providers.dart';
 import '../../data/samples/sample_edition.dart';
@@ -14,9 +13,10 @@ import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Bottom sheet to pick a sample group of [theme] with its cards in
-/// [languageCode]: its variant when it is split, the whole by default, above
-/// the name, the number of cards and the first cards of the group. Returns the edition to
-/// create, or `null` when dismissed.
+/// [languageCode]: its variant when it is split, under the title of the
+/// split, the whole by default, above the name, the number of cards and the
+/// first cards of the group. A theme that is not split is titled with its
+/// name. Returns the edition to create, or `null` when dismissed.
 Future<SampleEdition?> showSampleGroupSheet(
   BuildContext context,
   SampleTheme theme, {
@@ -55,6 +55,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
     );
     final cards = _shownCards =
         ref.watch(sampleCardsProvider(edition)).value ?? _shownCards;
+    final split = widget.theme.split;
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -63,14 +64,15 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
             child: Text(
-              sampleLabel(context, widget.theme.names, widget.languageCode),
+              sampleLabel(
+                context,
+                split?.label ?? widget.theme.names,
+                widget.languageCode,
+              ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          if (widget.theme.split case final split?) ...[
-            SectionLabel(
-              sampleLabel(context, split.label, widget.languageCode),
-            ),
+          if (split != null) ...[
             _variantGrid(),
             const SizedBox(height: 20),
           ],

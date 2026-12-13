@@ -5,6 +5,7 @@ import '../../app/formatting/date_labels.dart';
 import '../../app/formatting/reminder_settings_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/count_stepper.dart';
+import '../../app/widgets/notification_drop.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
@@ -45,6 +46,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
   late DistillationSettings _settings =
       widget.currentSettings ?? const DistillationSettings();
   bool _activating = false;
+  final GlobalKey _activateKey = GlobalKey();
 
   /// Takes the change in; once activated, saves it at once.
   void _update(DistillationSettings Function(DistillationSettings) change) {
@@ -238,6 +240,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
         ),
         if (!widget.isAdjusting)
           FilledButton(
+            key: _activateKey,
             onPressed: _activating ? null : _activate,
             child: Text(strings.distillActivate),
           ),
@@ -298,15 +301,30 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
 
   /// Asks for notifications first, where needed: without them, no card of
   /// the distillation would be notified. Refused, it activates all the same,
-  /// the cards staying reviewable in the app.
+  /// the cards staying reviewable in the app. Allowed, the first batch is
+  /// notified at once instead of at the next wake-up, and a drop leaves the
+  /// button for the top of the screen, as if it sent the notification.
   Future<void> _activate() async {
     final navigator = Navigator.of(context);
+    final overlay = Overlay.of(context);
+    final button = _activateKey.currentContext?.findRenderObject();
+    final origin = button is RenderBox && button.hasSize
+        ? button.localToGlobal(button.size.center(Offset.zero))
+        : null;
     setState(() => _activating = true);
-    await ref.read(notificationPresenterProvider).requestPermission();
+    final allowed = await ref
+        .read(notificationPresenterProvider)
+        .requestPermission();
     await ref
         .read(distillationServiceProvider)
         .activate(widget.groupId, _settings);
+    final notified = allowed
+        ? await ref.read(notificationDispatcherProvider).dispatchDue()
+        : 0;
     navigator.pop();
+    if (notified > 0 && origin != null) {
+      sendNotificationDrop(overlay, from: origin);
+    }
   }
 }
 

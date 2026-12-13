@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:alambic/application/notifications/notification_providers.dart';
+import 'package:alambic/application/randomness.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
@@ -12,6 +13,7 @@ import 'package:alambic/domain/groups/remanence_interval.dart';
 import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/app/formatting/interval_labels.dart';
 import 'package:alambic/app/widgets/interval_chip.dart';
+import 'package:alambic/app/widgets/notification_drop.dart';
 import 'package:alambic/features/distillation/distill_screen.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/home/home_screen.dart';
@@ -19,6 +21,7 @@ import 'package:alambic/features/presets/preset_editor_screen.dart';
 
 import '../../support/fake_notifications.dart';
 import '../../support/fixed_clock.dart';
+import '../../support/fixed_random.dart';
 import '../../support/screen_harness.dart';
 import '../../support/sample_data.dart';
 import '../../support/test_database.dart';
@@ -33,10 +36,16 @@ void main() {
 
   /// Sample data, and a "Japanese" group of six cards distilled one card a
   /// day, activated at 9am unless [activate] is false.
-  Future<void> seed(WidgetTester tester, {bool activate = true}) async {
+  Future<void> seed(
+    WidgetTester tester, {
+    bool activate = true,
+    bool withSamples = true,
+  }) async {
     await tester.runAsync(() async {
       final samples = SampleServices(database, FixedClock(sampleNow));
-      await seedSampleData(samples);
+      if (withSamples) {
+        await seedSampleData(samples);
+      }
       japaneseId = await samples.groups.create('Japanese');
       for (final (word, meaning) in [
         ('neko', 'cat'),
@@ -276,6 +285,8 @@ void main() {
       overrides: [
         ...screenOverrides(database, sampleNow),
         notificationPresenterProvider.overrideWithValue(presenter),
+        alarmSchedulerProvider.overrideWithValue(FakeAlarmScheduler()),
+        plannedAlarmStoreProvider.overrideWithValue(InMemoryAlarmStore()),
       ],
     );
     await tester.tap(find.byTooltip(l10n.distillMoreCards));
@@ -286,7 +297,7 @@ void main() {
     await tester.ensureVisible(find.text(l10n.distillActivate));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.distillActivate));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(presenter.notificationPermissionRequests, 1);
     final distillations = await tester.runAsync(
       () => DistillationRepository(database).getAll(),
@@ -318,6 +329,76 @@ void main() {
     );
     expect(distillations!.single.groupId, japaneseId);
     expect(find.byType(DistillScreen), findsNothing);
+  });
+
+  /// Opens "Distill" from the group page of Japanese at [now] and taps
+  /// "Start distilling", with notifications allowed unless [allowed] is false.
+  /// Only the cards of Japanese exist, so that its first card is the only
+  /// one due.
+  Future<FakePresenter> startDistilling(
+    WidgetTester tester,
+    DateTime now, {
+    bool allowed = true,
+  }) async {
+    await seed(tester, activate: false, withSamples: false);
+    final presenter = FakePresenter()..notificationsAllowed = allowed;
+    await pumpScreen(
+      tester,
+      GroupDetailScreen(groupId: japaneseId),
+      overrides: [
+        ...screenOverrides(database, now),
+        notificationPresenterProvider.overrideWithValue(presenter),
+        alarmSchedulerProvider.overrideWithValue(FakeAlarmScheduler()),
+        plannedAlarmStoreProvider.overrideWithValue(InMemoryAlarmStore()),
+        randomProvider.overrideWithValue(FixedRandom(coin: false)),
+      ],
+    );
+    await tester.tap(find.widgetWithText(FilledButton, l10n.distillTitle));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(l10n.distillActivate), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.distillActivate));
+    // Not `settle`: it would play the banner to its end.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    return presenter;
+  }
+
+  testScreen('activating after the slot notifies the first card at once and '
+      'sends a drop from the button to the top', (tester) async {
+    final presenter = await startDistilling(tester, DateTime(2026, 11, 10, 14));
+    expect(presenter.prompts.values.map((prompt) => prompt.prompt), ['neko']);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(DistillScreen), findsNothing);
+    expect(find.byType(NotificationDrop), findsOne);
+    await captureShot(
+      tester,
+      find.byType(Navigator),
+      'distill_notification_sent',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationDrop), findsNothing);
+  });
+
+  testScreen('activating before the slot sends nothing', (tester) async {
+    final presenter = await startDistilling(tester, sampleNow);
+    expect(presenter.prompts, isEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(NotificationDrop), findsNothing);
+  });
+
+  testScreen('notifications refused, activating after the slot sends '
+      'nothing', (tester) async {
+    final presenter = await startDistilling(
+      tester,
+      DateTime(2026, 11, 10, 14),
+      allowed: false,
+    );
+    expect(presenter.prompts, isEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(NotificationDrop), findsNothing);
   });
 
   testScreen('"Adjust" opens the current settings and saves a change at '

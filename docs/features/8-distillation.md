@@ -1,6 +1,6 @@
 # Feature 8 — Distillation
 
-Status: implemented (2026-11-26)
+Status: implemented (2026-12-13)
 
 ## Goal
 
@@ -11,6 +11,8 @@ Introduce the cards of a group a few at a time ("one piece of knowledge a day") 
 ### Activating
 
 A distillation is a permanent setting of a group, at most one per group. The group does not distill until the user activates it from its page: until then its cards stay pending. Activating introduces the first batch the same day, or at the end of the global pause when it is on. A group with an empty queue can be activated too: the cards added later arrive at its pace.
+
+When the daily slot has already passed, the first batch is due at once and activating notifies it at once, instead of at the next wake-up, which Android rounds to the minute. Where notifications are allowed, a drop leaves the "Start distilling" button and rises to the status bar, over the group page, as if the app sent the notification from there. The drop carries no text: the notification itself says what arrived, and a copy of it in the app would double it. It is the user's cue that a distillation sends its cards this way. Nothing flies when no notification went out: the slot is still to come, the queue is empty, the schedule or the quiet hours hold the notification back, or notifications are refused. The drop does not play when the system asks for no animation.
 
 ### Queue
 
@@ -86,6 +88,7 @@ The sheet of a pending card gives its own arrival from the same forecast: the da
 - [x] Adjusting changes the number of cards per day and "Prioritize reviews", each saved at once, without "Save"; the new settings apply from today's pass, or the next one when it already ran.
 - [x] Prioritizing reviews: a day brings N new cards minus the cards of the group due at the pass, late and unanswered ones included; reminders are never moved.
 - [x] "Start distilling" asks for notifications when they are not allowed, and activates even when they are refused.
+- [x] Activating after the daily slot notifies the first batch at once and sends a drop from the button to the top of the screen; with the slot still to come, the queue empty or notifications refused, there is neither notification nor drop.
 - [x] The "Distill" screen activates or adjusts, with an estimate of the last arrival: N cards a day, or, with "Prioritize reviews", the days left free by the reviews of the group, those of the cards to come played as always answered "Correct", within two years.
 - [x] The "Distill" screen shows the preset of the group with its reminders, and edits it, swaps it or creates another at once.
 - [x] The "Distill" screen sets what comes after the last step at once, remanence with its interval or learned, and says what the choice does.
@@ -105,6 +108,7 @@ The sheet of a pending card gives its own arrival from the same forecast: the da
 - The service is tested on an in-memory database filled through the services, moving a fixed clock across days: activation, first batch, next days, 4am boundary, a week without pass (one batch, then one a day), an empty queue, a change of cards per day before and after the day's pass, pause.
 - The "Distill" screen, the group page and Home are covered by screen tests with a capture; widget tests activate a distillation and adjust it from their screens, check that activating asks for notifications and goes on when they are refused, and check the waiting cards shown instead of the estimate during the global pause.
 - The pauses are tested with the notification fakes: a paused distillation keeps its cards notified and their due dates, a pause of a week brings one batch on resume, the global pause holds every distillation, withdraws the notifications and plans only the next day's wake-up, moves the due dates by the days it lasted (none when it ends the same day, the days after the answer for a card answered during it), and leaves alone a distillation paused on its own.
+- The notification at activation is tested with the notification fakes: after the slot, one pass notifies the first card and counts it; before it, nothing is notified and the wake-up of the slot stays planned. Screen tests activate from the group page after and before the slot, and with notifications refused, and check the notification shown and the drop in flight, then gone.
 - The wake-up at the start of the day is tested with the fake alarm scheduler: the planned moment, the introduction done by the wake-up, and a wake-up firing late at restart, which notifies the batch at once.
 - The preset section of the "Distill" screen is covered by screen tests: the default preset and its reminders, "Edit", the picker opened from the name and "New preset" with the choice read back from the database. Its end of sequence section is driven to change the remanence interval, then to learned, read back from the database with the line under it.
 - The group page and the "Distill" screen of a paused distillation have captures; resuming from the screen is checked in the database.
@@ -114,6 +118,7 @@ The sheet of a pending card gives its own arrival from the same forecast: the da
 - `lib/domain/distillation/` — the distillation, its settings, the rhythm and the queue rules.
 - `lib/application/distillation/` — `DistillationService`, the progress of a distillation (`DistillationProgress`), the moves in a queue (`QueueService`), where a pending card stands (`QueueStanding`) and their providers.
 - `lib/features/distillation/` — the "Distill" screen, its preset and end of sequence sections, the tile and the section of a group page.
+- `lib/app/widgets/notification_drop.dart` — the drop sent from the "Start distilling" button when activating notifies a card.
 - `lib/features/pauses/` — the global pause: its confirmation and Home's banner.
 - `lib/data/repositories/distillation_repository.dart` — storage of the distillations; the queue itself is stored on the cards (`CardRepository`).
 - `lib/data/repositories/pause_repository.dart` — the global pause: its start and the last day whose due dates it moved (`app_settings.paused_at`, `pause_shifted_day`).

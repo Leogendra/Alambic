@@ -58,11 +58,13 @@ class NotificationDispatcher {
   final Clock _clock;
   final Random _random;
 
-  Future<void> dispatchDue() async {
+  /// Returns how many cards were notified, so that the app, when it runs the
+  /// pass itself, can tell the user.
+  Future<int> dispatchDue() async {
     await _distillations.advance();
     if (await _pauses.loadGlobalPause() != null) {
       await _planner.replan();
-      return;
+      return 0;
     }
     final now = _clock();
     final groups = {
@@ -124,6 +126,7 @@ class NotificationDispatcher {
       }
     }
     await _planner.replan();
+    return notified.length;
   }
 
   ReviewPrompt _prompt(Flashcard card, Map<int, CardGroup> groups) {

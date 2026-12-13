@@ -133,6 +133,60 @@ void main() {
     expect(scheduledMoments(), contains(DateTime(2026, 11, 11, 12)));
   });
 
+  /// A group of two cards, distilled one a day, activated at [now].
+  Future<List<int>> activateCapitals(DateTime now) async {
+    harness.clock.now = now;
+    final groupId = await SampleServices(
+      database,
+      harness.clock,
+    ).groups.create('Capitals');
+    final cards = harness.read(cardServiceProvider);
+    final cardIds = [
+      for (final country in ['Mongolia', 'Peru'])
+        await cards.create(
+          CardDraft(frontText: country, backText: 'capitale', groupId: groupId),
+        ),
+    ];
+    await harness
+        .read(distillationServiceProvider)
+        .activate(
+          groupId,
+          const DistillationSettings(prioritizeReviews: false),
+        );
+    return cardIds;
+  }
+
+  test('activated after the slot, the first card is notified at once and '
+      'counted', () async {
+    final cardIds = await activateCapitals(DateTime(2026, 11, 10, 14));
+    final dispatcher = harness.read(notificationDispatcherProvider);
+    expect(await dispatcher.dispatchDue(), 1);
+    expect(harness.presenter.prompts.keys, [
+      ReviewNotificationKey(cardId: cardIds.first),
+    ]);
+    expect(await dispatcher.dispatchDue(), 0);
+  });
+
+  test('activated before the slot, nothing is notified yet', () async {
+    await activateCapitals(sampleNow);
+    final notified = await harness
+        .read(notificationDispatcherProvider)
+        .dispatchDue();
+    expect(notified, 0);
+    expect(harness.presenter.prompts, isEmpty);
+    expect(scheduledMoments(), contains(DateTime(2026, 11, 10, 12)));
+  });
+
+  test('every card notified is counted', () async {
+    await startedCard();
+    await startedCard();
+    harness.clock.now = DateTime(2026, 11, 10, 12);
+    final notified = await harness
+        .read(notificationDispatcherProvider)
+        .dispatchDue();
+    expect(notified, 2);
+  });
+
   test('a 4am wake-up missed with the phone off runs at restart: the batch '
       'comes out and its cards are notified at once', () async {
     final groupId = await SampleServices(

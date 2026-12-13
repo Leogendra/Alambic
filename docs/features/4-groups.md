@@ -1,6 +1,6 @@
 # Feature 4 — Groups
 
-Status: in progress (2026-12-11)
+Status: in progress (2026-12-13)
 
 ## Goal
 
@@ -12,10 +12,11 @@ Every card is in a group: a group is created from the Groups tab, or on the fly 
 
 ### Groups tab
 
-The tab shows a search field, then the groups in alphabetical order, one row each in a single panel. Each row gives the name and the number of cards, followed by "distillation" once the group's distillation is activated ("48 cards · distillation"), and a badge with the number of [due](../lexicon.md#due) cards when there are any. While its distillation is paused, the row is greyed and reads "Paused" instead ("64 cards · Paused"), with a pause icon when no card is due. "New", under the last group, opens a dialog with two kinds of group:
+The tab shows a search field, then the groups in alphabetical order, one row each in a single panel. Each row gives the name and the number of cards, followed by "distillation" once the group's distillation is activated ("48 cards · distillation"), and a badge with the number of [due](../lexicon.md#due) cards when there are any. While its distillation is paused, the row is greyed and reads "Paused" instead ("64 cards · Paused"), with a pause icon when no card is due. "New", under the last group, opens a dialog with three kinds of group:
 
 - "Empty group" asks for a name, then creates the group.
 - "Template", with "Browse ready-made groups", opens the "Templates" page: the [sample themes](../lexicon.md#sample-theme) in the language of the cards of the user's choice. Touching one opens the choice of its variant, then creates the [sample group](../lexicon.md#sample-group) and opens its page in place of "Templates", or opens the group already bearing its name ([Feature 11](11-sample-groups.md#choosing-a-sample-group)).
+- "Import a group", with "From a .zip file", picks a [group file](../lexicon.md#group-file), creates the group it holds and opens its page ([Feature 12](12-group-files.md#import)).
 
 "New" gives way to the search results like the list.
 
@@ -68,7 +69,7 @@ A group carries two more options:
 
 ### Group settings
 
-A group's settings are, from top to bottom: its name; its asked sides and its typed answer, in one panel; its deletion. The asked sides take three segments, "Front", "Back" and "Random", under their title and at full width, since three segments do not fit beside it; a line under them says they are the face shown in sessions and notifications. The typed answer is a switch. They hold neither the preset nor the end of sequence: both are set from the "Distill" screen, next to the estimate they change ([Feature 8](8-distillation.md#screens)). A group has no pause of its own: only its distillation is paused ([Feature 8](8-distillation.md#pause)).
+A group's settings are, from top to bottom: its name; its asked sides and its typed answer, in one panel; "Save the group" and "Share the group", in one panel ([Feature 12](12-group-files.md#export)); its deletion. The asked sides take three segments, "Front", "Back" and "Random", under their title and at full width, since three segments do not fit beside it; a line under them says they are the face shown in sessions and notifications. The typed answer is a switch. They hold neither the preset nor the end of sequence: both are set from the "Distill" screen, next to the estimate they change ([Feature 8](8-distillation.md#screens)). A group has no pause of its own: only its distillation is paused ([Feature 8](8-distillation.md#pause)).
 
 Deleting a group asks for confirmation, announcing how many cards go with it, then deletes the group with its cards, their history and its distillation.
 
@@ -95,7 +96,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - [x] The group page lists lead with the back when the group asks the back, with the front when it asks the front or at random; "Hide the back" then leaves the leading face alone.
 - [x] "Hide the back" on a group page hides the second line of every card of its lists, and "Show the back" brings it back; the card sheet, the search and the sessions are unchanged.
 - [x] A group is created, renamed, changes preset; a new group follows the global preset of the moment.
-- [x] "New" creates an empty group named by the user, or offers the sample themes ([Feature 11](11-sample-groups.md)).
+- [x] "New" creates an empty group named by the user, offers the sample themes ([Feature 11](11-sample-groups.md)), or imports a group from a file ([Feature 12](12-group-files.md)).
 - [x] Deleting a group deletes its cards and their history.
 - [x] A group whose distillation is paused is shown as such in the tab.
 - [x] A new group is learned after the last step, with a remanence of 6 months ready to choose, and without typed answer.
@@ -108,7 +109,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - The order of "Review all" is tested as pure logic (due, introduced, pending, acquired), then on the group page, down to the session it opens.
 - Raising a missed pending card is tested on an in-memory database with the queue as the distillation reads it: one card, several, a correct answer, a forced bonus, a card added afterwards, the next introduction; and through a session left after one answer.
 - The group service is tested for creation, renaming, refusal of an empty name, the asked sides, the hiding of the backs, the end of sequence (the cards past their last step, switched in both directions) and deletion with its cards.
-- The tab (list with a distilled group, with a paused distillation, and search), the group page and its settings are covered by screen tests with a capture on a sample data set, with a fixed clock; the group page (all three sections) and its settings in light and dark theme. The section titles and the "next" mark are checked on the page, and the acquired section is unfolded and folded again by touch. The queue is driven by touch, read back from the database each time: a long press dragged to the head, the head and end buttons of the reordering mode (captured in light and dark theme), a shuffle cancelled then confirmed with a seeded random generator, the "next" mark after each move, and the place of the title buttons on a group without card in progress. The settings screen is driven to change the asked sides and the typed answer, read back from the database. The leading face of the page is checked for each asked side. "New" is driven on the tab, read back from the database: the choices offered (captured) and an empty group named; its sample groups are tested with [Feature 11](11-sample-groups.md#test-strategy).
+- The tab (list with a distilled group, with a paused distillation, and search), the group page and its settings are covered by screen tests with a capture on a sample data set, with a fixed clock; the group page (all three sections) and its settings in light and dark theme. The section titles and the "next" mark are checked on the page, and the acquired section is unfolded and folded again by touch. The queue is driven by touch, read back from the database each time: a long press dragged to the head, the head and end buttons of the reordering mode (captured in light and dark theme), a shuffle cancelled then confirmed with a seeded random generator, the "next" mark after each move, and the place of the title buttons on a group without card in progress. The settings screen is driven to change the asked sides and the typed answer, read back from the database. The leading face of the page is checked for each asked side. "New" is driven on the tab, read back from the database: the choices offered (captured) and an empty group named; its sample groups are tested with [Feature 11](11-sample-groups.md#test-strategy), and its import and the export rows of the settings with [Feature 12](12-group-files.md#test-strategy).
 
 ## File mapping
 

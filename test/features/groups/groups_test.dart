@@ -206,11 +206,13 @@ void main() {
       return {for (final group in groups!) group.name: group.id};
     }
 
-    testScreen('offers an empty group or a template', (tester) async {
+    testScreen('offers an empty group, a template or a file', (tester) async {
       await openNew(tester);
       expect(inDialog(l10n.newGroupEmpty), findsOneWidget);
       expect(inDialog(l10n.newGroupSample), findsOneWidget);
       expect(inDialog(l10n.newGroupSampleHint), findsOneWidget);
+      expect(inDialog(l10n.newGroupImport), findsOneWidget);
+      expect(inDialog(l10n.newGroupImportHint), findsOneWidget);
       expect(inDialog('Capitals'), findsNothing);
       await captureShot(tester, find.byType(SimpleDialog), 'groups_new');
       await expectNoOverflow(tester);

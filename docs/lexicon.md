@@ -40,6 +40,10 @@ A set of example cards shipped with the app, such as the capitals (`SampleTheme`
 
 A group created from the cards of a [sample theme](#sample-theme) rather than typed by the user ("Template"), from three choices: its theme, its variant and the language of its cards (`SampleEdition`). Once created, it is an ordinary group.
 
+### Group file
+
+A zip file that holds one [group](#group): its name and its cards in order, with their images, and nothing of their progression nor of its settings (`GroupFile`). It is how a group is given to someone else, saved or shared, and imported as a new group.
+
 ### Preset
 
 The rhythm of the reviews (`Preset`): interval sequence and behaviour on failure. It says nothing of when in the day nor how a card is notified: that is the [schedule](#schedule) of the app. A group follows a whole preset, the global one at its creation; a card follows its group.

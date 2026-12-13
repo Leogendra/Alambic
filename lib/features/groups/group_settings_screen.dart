@@ -7,6 +7,7 @@ import '../../app/widgets/segment_option.dart';
 import '../../app/widgets/segmented_choice.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
+import '../../application/groups/group_file_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../domain/groups/asked_sides.dart';
 import '../../domain/groups/card_group.dart';
@@ -38,6 +39,13 @@ class GroupSettingsScreen extends ConsumerWidget {
                     children: [
                       _askedSidesRow(context, ref, group),
                       _typedAnswerRow(context, ref, group),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SurfacePanel(
+                    children: [
+                      _saveRow(context, ref, group),
+                      _shareRow(context, ref, group),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -122,6 +130,49 @@ class GroupSettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Widget _saveRow(BuildContext context, WidgetRef ref, CardGroup group) {
+    final strings = AppLocalizations.of(context);
+    return PanelRow(
+      title: strings.groupExportSave,
+      subtitle: strings.groupExportSaveHint,
+      trailing: const Icon(Icons.download_outlined),
+      onTap: () => _export(context, () async {
+        final saved = await ref.read(groupFileServiceProvider).save(group.id);
+        if (saved && context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(strings.groupExportSaved)));
+        }
+      }),
+    );
+  }
+
+  Widget _shareRow(BuildContext context, WidgetRef ref, CardGroup group) {
+    final strings = AppLocalizations.of(context);
+    return PanelRow(
+      title: strings.groupExportShare,
+      subtitle: strings.groupExportShareHint,
+      trailing: const Icon(Icons.ios_share),
+      onTap: () => _export(
+        context,
+        () => ref.read(groupFileServiceProvider).share(group.id),
+      ),
+    );
+  }
+
+  /// Runs an export, telling the user when it fails.
+  Future<void> _export(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).groupExportFailed;
+    try {
+      await action();
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 
   Widget _deleteRow(BuildContext context, WidgetRef ref, CardGroup group) {

@@ -17,8 +17,9 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 - `android_alarm_manager_plus`: wakes the app up at a due moment, including after a phone restart.
 - `image_picker`: picks a card image from the phone gallery, scaled down on the way.
 - `path_provider`: locates the folder of the app, where the database and the image store live.
-- `archive`: reads and writes the zip file of a backup.
-- `file_picker`: the system dialogs that save a backup file and pick one to import.
+- `archive`: reads and writes the zip file of a backup and of a group file.
+- `file_picker`: the system dialogs that save a backup or a group file and pick one to import.
+- `share_plus`: the share sheet that sends a group file to another app.
 - `package_info_plus`: the version of the installed app, shown in Settings.
 - `url_launcher`: opens the GitHub repository in the browser.
 - `intl` and `flutter_localizations`: translations generated from the ARB files of `lib/l10n/`.

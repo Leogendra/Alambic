@@ -44,13 +44,18 @@ class CardService {
     return cardId;
   }
 
-  /// Several cards at once, for the bulk add, joining the queue in their
-  /// order; returns how many were stored.
+  /// Several cards at once, for the bulk add and the import of a group,
+  /// joining the queue in their order; returns how many were stored.
   Future<int> createAll(List<CardDraft> drafts) async {
     drafts.forEach(_checkComplete);
+    final images = [
+      for (final draft in drafts)
+        (await _store(draft.frontImage), await _store(draft.backImage)),
+    ];
     await _cards.transaction(() async {
-      for (final draft in drafts) {
-        await _insert(draft, frontImage: null, backImage: null);
+      for (final (index, draft) in drafts.indexed) {
+        final (frontImage, backImage) = images[index];
+        await _insert(draft, frontImage: frontImage, backImage: backImage);
       }
     });
     await _scheduleChangeListener.onSchedulesChanged();

@@ -1,0 +1,74 @@
+# Feature 12 — Group files
+
+Status: implemented (2026-12-13)
+
+## Goal
+
+Let the user give a group to someone else, and receive one, as a single file rather than a text to copy and paste. The file holds the cards of one [group](../lexicon.md#group) in order, with their images, and nothing of how the author learned them.
+
+Out of scope: the progression of the cards, the settings of the group (asked sides, typed answer, end of sequence, hiding of the backs, its distillation), and moving a whole phone to another, which is the backup ([Feature 9](9-backup.md)). Importing never merges into an existing group: it always creates one.
+
+## Implementation overview
+
+### The file
+
+A [group file](../lexicon.md#group-file) is a zip file with two kinds of entries:
+
+- `group.json`: its format name (`alambic-group`), the version of its layout, the name of the group and its cards in order. A card has its `front` and `back` text and the name of its `frontImage` and `backImage`, each possibly empty, but never both of a face.
+- `images/`: the image of each face that has one, under the name the card gives it.
+
+The file is named after the group (`Capitals.zip`), without the characters a file name cannot hold.
+
+The order of the cards is the order of the [queue](../lexicon.md#queue) of the group that imports it. The cards already introduced come first, in their creation order, then the cards still waiting, in their queue order. The order in which the distillation introduced the cards is not stored, so the introduced ones follow their creation, which is only close to it when the author had reordered the queue. Acquired cards are exported like the others.
+
+### Export
+
+The settings of a group end with two rows before its deletion ([Feature 4](4-groups.md#group-settings)):
+
+- "Save the group" opens the system save dialog, as the backup does ([Feature 9](9-backup.md#export)), and confirms once the file is saved;
+- "Share the group" opens the share sheet of the phone with the same file, so that it goes to a messaging app or a mail without being saved first.
+
+A face whose image file is gone from the phone is exported with its text alone; a card left with an empty face is not exported.
+
+### Import
+
+"New", in the Groups tab, offers "Import a group" after "Empty group" and "Template" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete") and nothing is created.
+
+The group is then created with the name of the file, and its page opens. When a group already bears that name, a dialog asks for another, already filled with the first free "name (1)", "name (2)", and asks again while the name is taken. Cancelling it creates nothing.
+
+The imported group is an ordinary group: its cards wait in its queue in the order of the file, it follows the global preset of the moment, its back is not hidden and it does not distill. Each image is copied into the image store under a new name, once per face, so that deleting a card never removes the image of another.
+
+## Acceptance criteria
+
+- [x] "Save the group" saves a zip file named after the group, with its cards and their images in order.
+- [x] "Share the group" opens the share sheet with the same file.
+- [x] The file lists the introduced cards by creation, then the waiting cards in queue order, acquired cards included.
+- [x] "New" offers "Import a group"; picking a group file creates the group with its cards waiting in the order of the file, and opens it.
+- [x] The imported cards carry no step, no due date and no history.
+- [x] A group whose name is taken is not created at once: a dialog asks for the name, starting from "name (1)", and cancelling creates nothing.
+- [x] A file that is not a group file, comes from a later layout or is damaged is refused with a message, and nothing is created.
+- [x] An import that fails while storing its cards leaves neither the group nor its images.
+
+## Constraints
+
+- A group file is imported if its layout version is the one of this version or an earlier one. A later layout is refused rather than guessed at. A change of the layout raises that version, and the reading of the earlier ones stays.
+- An image name inside the file never contains a path, so that a crafted file cannot write outside the image folder. The extension of a name is kept only if it is made of letters and digits.
+- Nothing is written before the whole file has been read and checked.
+
+## Test strategy
+
+- The zip layout is tested on its own, without a database: round trip of the name, the order, the texts and the images, a group with no card, and each kind of refused file, including a name with a path.
+- The order of the cards is tested as pure logic.
+- Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file and a failed insertion that leaves nothing.
+- The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialog captured), the name already taken, a refused file, and the export rows of the settings.
+
+## File mapping
+
+- `lib/data/group_file/` — zip layout, the refusal of a file, and the system dialogs and share sheet behind an interface.
+- `lib/domain/groups/group_file_order.dart` — the order of the cards of a file.
+- `lib/application/groups/group_file_service.dart` — export, reading and creation of a group from a file.
+- `lib/features/groups/` — the "Import a group" choice (`new_group_dialog.dart`, `groups_screen.dart`) and the export rows (`group_settings_screen.dart`).
+
+## Technical details
+
+The share sheet gets the file from memory, with its name given apart, since the plugin writes its own temporary file. The image extension is the only thing of a name from the file that reaches the file system, which is why it is filtered.

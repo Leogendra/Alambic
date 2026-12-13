@@ -29,6 +29,7 @@ class GroupsScreen extends ConsumerStatefulWidget {
 class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   String _query = '';
   final GlobalKey _newButton = GlobalKey();
+  final GlobalKey _newContent = GlobalKey();
 
   @override
   void initState() {
@@ -46,6 +47,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     final touched = await showSpotlight(
       context,
       target: _newButton,
+      frame: _newContent,
       message: AppLocalizations.of(context).groupsNewTour,
     );
     if (touched && mounted) {
@@ -96,11 +98,18 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
             ],
           ),
         const SizedBox(height: 8),
-        TextButton.icon(
+        TextButton(
           key: _newButton,
           onPressed: _createGroup,
-          icon: const Icon(Icons.add),
-          label: Text(strings.commonNew),
+          child: Row(
+            key: _newContent,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add, size: 18),
+              const SizedBox(width: 8),
+              Text(strings.commonNew),
+            ],
+          ),
         ),
       ],
     );

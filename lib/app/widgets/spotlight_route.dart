@@ -6,8 +6,15 @@ const Duration _arrival = Duration(milliseconds: 900);
 const Duration _fade = Duration(milliseconds: 300);
 const Duration _leaving = Duration(milliseconds: 200);
 
+/// Space between the frame and what it frames.
+const EdgeInsets _framePadding = EdgeInsets.symmetric(
+  horizontal: 50,
+  vertical: 20,
+);
+
 /// Dims the whole screen but [target], a widget already laid out, and shows
-/// [message] under it. After a short pause, a frame closes onto [target] as
+/// [message] under it. The frame closes on [frame] when given, a part of
+/// [target], while a touch anywhere on [target] counts as touching it. After a short pause, a frame closes onto [target] as
 /// the screen dims, [message] rises under it, then a ring goes out of
 /// [target] until the user touches the screen. When the system asks for no
 /// animation, it only fades in. Completes with `true` when [target] is
@@ -15,13 +22,14 @@ const Duration _leaving = Duration(milliseconds: 200);
 Future<bool> showSpotlight(
   BuildContext context, {
   required GlobalKey target,
+  GlobalKey? frame,
   required String message,
 }) async {
-  final box = target.currentContext?.findRenderObject() as RenderBox?;
-  if (box == null || !box.hasSize) {
+  final area = _globalRect(target);
+  final framed = frame == null ? area : _globalRect(frame);
+  if (area == null || framed == null) {
     return false;
   }
-  final rect = box.localToGlobal(Offset.zero) & box.size;
   final still = MediaQuery.disableAnimationsOf(context);
   final touched = await Navigator.of(context).push<bool>(
     PageRouteBuilder<bool>(
@@ -32,7 +40,8 @@ Future<bool> showSpotlight(
       pageBuilder: (context, animation, _) => Material(
         type: MaterialType.transparency,
         child: _Spotlight(
-          hole: rect.inflate(6),
+          hole: _framePadding.inflateRect(framed),
+          touchArea: area,
           message: message,
           arrival: still ? kAlwaysCompleteAnimation : animation,
           pulses: !still,
@@ -46,15 +55,28 @@ Future<bool> showSpotlight(
   return touched ?? false;
 }
 
+Rect? _globalRect(GlobalKey key) {
+  final box = key.currentContext?.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize) {
+    return null;
+  }
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
 class _Spotlight extends StatefulWidget {
   const _Spotlight({
     required this.hole,
+    required this.touchArea,
     required this.message,
     required this.arrival,
     required this.pulses,
   });
 
+  /// The framed part of the target.
   final Rect hole;
+
+  /// Where a touch counts as a touch on the target, at least [hole].
+  final Rect touchArea;
   final String message;
 
   /// Runs from 0 to 1 as the spotlight arrives, and back as it leaves.
@@ -112,7 +134,7 @@ class _SpotlightState extends State<_Spotlight>
       behavior: HitTestBehavior.opaque,
       onTapUp: (details) => Navigator.of(
         context,
-      ).pop(widget.hole.contains(details.globalPosition)),
+      ).pop(widget.touchArea.contains(details.globalPosition)),
       child: Stack(
         children: [
           Positioned.fill(
@@ -160,7 +182,7 @@ class _SpotlightState extends State<_Spotlight>
 }
 
 /// Dark over everything but a rounded hole framed in [accent]. As [arrival]
-/// runs, the frame closes from twice the size of [hole] onto it while the dark
+/// runs, the frame closes from [_startScale] times the size of [hole] onto it while the dark
 /// comes in. Each [pulse] sends a ring out of [hole].
 class _SpotlightPainter extends CustomPainter {
   _SpotlightPainter({
@@ -172,7 +194,7 @@ class _SpotlightPainter extends CustomPainter {
        super(repaint: Listenable.merge([arrival, pulse]));
 
   static const Radius _radius = Radius.circular(14);
-  static const Color _shade = Color(0x73000000);
+  static const Color _shade = Color(0x30000000);
 
   /// The pause lets the tab show first, undimmed, so that the dark reads as
   /// laid over it.
@@ -188,7 +210,7 @@ class _SpotlightPainter extends CustomPainter {
   static const double _ringSpread = 10;
 
   /// The frame starts this many times the size of the hole.
-  static const double _startScale = 2;
+  static const double _startScale = 1.1;
 
   final RRect hole;
   final Animation<double> arrival;

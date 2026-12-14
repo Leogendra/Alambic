@@ -6,6 +6,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Added
 
+- The card search of the Groups tab has an "x" at the right end of the field, which clears the text at once.
 - A group can now be given to someone else as a file. "Save the group" and "Share the group", at the bottom of the group settings, send its cards in order, with their images, but not how you learned them. "New" in the Groups tab has a third choice, "Import a group", which creates a group from such a file. If the name is already used, it asks for another. A file over 50 MB, or that holds over 100 MB once unzipped, is refused. Its images are scaled down to 1600 px, as an image picked from the gallery.
 - "Flags" joins the templates, in English and French: the flag of each country on the front, its name on the back, for the world or one continent.
 - A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.

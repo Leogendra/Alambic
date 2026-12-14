@@ -13,6 +13,7 @@
   "commonDelete": "Supprimer",
   "commonNew": "Nouveau",
   "commonClose": "Fermer",
+  "commonClear": "Effacer",
   "commonOk": "OK",
   "intervalMinutes": "{amount}\u00a0min",
   "intervalHours": "{amount}\u00a0h",

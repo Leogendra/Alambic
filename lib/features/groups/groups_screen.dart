@@ -33,6 +33,7 @@ class GroupsScreen extends ConsumerStatefulWidget {
 
 class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   String _query = '';
+  final TextEditingController _searchController = TextEditingController();
   final GlobalKey _newButton = GlobalKey();
   final GlobalKey _newContent = GlobalKey();
 
@@ -42,6 +43,12 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     if (ref.read(newGroupTourProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _pointOutNew());
     }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   /// Dims the tab but "New"; touching it goes on as "New" does.
@@ -68,17 +75,34 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
       children: [
         _header(strings),
         const SizedBox(height: 16),
-        TextField(
-          decoration: InputDecoration(
-            hintText: strings.groupsSearchHint,
-            prefixIcon: const Icon(Icons.search),
-          ),
-          onChanged: (text) => setState(() => _query = text.trim()),
-        ),
+        _searchField(strings),
         const SizedBox(height: 16),
         if (_query.isEmpty) _groupList(strings) else _searchResults(strings),
       ],
     );
+  }
+
+  /// The "x" at the right end clears the text, and only shows once there is
+  /// some; the field keeps its focus.
+  Widget _searchField(AppLocalizations strings) => TextField(
+    controller: _searchController,
+    decoration: InputDecoration(
+      hintText: strings.groupsSearchHint,
+      prefixIcon: const Icon(Icons.search),
+      suffixIcon: _searchController.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: strings.commonClear,
+              icon: const Icon(Icons.close),
+              onPressed: _clearSearch,
+            ),
+    ),
+    onChanged: (text) => setState(() => _query = text.trim()),
+  );
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
   }
 
   Widget _header(AppLocalizations strings) => Text(

@@ -13,6 +13,7 @@
   "commonDelete": "Delete",
   "commonNew": "New",
   "commonClose": "Close",
+  "commonClear": "Clear",
   "commonOk": "OK",
   "intervalMinutes": "{amount}\u00a0min",
   "@intervalMinutes": {

@@ -20,7 +20,7 @@ The tab shows a search field, then the groups in alphabetical order, one row eac
 
 "New" gives way to the search results like the list.
 
-As soon as some text is typed, the group list gives way to the cards whose front or back contains that text, case-insensitively, across all groups (at most 100 results).
+As soon as some text is typed, the group list gives way to the cards whose front or back contains that text, case-insensitively, across all groups (at most 100 results). An "x" at the right end of the field, shown once it holds some text, clears it and brings the group list back.
 
 ### Group page
 
@@ -83,6 +83,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 
 - [x] The tab lists the groups, one row each, with number of cards, "distillation" when it is activated, and number of due cards; no preset.
 - [x] Search finds cards by their front or back, case-insensitively.
+- [x] The search field shows an "x" at its right end once it holds text; touching it empties the field and brings the group list back.
 - [x] A group page shows its cards in three sections with their counts, "In progress", "Waiting" and "Learned", each card with where it stands; its header recalls neither the number of cards nor the preset.
 - [x] "In progress" is sorted soonest due first; "Waiting" follows the queue, and, while the group distills, its head reads "next"; no waiting card reads "waiting".
 - [x] The learned section is folded by default; an empty section is absent.

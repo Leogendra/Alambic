@@ -119,6 +119,33 @@ void main() {
     await expectNoOverflow(tester);
   });
 
+  testScreen('groups tab clearing the search', (tester) async {
+    await seed(tester);
+    await pumpScreen(
+      tester,
+      const Scaffold(body: SafeArea(child: GroupsScreen())),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    final clearButton = find.byTooltip('Clear');
+    expect(clearButton, findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'an');
+    await tester.pumpAndSettle();
+    expect(clearButton, findsOneWidget);
+    expect(find.text('Mongolia'), findsOneWidget);
+
+    await tester.tap(clearButton);
+    await tester.pumpAndSettle();
+    expect(clearButton, findsNothing);
+    expect(find.text('Mongolia'), findsNothing);
+    expect(find.text('New'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    await expectNoOverflow(tester);
+  });
+
   group('"New"', () {
     Future<void> openNew(WidgetTester tester) async {
       await seed(tester);

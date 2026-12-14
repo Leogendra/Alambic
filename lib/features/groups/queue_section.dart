@@ -10,6 +10,7 @@ import '../../application/randomness.dart';
 import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../cards/card_image.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
 import '../cards/card_status_formatter.dart';
@@ -264,11 +265,22 @@ class _CompactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final colors = AlambicColors.of(context);
+    final face = card.face(side);
     return Row(
       children: [
+        if (face.imagePath case final image?) ...[
+          CardImage.stored(
+            image,
+            width: 32,
+            height: 32,
+            fit: BoxFit.cover,
+            radius: 6,
+          ),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Text(
-            card.face(side).text ?? strings.cardImageOnly,
+            face.text ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),

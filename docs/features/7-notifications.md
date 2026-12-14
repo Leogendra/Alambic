@@ -95,7 +95,7 @@ The order is drawn once per [day](../lexicon.md#day) (`NotificationOrder`). The 
 
 ### Showing a card's image
 
-When the asked face has an image, the expanded notification shows it in the Android *BigPicture* style, with the face above; the collapsed notification shows the text only. Once revealed, or after a typed answer, an answer face with an image shows it the same way, under the answer, or alone when the face has no text. A face that is an image alone adds no text: no title for the asked face, no text for the answer. The presenter reads the file from the image store; a file gone shows the text alone, and nothing for a face that is an image alone.
+When the asked face has an image, the expanded notification shows it in the Android *BigPicture* style, with the face above; the collapsed notification shows the text and the image as a thumbnail on the right, which the expanded one does not repeat. Once revealed, or after a typed answer, an answer face with an image shows it the same way, under the answer, or alone when the face has no text. A face that is an image alone adds no text to the answer. As the asked face, it has the title "Expand to see the image" when collapsed, until revealed, and no title once expanded. The presenter reads the file from the image store; a file gone shows the text alone, with no such title, and nothing for a face that is an image alone.
 
 ### Answering from the notification
 
@@ -158,7 +158,7 @@ The notification permission of Android 13 and exact alarms are both asked on the
 
 - [x] An introduced card is notified at the [daily slot](../lexicon.md#daily-slot), without the app being open.
 - [x] The notification shows the name of the group in its header and the asked face, nothing else, with "Again", "Reveal" and "Correct".
-- [x] A face with an image shows it in the expanded notification, text only when collapsed; so does an answer face with an image once revealed.
+- [x] A face with an image shows it in the expanded notification, and as a thumbnail when collapsed; so does an answer face with an image once revealed. An asked face that is an image alone is titled "Expand to see the image" when collapsed.
 - [x] "Correct" and "Again" record the answer from the notification, revealed or not, and replace it with the next review ("Correct, next in 3 d", "To review, next in 1 d") above the answer face, even when it was not revealed; it closes by itself, a bonus review only closes it.
 - [x] "Reveal" shows the answer alone in place, silently, with "Again", "Hide" and "Correct", and records nothing; "Hide" asks the card again, silently.
 - [x] A notification replaced in place (answer shown or hidden, next review, verdict, next chained card, new count) keeps its place in the drawer; a notification that rings comes on top.

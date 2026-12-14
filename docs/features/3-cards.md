@@ -20,7 +20,7 @@ Each face takes one image at most. "Image", next to the face label, opens the ph
 
 An image replaced or removed, the images of a deleted card, and those of the cards of a deleted group leave the store with them.
 
-The image shows under the text of the face on the card sheet, above the text in a session, as a thumbnail before the front in the card lists, and in the expanded notification ([Feature 7](7-notifications.md#showing-a-cards-image)). A face without text reads "Image" in the lists. The typed answer is off for a card whose answer face has no text.
+The image shows under the text of the face on the card sheet, above the text in a session, as a thumbnail before the front in the card lists, and in the expanded notification ([Feature 7](7-notifications.md#showing-a-cards-image)). A face without text leaves its line out of the lists, which show its image as a thumbnail instead: before the front in the card lists and the home timeline, and in the compact queue rows. The typed answer is off for a card whose answer face has no text.
 
 ### New cards wait in their group's queue
 

@@ -14,6 +14,7 @@ import '../../application/home/timeline_day.dart';
 import '../../domain/groups/card_group.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../cards/card_image.dart';
 import '../cards/card_navigation.dart';
 import '../cards/card_status_formatter.dart';
 import '../cards/card_status_formatter_provider.dart';
@@ -237,20 +238,29 @@ class _CardRow extends StatelessWidget {
         child: Row(
           spacing: 12,
           children: [
+            if (entry.card.frontImagePath case final image?)
+              CardImage.stored(
+                image,
+                width: 44,
+                height: 44,
+                fit: BoxFit.cover,
+                radius: 8,
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  Text(
-                    entry.card.frontText ?? strings.cardImageOnly,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  if (entry.card.frontText case final text?)
+                    Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
                   Text.rich(
                     TextSpan(
                       children: [

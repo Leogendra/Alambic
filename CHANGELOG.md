@@ -25,6 +25,8 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.
 - Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.
 - Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
+- A card face that is an image alone no longer reads "Image" in the lists: the line is left out and the image shows as a thumbnail, also in the home timeline and when reordering the queue.
+- A notification now shows the image of the card as a thumbnail when collapsed. When the asked face is an image alone, its title reads "Expand to see the image" instead of being empty.
 - The capitals template now holds the 193 members of the United Nations, Vatican City, Palestine and Kosovo: 196 countries.
 
 ### Fixed

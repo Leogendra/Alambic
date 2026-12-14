@@ -26,6 +26,21 @@ class ReviewTexts {
     ),
   };
 
+  /// Title of a card notification: the asked [face], or `null` for an image
+  /// alone, which speaks for itself once the notification is expanded. The
+  /// collapsed notification then asks to expand it, as long as the image is
+  /// [shown] and the answer is not.
+  String? promptTitle(
+    String face, {
+    required bool isRevealed,
+    required bool imageShown,
+  }) {
+    if (face.isNotEmpty) {
+      return face;
+    }
+    return imageShown && !isRevealed ? strings.notificationExpandImage : null;
+  }
+
   /// "Capitals: 5 cards to review", or "12 cards to review" for the reminder
   /// of every group.
   String groupReminderTitle(GroupReminder reminder) => reminder.key.isAll

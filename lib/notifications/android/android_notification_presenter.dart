@@ -61,8 +61,13 @@ class AndroidNotificationPresenter implements NotificationPresenter {
 
   @override
   Future<void> showPrompt(ReviewPrompt prompt) {
-    final title = _textOf(prompt.prompt);
+    final face = _textOf(prompt.prompt);
     final answer = _textOf(prompt.answer);
+    final title = _texts.promptTitle(
+      prompt.prompt,
+      isRevealed: prompt.isRevealed,
+      imageShown: _pathOf(prompt.image) != null,
+    );
     return _show(
       id: _idOf(prompt.key),
       title: title,
@@ -74,8 +79,10 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       ),
       header: _texts.promptHeader(prompt),
       style: prompt.isRevealed
-          ? _answerStyle(answer, prompt.answerImage, title: title)
-          : _picture(prompt.image, title: title),
+          ? _answerStyle(answer, prompt.answerImage, title: face)
+          // Empty rather than absent for an image alone: Android would
+          // reuse the title, which only asks to expand.
+          : _picture(prompt.image, title: face ?? ''),
       // A chained card follows the answer of the previous one, and a card
       // whose answer is shown or hidden replaces itself without a sound.
       onlyAlertOnce: !prompt.alert || prompt.key.chain != null,
@@ -381,21 +388,31 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       BigTextStyleInformation(answer ?? '');
 
   /// The image named [image] in the expanded notification, with [title] and
-  /// [summary] in place of the title and text; `null` without an image, or
-  /// when its file is gone.
+  /// [summary] in place of the title and text, and as a thumbnail when
+  /// collapsed; `null` without an image, or when its file is gone.
   StyleInformation? _picture(
     String? image, {
     required String? title,
     String? summary,
   }) {
-    final path = image == null ? null : _images.pathOf(image);
-    if (path == null || !File(path).existsSync()) {
+    final path = _pathOf(image);
+    if (path == null) {
       return null;
     }
+    final bitmap = FilePathAndroidBitmap(path);
     return BigPictureStyleInformation(
-      FilePathAndroidBitmap(path),
+      bitmap,
+      largeIcon: bitmap,
+      hideExpandedLargeIcon: true,
       contentTitle: title,
       summaryText: summary,
     );
+  }
+
+  /// The file of the image named [image], `null` when it has none or the
+  /// file is gone.
+  String? _pathOf(String? image) {
+    final path = image == null ? null : _images.pathOf(image);
+    return path != null && File(path).existsSync() ? path : null;
   }
 }

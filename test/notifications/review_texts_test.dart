@@ -75,6 +75,23 @@ void main() {
     );
   });
 
+  test('the title is the asked face, or asks to expand an image alone', () {
+    String? title(
+      String face, {
+      bool isRevealed = false,
+      bool imageShown = true,
+    }) => texts.promptTitle(
+      face,
+      isRevealed: isRevealed,
+      imageShown: imageShown,
+    );
+    expect(title('Peru'), 'Peru');
+    expect(title('Peru', isRevealed: true), 'Peru');
+    expect(title(''), 'Expand to see the image');
+    expect(title('', isRevealed: true), isNull, reason: 'the answer is shown');
+    expect(title('', imageShown: false), isNull, reason: 'the file is gone');
+  });
+
   test('the test notification asks the capital of Peru, of the sample '
       'group', () {
     expect(texts.testGroupName, 'Capitals');

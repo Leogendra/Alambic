@@ -8,6 +8,7 @@ import '../../application/notifications/notification_target.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
 import '../../application/whats_new/whats_new_providers.dart';
+import '../../domain/whats_new/release_notes.dart';
 import '../../features/cards/add_cards_button.dart';
 import '../../features/groups/groups_screen.dart';
 import '../../features/home/home_screen.dart';
@@ -46,7 +47,16 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   Future<void> _showWhatsNew() async {
-    final notes = await ref.read(pendingReleaseNotesProvider.future);
+    // Listened to while it loads: the launch details and the version come from
+    // the platform after the first frames, and an unlistened autoDispose
+    // provider would be disposed before them.
+    final pending = ref.listenManual(pendingReleaseNotesProvider, (_, _) {});
+    final ReleaseNotes? notes;
+    try {
+      notes = await ref.read(pendingReleaseNotesProvider.future);
+    } finally {
+      pending.close();
+    }
     if (notes == null || !mounted) {
       return;
     }

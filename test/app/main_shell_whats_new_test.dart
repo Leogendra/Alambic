@@ -31,6 +31,7 @@ void main() {
     WidgetTester tester, {
     String notesVersion = _installedVersion,
     bool launchedByNotification = false,
+    Duration? launchDetailsDelay,
   }) => pumpScreen(
     tester,
     const MainShell(),
@@ -45,7 +46,9 @@ void main() {
         ),
       ),
       launchedByNotificationProvider.overrideWithValue(
-        Future.value(launchedByNotification),
+        launchDetailsDelay == null
+            ? Future.value(launchedByNotification)
+            : Future.delayed(launchDetailsDelay, () => launchedByNotification),
       ),
     ],
   );
@@ -63,6 +66,24 @@ void main() {
     await tester.tap(find.text(l10n.whatsNewDismiss));
     await tester.pumpAndSettle();
     expect(store.saved.lastSeenVersion, _installedVersion);
+  });
+
+  // On a phone, the launch details come from the platform after the first
+  // frames: the pending notes must survive the wait.
+  testWidgets('an update opens the sheet when the launch details come late', (
+    tester,
+  ) async {
+    store.saved = const InterfaceSettings(
+      onboardingDone: true,
+      lastSeenVersion: '0.9.0',
+    );
+    await pumpShell(
+      tester,
+      launchDetailsDelay: const Duration(milliseconds: 500),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Something new.'), findsOneWidget);
   });
 
   testWidgets('the version already seen opens no sheet', (tester) async {

@@ -1,18 +1,16 @@
 {
-  "1.3.0": {
-    "en": [
-      "Share a group as a file: \"Export the group\" sends its cards and images, and \"Import a group\" in \"New\" creates it on another phone.",
-      "Many more ready-to-use groups: flags, US states and presidents, chemical symbols, Morse code, braille, the NATO alphabet, zodiac signs, Greek gods, and French regions, departments and presidents.",
-      "\"Mix the groups\" sends the cards of every group in one random order, in a single grouped notification.",
-      "\"Remind after a swipe\" brings a swiped notification back the same day, after a delay you choose.",
-      "\"AMOLED black\" puts the dark theme on a pure black background."
-    ],
-    "fr": [
-      "Partagez un groupe sous forme de fichier : « Exporter le groupe » envoie ses cartes et ses images, et « Importer un groupe » dans « Nouveau » le crée sur un autre téléphone.",
-      "Beaucoup plus de groupes prêts à l'emploi : drapeaux, états et présidents des États-Unis, symboles chimiques, code Morse, braille, alphabet OTAN, signes du zodiaque, dieux grecs, et régions, départements et présidents français.",
-      "« Mélanger les groupes » envoie les cartes de tous les groupes dans un ordre aléatoire, en une seule notification groupée.",
-      "« Relancer après un balayage » ramène le jour même une notification balayée, après le délai de votre choix.",
-      "« Noir AMOLED » met le thème sombre sur un fond noir pur."
-    ]
-  }
+    "1.3.0": {
+        "en": [
+            "More ready-to-use groups: world flags, US states, chemical symbols, and many more!",
+            "Share a group: \"Export group\" sends the group to another phone.",
+            "\"Resend after a swipe\" so you don't forget notifications you swiped away by mistake.",
+            "\"AMOLED black\" dark theme to a pure black background."
+        ],
+        "fr": [
+            "Plus de groupes prêts à l'emploi : drapeaux du monde, états des USA, symboles chimiques, et bien d'autres !",
+            "Partagez un groupe : \"Exporter le groupe\" permet d'envoyer le groupe sur un autre téléphone.",
+            "\"Relancer après un balayage\" pour ne plus oublier les notifications balayées par erreur.",
+            "\"Noir AMOLED\" thème sombre avec un fond noir pur."
+        ]
+    }
 }

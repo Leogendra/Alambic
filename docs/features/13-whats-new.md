@@ -53,7 +53,7 @@ A release with something to say adds its entry to `assets/whats_new.json` in eve
 
 - `WhatsNewPolicy` and `recordFreshInstallVersion` are tested without a widget: seen, unseen, never recorded, no notes, fresh install, replayed onboarding.
 - The catalog test reads the real asset: the version of `pubspec.yaml` has notes, every release has one to five points in each language of the app.
-- `MainShell` is driven with a fake catalog and the fake version 1.0.0: sheet after an update and version recorded on close, version already seen, version without notes, launch from a notification, and the About row.
+- `MainShell` is driven with a fake catalog and the fake version 1.0.0: sheet after an update and version recorded on close, sheet after launch details that come late as on a phone, version already seen, version without notes, launch from a notification, and the About row.
 - The sheet has a screen test with captures (light, dark and French), a check on the 60% height and `expectNoOverflow`.
 - The launch from a notification detected on Android (`getNotificationAppLaunchDetails`) is checked on a device.
 

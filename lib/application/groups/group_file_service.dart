@@ -1,10 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:path/path.dart' as p;
-
 import '../../data/group_file/group_file.dart';
 import '../../data/group_file/group_file_archive.dart';
 import '../../data/group_file/group_files.dart';
+import '../../data/group_file/invalid_group_file_exception.dart';
+import '../../data/group_file/invalid_group_file_kind.dart';
+import '../../data/images/image_downscaler.dart';
 import '../../data/images/image_store.dart';
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/group_repository.dart';
@@ -29,6 +30,7 @@ class GroupFileService {
     required this._cards,
     required this._images,
     required this._archive,
+    required this._downscaler,
     required this._files,
   });
 
@@ -38,6 +40,7 @@ class GroupFileService {
   final CardService _cards;
   final ImageStore _images;
   final GroupFileArchive _archive;
+  final ImageDownscaler _downscaler;
   final GroupFiles _files;
 
   /// Offers the user to save the group. Returns `false` when they cancel.
@@ -62,14 +65,42 @@ class GroupFileService {
     return '${safe.isEmpty ? 'group' : safe}.zip';
   }
 
-  /// Asks the user for a group file and checks it. Returns `null` when they
-  /// cancel.
+  /// Asks the user for a group file, checks it and scales its images down as
+  /// the gallery picker does. Returns `null` when they cancel.
   ///
-  /// Throws an `InvalidGroupFileException` for a file that cannot be
-  /// imported.
+  /// Throws an [InvalidGroupFileException] for a file that cannot be
+  /// imported, including one with an image that cannot be read or is too
+  /// large to decode.
   Future<GroupFile?> pick() async {
     final bytes = await _files.pick();
-    return bytes == null ? null : _archive.decode(bytes);
+    if (bytes == null) {
+      return null;
+    }
+    final file = _archive.decode(bytes);
+    return GroupFile(
+      name: file.name,
+      cards: file.cards,
+      images: {
+        for (final MapEntry(key: name, value: image) in file.images.entries)
+          name: await _downscale(name, image),
+      },
+    );
+  }
+
+  Future<Uint8List> _downscale(String name, Uint8List image) async {
+    try {
+      return await _downscaler.downscale(image);
+    } on UnreadableImageException {
+      throw InvalidGroupFileException(
+        InvalidGroupFileKind.corrupted,
+        'the image $name cannot be read',
+      );
+    } on ImageTooLargeException catch (error) {
+      throw InvalidGroupFileException(
+        InvalidGroupFileKind.tooLarge,
+        'the image $name is ${error.width}x${error.height}',
+      );
+    }
   }
 
   /// Whether a group already bears [name].
@@ -115,7 +146,8 @@ class GroupFileService {
   }
 
   /// Each face gets its own copy of the image, so that deleting a card never
-  /// takes the image of another.
+  /// takes the image of another. The extension is the one of the format of
+  /// the image, which a scaled down image may have changed.
   Future<DraftImage?> _storeImage(
     GroupFile file,
     String? name,
@@ -124,9 +156,10 @@ class GroupFileService {
     if (name == null) {
       return null;
     }
+    final bytes = file.images[name]!;
     final storedName = await _images.addBytes(
-      file.images[name]!,
-      extension: p.extension(name),
+      bytes,
+      extension: ImageDownscaler.extensionOf(bytes),
     );
     stored.add(storedName);
     return StoredImage(storedName);

@@ -17,6 +17,7 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 - `android_alarm_manager_plus`: wakes the app up at a due moment, including after a phone restart.
 - `image_picker`: picks a card image from the phone gallery, scaled down on the way.
 - `path_provider`: locates the folder of the app, where the database and the image store live.
+- `image`: scales down the images of an imported group file, in pure Dart.
 - `archive`: reads and writes the zip file of a backup and of a group file.
 - `file_picker`: the system dialogs that save a backup or a group file and pick one to import.
 - `share_plus`: the share sheet that sends a group file to another app.

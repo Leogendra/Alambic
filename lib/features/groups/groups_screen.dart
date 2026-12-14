@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/alambic_colors.dart';
+import '../../app/widgets/busy_dialog.dart';
 import '../../app/widgets/spotlight_route.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
@@ -191,7 +192,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final service = ref.read(groupFileServiceProvider);
     try {
-      final file = await service.pick();
+      final file = await whileBusy(context, service.pick);
       if (file == null || !mounted) {
         return;
       }

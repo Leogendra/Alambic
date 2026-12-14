@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:alambic/application/cards/card_draft.dart';
 import 'package:alambic/application/cards/draft_image.dart';
 import 'package:alambic/application/groups/group_file_service.dart';
@@ -11,6 +12,7 @@ import 'package:alambic/data/group_file/group_file.dart';
 import 'package:alambic/data/group_file/group_file_archive.dart';
 import 'package:alambic/data/group_file/invalid_group_file_exception.dart';
 import 'package:alambic/data/group_file/invalid_group_file_kind.dart';
+import 'package:alambic/data/images/image_downscaler.dart';
 import 'package:alambic/data/images/image_store.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
@@ -28,6 +30,7 @@ class Device {
   Device(
     FakeGroupFiles files, {
     GroupFileArchive archive = const GroupFileArchive(),
+    ImageDownscaler downscaler = const ImageDownscaler(),
   }) : database = openTestDatabase(),
        images = openTestImageStore() {
     services = SampleServices(database, FixedClock(sampleNow), images: images);
@@ -38,6 +41,7 @@ class Device {
       cards: services.cards,
       images: images,
       archive: archive,
+      downscaler: downscaler,
       files: files,
     );
   }
@@ -167,6 +171,83 @@ void main() {
       await File('test/support/fixtures/flag.png').readAsBytes(),
     );
     expect((await target.images.readAll()).length, 1);
+  });
+
+  test('a large image is scaled down and stored under the extension of '
+      'its new format', () async {
+    drive.picked = const GroupFileArchive().encode(
+      GroupFile(
+        name: 'Photos',
+        cards: const [GroupFileCard(frontImage: 'photo.png', backText: 'x')],
+        images: {
+          'photo.png': img.encodePng(img.Image(width: 3200, height: 2000)),
+        },
+      ),
+    );
+
+    final file = (await target.groupFiles.pick())!;
+    final groupId = await target.groupFiles.import(file, name: file.name);
+
+    final imageName = (await CardRepository(
+      target.database,
+    ).getCardsOfGroup(groupId)).single.frontImagePath!;
+    expect(imageName, endsWith('.jpg'));
+    final stored = img.decodeImage((await target.images.read(imageName))!)!;
+    expect((stored.width, stored.height), (1600, 1000));
+  });
+
+  test('a file with an image of too many pixels creates nothing', () async {
+    final capped = Device(
+      drive,
+      downscaler: const ImageDownscaler(maxPixels: 100 * 100 - 1),
+    );
+    addTearDown(capped.database.close);
+    drive.picked = const GroupFileArchive().encode(
+      GroupFile(
+        name: 'Huge',
+        cards: const [GroupFileCard(frontImage: 'photo.png', backText: 'x')],
+        images: {
+          'photo.png': img.encodePng(img.Image(width: 100, height: 100)),
+        },
+      ),
+    );
+
+    await expectLater(
+      capped.groupFiles.pick(),
+      throwsA(
+        isA<InvalidGroupFileException>().having(
+          (error) => error.kind,
+          'kind',
+          InvalidGroupFileKind.tooLarge,
+        ),
+      ),
+    );
+    expect(await GroupRepository(capped.database).watchAll().first, isEmpty);
+  });
+
+  test('a file with an image that cannot be read creates nothing', () async {
+    drive.picked = const GroupFileArchive().encode(
+      GroupFile(
+        name: 'Broken',
+        cards: const [GroupFileCard(frontImage: 'photo.png', backText: 'x')],
+        images: {
+          'photo.png': Uint8List.fromList([1, 2, 3]),
+        },
+      ),
+    );
+
+    await expectLater(
+      target.groupFiles.pick(),
+      throwsA(
+        isA<InvalidGroupFileException>().having(
+          (error) => error.kind,
+          'kind',
+          InvalidGroupFileKind.corrupted,
+        ),
+      ),
+    );
+    expect(await GroupRepository(target.database).watchAll().first, isEmpty);
+    expect(await target.images.readAll(), isEmpty);
   });
 
   test('a card whose image file is gone is exported with its text', () async {

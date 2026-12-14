@@ -6,7 +6,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Added
 
-- A group can now be given to someone else as a file. "Save the group" and "Share the group", at the bottom of the group settings, send its cards in order, with their images, but not how you learned them. "New" in the Groups tab has a third choice, "Import a group", which creates a group from such a file. If the name is already used, it asks for another. A file over 50 MB, or that holds over 100 MB once unzipped, is refused.
+- A group can now be given to someone else as a file. "Save the group" and "Share the group", at the bottom of the group settings, send its cards in order, with their images, but not how you learned them. "New" in the Groups tab has a third choice, "Import a group", which creates a group from such a file. If the name is already used, it asks for another. A file over 50 MB, or that holds over 100 MB once unzipped, is refused. Its images are scaled down to 1600 px, as an image picked from the gallery.
 - A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.
 - "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped reminder for every group.
 - "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.

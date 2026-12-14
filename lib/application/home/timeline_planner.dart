@@ -1,7 +1,7 @@
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
 import '../../domain/distillation/distillation_rhythm.dart';
-import '../../domain/presets/preset_catalog.dart';
+import '../../domain/review_schedules/review_schedule_catalog.dart';
 import '../../domain/scheduling/due_policy.dart';
 import '../../domain/scheduling/scheduling_calendar.dart';
 import 'home_timeline.dart';
@@ -37,7 +37,7 @@ class TimelinePlanner {
   HomeTimeline build({
     required List<Flashcard> cards,
     required List<Distillation> distillations,
-    required PresetCatalog catalog,
+    required ReviewScheduleCatalog catalog,
     required bool globallyPaused,
     required DateTime now,
   }) {
@@ -56,7 +56,7 @@ class TimelinePlanner {
       ],
       comingMonth: days.comingMonth,
       comingYear: days.comingYear,
-      learnedCount: cards.where((card) => _isNotified(card, now)).length,
+      seenCount: cards.where((card) => _isNotified(card, now)).length,
     );
   }
 
@@ -106,7 +106,7 @@ class TimelinePlanner {
     _DayBuckets days,
     List<Flashcard> cards,
     List<Distillation> distillations,
-    PresetCatalog catalog,
+    ReviewScheduleCatalog catalog,
     DateTime now,
   ) {
     for (final distillation in distillations) {
@@ -117,7 +117,7 @@ class TimelinePlanner {
       final arrivals = rhythm.forecast(
         distillation.settings,
         cards.where((card) => card.groupId == groupId),
-        preset: catalog.presetForGroup(groupId),
+        reviewSchedule: catalog.reviewScheduleForGroup(groupId),
         end: catalog.sequenceEndForGroup(groupId),
         firstDay: rhythm.nextIntroductionDay(distillation, days.today),
         now: now,

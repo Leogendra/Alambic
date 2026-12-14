@@ -1,0 +1,16 @@
+{
+    "1.3.0": {
+        "en": [
+            "More ready-to-use groups: world flags, US states, chemical symbols, and many more!",
+            "Share a group: \"Export group\" sends the group to another phone.",
+            "\"Resend after a swipe\" so you don't forget notifications you swiped away by mistake.",
+            "\"AMOLED black\" dark theme to a pure black background."
+        ],
+        "fr": [
+            "Plus de groupes prêts à l'emploi : drapeaux du monde, états des USA, symboles chimiques, et bien d'autres !",
+            "Partagez un groupe : \"Exporter le groupe\" permet d'envoyer le groupe sur un autre téléphone.",
+            "\"Relancer après un balayage\" pour ne plus oublier les notifications balayées par erreur.",
+            "\"Noir AMOLED\" thème sombre avec un fond noir pur."
+        ]
+    }
+}

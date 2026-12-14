@@ -2,7 +2,7 @@ import '../../data/images/image_store.dart';
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/notification_settings_repository.dart';
-import '../../data/repositories/preset_repository.dart';
+import '../../data/repositories/review_schedule_repository.dart';
 import '../../domain/cards/card_state.dart';
 import '../../domain/groups/after_last_step.dart';
 import '../../domain/groups/asked_sides.dart';
@@ -17,7 +17,7 @@ class GroupService {
   const GroupService({
     required this._groups,
     required this._cards,
-    required this._presets,
+    required this._reviewSchedules,
     required this._settings,
     required this._images,
     required this._scheduler,
@@ -27,7 +27,7 @@ class GroupService {
 
   final GroupRepository _groups;
   final CardRepository _cards;
-  final PresetRepository _presets;
+  final ReviewScheduleRepository _reviewSchedules;
   final NotificationSettingsRepository _settings;
   final ImageStore _images;
   final ReviewScheduler _scheduler;
@@ -50,9 +50,9 @@ class GroupService {
   }
 
   /// Steps and due dates of the cards of the group are kept; their
-  /// notifications follow the new preset.
-  Future<void> setPreset(int groupId, int presetId) async {
-    await _groups.setPreset(groupId, presetId);
+  /// notifications follow the new review schedule.
+  Future<void> setReviewSchedule(int groupId, int reviewScheduleId) async {
+    await _groups.setReviewSchedule(groupId, reviewScheduleId);
     await _scheduleChangeListener.onSchedulesChanged();
   }
 
@@ -92,15 +92,16 @@ class GroupService {
             await _cards.applySchedule(card.id, CardSchedule.acquired);
           }
         case AfterLastStep.remanence:
-          final catalog = await _presets.loadCatalog();
-          final dailySlot = (await _settings.loadReminderSettings()).dailySlot;
+          final catalog = await _reviewSchedules.loadCatalog();
+          final dailySlot =
+              (await _settings.loadNotificationTimeSettings()).dailySlot;
           final now = _clock();
           for (final card in completed) {
             await _cards.applySchedule(
               card.id,
               _scheduler.backToRemanence(
                 lastReviewedAt: card.lastReviewedAt ?? now,
-                preset: catalog.presetForGroup(groupId),
+                reviewSchedule: catalog.reviewScheduleForGroup(groupId),
                 end: catalog.sequenceEndForGroup(groupId),
                 now: now,
                 dailySlot: dailySlot,

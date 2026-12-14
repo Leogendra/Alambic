@@ -4,8 +4,9 @@ import 'package:alambic/domain/cards/flashcard.dart';
 import 'package:alambic/domain/notifications/delivery_planner.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
-import 'package:alambic/domain/notifications/reminder_settings.dart';
-import 'package:alambic/domain/notifications/schedule_kind.dart';
+import 'package:alambic/domain/notifications/notification_order.dart';
+import 'package:alambic/domain/notifications/notification_time_kind.dart';
+import 'package:alambic/domain/notifications/notification_time_settings.dart';
 import 'package:alambic/domain/scheduling/clock_time.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
@@ -13,9 +14,9 @@ import '../test_cards.dart';
 
 void main() {
   const planner = DeliveryPlanner(SchedulingCalendar());
-  const fixed = ReminderSettings.defaults;
+  const fixed = NotificationTimeSettings.defaults;
   final range = fixed.copyWith(
-    scheduleKind: ScheduleKind.timeRange,
+    kind: NotificationTimeKind.timeRange,
     rangeStart: const ClockTime(9, 0),
     rangeEnd: const ClockTime(17, 0),
   );
@@ -25,6 +26,7 @@ void main() {
     DateTime dueAt, {
     int groupId = 1,
     DateTime? notifiedAt,
+    DateTime? remindAt,
   }) => testCard(
     id: id,
     groupId: groupId,
@@ -32,30 +34,50 @@ void main() {
     step: 1,
     dueAt: dueAt,
     notifiedAt: notifiedAt,
+    remindAt: remindAt,
   );
 
   Map<int, DateTime> plan(
     List<Flashcard> cards, {
     DateTime? now,
-    ReminderSettings? reminders,
+    NotificationTimeSettings? timeSettings,
   }) => planner.plan(
     cards,
     now: now ?? DateTime(2026, 11, 10, 8),
-    reminders: reminders ?? range,
+    timeSettings: timeSettings ?? range,
   );
 
   group('a time range', () {
-    test('spreads the cards of a day evenly, in the order of their ids', () {
+    test('spreads the cards of a day evenly, in the notification order of '
+        'the day', () {
       final rangeStart = DateTime(2026, 11, 10, 9);
-      final moments = plan([
-        for (final id in [4, 2, 3, 1]) card(id, rangeStart),
-      ]);
-      expect(moments, {
-        1: DateTime(2026, 11, 10, 9),
-        2: DateTime(2026, 11, 10, 11),
-        3: DateTime(2026, 11, 10, 13),
-        4: DateTime(2026, 11, 10, 15),
-      });
+      final cards = [
+        for (final (index, id) in [4, 2, 3, 1, 5, 6].indexed)
+          card(id, rangeStart, groupId: index.isEven ? 1 : 2),
+      ];
+      for (final mixGroups in [false, true]) {
+        final moments = plan(
+          cards,
+          timeSettings: range.copyWith(mixGroups: mixGroups),
+        );
+        final ordered = NotificationOrder.sort(
+          cards,
+          day: DateTime(2026, 11, 10),
+          mixGroups: mixGroups,
+        );
+        // 8 hours / 6 = 1 h 20 min.
+        expect(
+          [for (final card in ordered) moments[card.id]],
+          [
+            DateTime(2026, 11, 10, 9),
+            DateTime(2026, 11, 10, 10, 20),
+            DateTime(2026, 11, 10, 11, 40),
+            DateTime(2026, 11, 10, 13),
+            DateTime(2026, 11, 10, 14, 20),
+            DateTime(2026, 11, 10, 15, 40),
+          ],
+        );
+      }
     });
 
     test('rounds the moments down to the minute', () {
@@ -64,8 +86,9 @@ void main() {
         for (final id in [1, 2, 3, 4, 5, 6, 7]) card(id, rangeStart),
       ]);
       // 8 hours / 7 = 1 h 08 min 34 s.
-      expect(moments[2], DateTime(2026, 11, 10, 10, 8));
-      expect(moments[7], DateTime(2026, 11, 10, 15, 51));
+      final sorted = moments.values.toList()..sort();
+      expect(sorted[1], DateTime(2026, 11, 10, 10, 8));
+      expect(sorted[6], DateTime(2026, 11, 10, 15, 51));
     });
 
     test('spreads each day on its own', () {
@@ -74,7 +97,10 @@ void main() {
         card(2, DateTime(2026, 11, 10, 9)),
         card(3, DateTime(2026, 11, 11, 9)),
       ]);
-      expect(moments[2], DateTime(2026, 11, 10, 13));
+      expect(
+        {moments[1], moments[2]},
+        {DateTime(2026, 11, 10, 9), DateTime(2026, 11, 10, 13)},
+      );
       expect(moments[3], DateTime(2026, 11, 11, 9));
     });
 
@@ -90,10 +116,15 @@ void main() {
     });
 
     test('keeps the grouped reminders at its start', () {
-      final moments = plan([
-        card(1, DateTime(2026, 11, 10, 9)),
-        card(2, DateTime(2026, 11, 10, 9)),
-      ], reminders: range.copyWith(notificationMode: NotificationMode.grouped));
+      final moments = plan(
+        [
+          card(1, DateTime(2026, 11, 10, 9)),
+          card(2, DateTime(2026, 11, 10, 9)),
+        ],
+        timeSettings: range.copyWith(
+          notificationMode: NotificationMode.grouped,
+        ),
+      );
       expect(moments, {
         1: DateTime(2026, 11, 10, 9),
         2: DateTime(2026, 11, 10, 9),
@@ -103,7 +134,7 @@ void main() {
 
   test('a fixed time notifies at the due date', () {
     final noon = DateTime(2026, 11, 10, 12);
-    final moments = plan([card(1, noon), card(2, noon)], reminders: fixed);
+    final moments = plan([card(1, noon), card(2, noon)], timeSettings: fixed);
     expect(moments, {1: noon, 2: noon});
   });
 
@@ -117,7 +148,7 @@ void main() {
           card(4, DateTime(2026, 11, 10, 18)),
         ],
         now: DateTime(2026, 11, 10, 8),
-        reminders: fixed,
+        timeSettings: fixed,
       );
       expect(moments, {
         1: DateTime(2026, 11, 10, 12),
@@ -132,10 +163,10 @@ void main() {
         card(1, DateTime(2026, 11, 9, 9)),
         card(2, DateTime(2026, 11, 10, 9)),
       ], now: DateTime(2026, 11, 10, 8));
-      expect(moments, {
-        1: DateTime(2026, 11, 10, 9),
-        2: DateTime(2026, 11, 10, 13),
-      });
+      expect(
+        {moments[1], moments[2]},
+        {DateTime(2026, 11, 10, 9), DateTime(2026, 11, 10, 13)},
+      );
     });
   });
 
@@ -145,7 +176,7 @@ void main() {
     );
 
     Map<int, DateTime> guarded(List<Flashcard> cards, DateTime now) =>
-        planner.plan(cards, now: now, reminders: fixed, guards: guards);
+        planner.plan(cards, now: now, timeSettings: fixed, guards: guards);
 
     test('move a notification falling inside to their end', () {
       final moments = guarded([
@@ -186,7 +217,7 @@ void main() {
       final moments = planner.plan(
         [card(1, DateTime(2026, 11, 10, 23, 10))],
         now: DateTime(2026, 11, 10, 21),
-        reminders: fixed,
+        timeSettings: fixed,
         guards: NotificationGuards.defaults,
       );
       expect(moments[1], DateTime(2026, 11, 10, 23, 10));
@@ -241,7 +272,7 @@ void main() {
   test('a card still due after its moment comes back the next day', () {
     final retry = planner.nextDayRetry(
       now: DateTime(2026, 11, 10, 18),
-      reminders: fixed,
+      timeSettings: fixed,
       guards: NotificationGuards.defaults.copyWith(
         quietHoursEnabled: true,
         quietStart: const ClockTime(22, 0),
@@ -249,5 +280,94 @@ void main() {
       ),
     );
     expect(retry, DateTime(2026, 11, 11, 13));
+  });
+
+  group('a swipe reminder', () {
+    final noon = DateTime(2026, 11, 10, 12);
+
+    test('notifies a swiped card again at its moment, outside any range', () {
+      // Both due at the start of the range: only the card not swiped is
+      // spread over it.
+      final rangeStart = DateTime(2026, 11, 10, 9);
+      final moments = plan([
+        card(
+          1,
+          rangeStart,
+          notifiedAt: rangeStart,
+          remindAt: DateTime(2026, 11, 10, 14),
+        ),
+        card(2, rangeStart, notifiedAt: rangeStart),
+      ], now: DateTime(2026, 11, 10, 10));
+      expect(moments, {1: DateTime(2026, 11, 10, 14), 2: rangeStart});
+    });
+
+    test('is over once the card is notified again', () {
+      final reminded = DateTime(2026, 11, 10, 14);
+      final moments = plan(
+        [card(1, noon, notifiedAt: reminded, remindAt: reminded)],
+        now: DateTime(2026, 11, 10, 15),
+        timeSettings: fixed,
+      );
+      expect(moments, {1: noon});
+    });
+
+    test('of an earlier day gives way to the daily slot', () {
+      final yesterday = DateTime(2026, 11, 9, 12);
+      final moments = plan(
+        [
+          card(
+            1,
+            yesterday,
+            notifiedAt: yesterday,
+            remindAt: DateTime(2026, 11, 9, 14),
+          ),
+        ],
+        now: DateTime(2026, 11, 10, 8),
+        timeSettings: fixed,
+      );
+      expect(moments, {1: noon});
+    });
+
+    test('comes the delay after the swipe', () {
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 12, 30),
+          delay: const Duration(hours: 2),
+        ),
+        DateTime(2026, 11, 10, 14, 30),
+      );
+    });
+
+    test('is dropped after the end of the day', () {
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 11, 3, 30),
+          delay: const Duration(hours: 1),
+        ),
+        isNull,
+      );
+    });
+
+    test('is dropped in the quiet hours', () {
+      final guards = NotificationGuards.defaults.copyWith(
+        quietHoursEnabled: true,
+      );
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 21, 30),
+          delay: const Duration(hours: 1),
+          guards: guards,
+        ),
+        isNull,
+      );
+      expect(
+        planner.swipeReminderAt(
+          DateTime(2026, 11, 10, 20, 30),
+          delay: const Duration(hours: 1),
+          guards: guards,
+        ),
+        DateTime(2026, 11, 10, 21, 30),
+      );
+    });
   });
 }

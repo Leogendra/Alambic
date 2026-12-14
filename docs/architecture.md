@@ -2,7 +2,7 @@
 
 ## Role
 
-Alambic is an Android spaced-repetition app where the notification is the main interface. Each card lives in a [group](lexicon.md#group) and has a single progression; a [preset](lexicon.md#preset) decides when it comes back. A new card waits in the [queue](lexicon.md#queue) of its group until the group's [distillation](lexicon.md#distillation) introduces it, a few cards at a time. `docs/features/` describes the product as it is built.
+Alambic is an Android spaced-repetition app where the notification is the main interface. Each card lives in a [group](lexicon.md#group) and has a single progression; a [review schedule](lexicon.md#review-schedule) decides when it comes back. A new card waits in the [queue](lexicon.md#queue) of its group until the group's [distillation](lexicon.md#distillation) introduces it, a few cards at a time. `docs/features/` describes the product as it is built.
 
 It is not a classic flashcard app, and three principles follow from that:
 
@@ -14,12 +14,12 @@ It is not a classic flashcard app, and three principles follow from that:
 
 The code is split into layers, from the most stable to the most platform-dependent. A layer only imports the layers listed above it.
 
-- `lib/domain/` holds the business rules in pure Dart: the 4am calendar, the sequence engine, due-date computation, preset resolution, the distillation queue and rhythm, the draw of the [asked side](lexicon.md#asked-side), bulk-add parsing. It imports no Flutter, drift or plugin code, so these rules are tested without a database or an emulator. See [Feature 1](features/1-scheduling.md) and [Feature 2](features/2-presets.md).
-- `lib/data/` is persistence. The drift database (`lib/data/database/`) stores domain objects as they are; the repositories (`lib/data/repositories/`) expose reads, writes and streams per concept (cards, groups, presets, reviews). They store decisions, they never take any. The card images are files in a folder of the app (`lib/data/images/`), which cards name without their path. See [Feature 0](features/0-foundation.md#database). The backup (`lib/data/backup/`) copies the tables and the images to a zip file and back, see [Feature 9](features/9-backup.md).
-- `lib/application/` holds the services that apply domain rules to the data (create a card, answer, duplicate a preset) and the Riverpod providers that expose them. The clock (`clockProvider`) is injected here.
+- `lib/domain/` holds the business rules in pure Dart: the 4am calendar, the sequence engine, due-date computation, review schedule resolution (`ReviewScheduleCatalog`), the distillation queue and rhythm, the draw of the [asked side](lexicon.md#asked-side), bulk-add parsing. It imports no Flutter, drift or plugin code, so these rules are tested without a database or an emulator. See [Feature 1](features/1-scheduling.md) and [Feature 2](features/2-review-schedules.md).
+- `lib/data/` is persistence. The drift database (`lib/data/database/`) stores domain objects as they are; the repositories (`lib/data/repositories/`) expose reads, writes and streams per concept (cards, groups, review schedules, reviews). They store decisions, they never take any. The card images are files in a folder of the app (`lib/data/images/`), which cards name without their path. See [Feature 0](features/0-foundation.md#database). The backup (`lib/data/backup/`) copies the tables and the images to a zip file and back, see [Feature 9](features/9-backup.md). The group files (`lib/data/group_file/`) are the zip file of one group, to give it to someone else, see [Feature 12](features/12-group-files.md). The "What's new" notes of each release (`lib/data/whats_new/`) are read from an asset, and the sheet that shows them once after an update is described in [Feature 13](features/13-whats-new.md).
+- `lib/application/` holds the services that apply domain rules to the data (create a card, answer, duplicate a review schedule) and the Riverpod providers that expose them. The clock (`clockProvider`) is injected here.
 - `lib/notifications/` is the platform side of the notifications: the Android implementation of the alarm and notification interfaces owned by `lib/application/notifications/`, the texts of a notification, and the entry points of the background isolates. It is the only place that imports the alarm and notification plugins, so iOS can be added as a second implementation. See [Feature 7](features/7-notifications.md).
-- `lib/features/` holds the screens, one folder per screen or family of screens (onboarding, home, groups, cards, session, presets, settings). They read state through providers and act only through services.
-- `lib/app/` is the app shell (`AlambicApp`, tabs, "+" button), the theme, the shared widgets that reproduce the mockup components, the margins that keep content clear of the system bars, and text formatting (intervals, presets). See [Feature 0](features/0-foundation.md).
+- `lib/features/` holds the screens, one folder per screen or family of screens (onboarding, home, groups, cards, session, review_schedules, settings). They read state through providers and act only through services.
+- `lib/app/` is the app shell (`AlambicApp`, tabs, "+" button), the theme, the shared widgets that reproduce the mockup components, the margins that keep content clear of the system bars, and text formatting (intervals, review schedules). See [Feature 0](features/0-foundation.md).
 - `lib/l10n/` holds the interface texts, as ARB files.
 
 ## How the pieces fit
@@ -38,7 +38,7 @@ Domain functions receive the current moment as a parameter instead of reading th
 
 ### A sequence step is clamped to the current sequence
 
-A card keeps its [step](lexicon.md#step) when its preset changes or when the sequence gets shorter. Rather than rewriting the affected cards at change time, the engine clamps the step to the last existing step at each computation. A preset change therefore needs no data migration.
+A card keeps its [step](lexicon.md#step) when its review schedule changes or when the sequence gets shorter. Rather than rewriting the affected cards at change time, the engine clamps the step to the last existing step at each computation. A review schedule change therefore needs no data migration.
 
 ### Android first, iOS kept possible
 

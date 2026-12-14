@@ -2,7 +2,44 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - To be released
+## [1.3.0] - To be released
+
+### Added
+
+- After an update, a sheet tells what is new in the installed version, once. "What's new" in the About panel of Settings shows it again. A new install and a launch from a notification do not show it.
+- The card search of the Groups tab has an "x" at the right end of the field, which clears the text at once.
+- A group can now be given to someone else as a file. "Export the group" and "Share the group", at the bottom of the group settings, send its cards in order, with their images, but not how you learned them. "New" in the Groups tab has a third choice, "Import a group", which creates a group from such a file. If the name is already used, it asks for another. A file over 50 MB, or that holds over 100 MB once unzipped, is refused. Its images are scaled down to 1600 px, as an image picked from the gallery.
+- "Flags" joins the ready-to-use groups, in English and French: the flag of each country on the front, its name on the back, for the world or one continent.
+- A backup exported from an earlier version of the app imports into a later one. A backup from a later version is still refused.
+- "Mix the groups", in Notification mode, sends the cards of every group in one random order, and makes a single grouped notification for every group.
+- "Remind after a swipe", in Settings › Notifications, brings a swiped notification back after a chosen delay, the same day, instead of the next day. It is off by default.
+- "AMOLED black", in Settings › Display, puts the dark theme on a pure black background, for OLED screens. It is off by default.
+- The capitals ready-to-use group now also comes one continent at a time: Africa, America, Asia, Europe and Oceania. "New" in the Groups tab offers "Ready-to-use group", a page of these groups by category, in the language of your choice, picked at the top right. A ready-to-use group then lets you pick the continent, and previews the group before creating it.
+- "Start distilling" now sends the first notification at once when the daily time has already passed, and a drop flies from the button to the top of the screen, as if it sent it. Before, the notification came up to two minutes later, with nothing to say so.
+- Nine more ready-to-use groups, in English and in French: US state capitals (all states or by region), US presidents, chemical symbols and atomic numbers (all elements or by group of periods), Morse code, braille, the NATO alphabet, zodiac signs and Greek gods. Four more are in French only: French regional capitals, French departments and their prefectures (all of France or by zone), and French presidents.
+
+### Changed
+
+- The onboarding no longer creates the capitals group. It now has three screens, then opens the Groups tab and points out "New", to create an empty group or a ready-to-use one.
+- Ready-to-use groups are now named after their continent: the capitals of the world are "Capitals · World", or "Capitales · Monde" in French. A group created earlier as "Capitals" keeps its name and its cards.
+- Notifications now come in a random order, which changes every day, group after group, instead of the order in which the cards were created. "Start here" chains the cards in that order too.
+- The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped notification. Auto grouping only applies to "One per card" and is hidden in grouped notification mode, where it had no use.
+- Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.
+- Every grouped notification now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
+- A card face that is an image alone no longer reads "Image" in the lists: the line is left out and the image shows as a thumbnail, also in the home timeline and when reordering the queue.
+- A notification now shows the image of the card as a thumbnail when collapsed. When the asked face is an image alone, its title reads "Expand to see the image" instead of being empty.
+- The capitals ready-to-use group now holds the 193 members of the United Nations, Vatican City, Palestine and Kosovo: 196 countries.
+- Presets are now called review schedules, and the Schedule setting is now Notification time. Sample groups are now ready-to-use groups, and the grouped reminder is now a grouped notification.
+- The wording is unified: a failed answer is "Missed" everywhere, and "On failure" is now "When missed". Only "Reveal" shows the answer, and a card that leaves the queue "arrives".
+
+### Fixed
+
+- Lists under a title bar, such as a group or "Distill", now stop above the Android navigation bar. Before, they scrolled under its buttons.
+- "Start distilling" now asks for notifications when they are not allowed. Before, a user who skipped that step during the welcome screens never received the cards of a distillation.
+- In the French capitals, Israel answers "Jérusalem" instead of "nan", Vatican City is no longer written in English, and the capital of Kazakhstan is Astana instead of its former name.
+- "Correct", "Again" and a typed answer now update the notification in place. Before, it closed and came back on top of the drawer to show the next review. In a chain, the next card is shown once and keeps the face it asks.
+
+## [1.2.0] - 2026-12-07
 
 ### Added
 
@@ -14,6 +51,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Fixed
 
+- "Reveal", "Hide", "Correct", "Again", a typed answer and the next card of a chain no longer move the notification to the top of the drawer: it stays in its place among the others.
 - Notifications of cards answered in the app, from a session opened by touching a notification, are now removed from the notification drawer. Before, only the touched one went away.
 - Skipping the welcome screens no longer creates the sample group. It stays available from "New" in the Groups tab.
 - With the asked side set to "Back", the group page and the card sheet now lead with the back and keep the front for the answer. "Random" still leads with the front.

@@ -11,6 +11,7 @@ void main() {
     CardState state = CardState.active,
     DateTime? dueAt,
     DateTime? notifiedAt,
+    DateTime? remindAt,
   }) => testCard(
     state: state,
     step: 0,
@@ -18,6 +19,7 @@ void main() {
         ? dueAt ?? DateTime(2026, 11, 10, 12)
         : null,
     notifiedAt: notifiedAt,
+    remindAt: remindAt,
   );
 
   bool shouldNotify(Flashcard card, DateTime now, {DateTime? deliverAt}) =>
@@ -57,6 +59,28 @@ void main() {
         ),
         true,
       );
+    });
+
+    test('again at the swipe reminder, then not before the next day', () {
+      final swiped = card(
+        notifiedAt: DateTime(2026, 11, 10, 12),
+        remindAt: DateTime(2026, 11, 10, 13),
+      );
+      final remindAt = DateTime(2026, 11, 10, 13);
+      expect(
+        shouldNotify(
+          swiped,
+          DateTime(2026, 11, 10, 12, 59),
+          deliverAt: remindAt,
+        ),
+        false,
+      );
+      expect(
+        shouldNotify(swiped, DateTime(2026, 11, 10, 13), deliverAt: remindAt),
+        true,
+      );
+      final reminded = card(notifiedAt: remindAt, remindAt: remindAt);
+      expect(shouldNotify(reminded, DateTime(2026, 11, 10, 14)), false);
     });
 
     test('never for a card not scheduled', () {

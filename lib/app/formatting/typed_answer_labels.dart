@@ -6,7 +6,7 @@ import 'due_labels.dart';
 
 /// What a typed answer gave, shared by the session and the notifications.
 extension TypedAnswerLabels on AppLocalizations {
-  /// "\"canbera\" accepted, 1 typo", "\"Quito\" refused".
+  /// "\"canbera\" accepted, 1 typo", "\"Quito\" not accepted".
   String typedAnswerVerdict(String typed, TypedAnswerMatch match) =>
       switch (match) {
         TypedAnswerMatch.exact => typedAnswerAccepted(typed),

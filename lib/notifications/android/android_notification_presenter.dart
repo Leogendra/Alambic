@@ -5,7 +5,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../application/notifications/answer_confirmation.dart';
 import '../../application/notifications/group_reminder.dart';
 import '../../application/notifications/group_reminder_key.dart';
-import '../../application/notifications/notification_digest.dart';
 import '../../application/notifications/notification_action.dart';
 import '../../application/notifications/notification_presenter.dart';
 import '../../application/notifications/review_notification_key.dart';
@@ -32,8 +31,10 @@ class AndroidNotificationPresenter implements NotificationPresenter {
 
   static const String channelId = 'reviews';
 
-  /// The digest is a single notification, above any card id.
-  static const int _digestId = 2000000000;
+  /// The reminder of every group is a single notification, above any card
+  /// id. It replaces the notification that gathered a busy moment in
+  /// earlier versions, which used the same id.
+  static const int _allGroupsId = 2000000000;
 
   /// The test notification of the onboarding is a single one too.
   static const int _testId = 2000000001;
@@ -60,8 +61,13 @@ class AndroidNotificationPresenter implements NotificationPresenter {
 
   @override
   Future<void> showPrompt(ReviewPrompt prompt) {
-    final title = _textOf(prompt.prompt);
+    final face = _textOf(prompt.prompt);
     final answer = _textOf(prompt.answer);
+    final title = _texts.promptTitle(
+      prompt.prompt,
+      isRevealed: prompt.isRevealed,
+      imageShown: _pathOf(prompt.image) != null,
+    );
     return _show(
       id: _idOf(prompt.key),
       title: title,
@@ -71,20 +77,21 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: true,
         askedSide: prompt.askedSide,
       ),
-      notificationDetails: _details(
-        header: _texts.promptHeader(prompt),
-        style: prompt.isRevealed
-            ? _answerStyle(answer, prompt.answerImage, title: title)
-            : _picture(prompt.image, title: title),
-        // A chained card follows the answer of the previous one, and a card
-        // whose answer is shown or hidden replaces itself without a sound.
-        onlyAlertOnce: !prompt.alert || prompt.key.chain != null,
-        silent: !prompt.alert,
-        actions: _cardActions(
-          isRevealed: prompt.isRevealed,
-          typedAnswer: prompt.typedAnswer,
-        ),
+      header: _texts.promptHeader(prompt),
+      style: prompt.isRevealed
+          ? _answerStyle(answer, prompt.answerImage, title: face)
+          // Empty rather than absent for an image alone: Android would
+          // reuse the title, which only asks to expand.
+          : _picture(prompt.image, title: face ?? ''),
+      // A chained card follows the answer of the previous one, and a card
+      // whose answer is shown or hidden replaces itself without a sound.
+      onlyAlertOnce: !prompt.alert || prompt.key.chain != null,
+      silent: !prompt.alert,
+      actions: _cardActions(
+        isRevealed: prompt.isRevealed,
+        typedAnswer: prompt.typedAnswer,
       ),
+      reportsSwipe: true,
     );
   }
 
@@ -153,22 +160,20 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: false,
         askedSide: CardSide.front,
       ),
-      notificationDetails: _details(
-        header: verdict.groupName,
-        style: _answerStyle(answer, verdict.answerImage, title: title),
-        onlyAlertOnce: true,
-        silent: true,
-        // A chained card waits for "OK" to move on, nothing else would.
-        timeout: chained ? null : _confirmationLifetime,
-        actions: [
-          if (chained)
-            AndroidNotificationAction(
-              NotificationAction.acknowledge.name,
-              _texts.strings.commonOk,
-              cancelNotification: false,
-            ),
-        ],
-      ),
+      header: verdict.groupName,
+      style: _answerStyle(answer, verdict.answerImage, title: title),
+      onlyAlertOnce: true,
+      silent: true,
+      // A chained card waits for "OK" to move on, nothing else would.
+      timeout: chained ? null : _confirmationLifetime,
+      actions: [
+        if (chained)
+          AndroidNotificationAction(
+            NotificationAction.acknowledge.name,
+            _texts.strings.commonOk,
+            cancelNotification: false,
+          ),
+      ],
     );
   }
 
@@ -186,14 +191,12 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         isPrompt: false,
         askedSide: CardSide.front,
       ),
-      notificationDetails: _details(
-        header: confirmation.groupName,
-        style: _answerStyle(answer, confirmation.answerImage, title: title),
-        onlyAlertOnce: true,
-        silent: true,
-        timeout: _confirmationLifetime,
-        actions: const [],
-      ),
+      header: confirmation.groupName,
+      style: _answerStyle(answer, confirmation.answerImage, title: title),
+      onlyAlertOnce: true,
+      silent: true,
+      timeout: _confirmationLifetime,
+      actions: const [],
     );
   }
 
@@ -205,13 +208,11 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       title: _texts.testQuestion,
       body: isRevealed ? answer : null,
       payload: NotificationPayload.encodeTest(),
-      notificationDetails: _details(
-        header: _texts.testGroupName,
-        style: isRevealed ? BigTextStyleInformation(answer) : null,
-        onlyAlertOnce: !alert,
-        silent: !alert,
-        actions: _cardActions(isRevealed: isRevealed, typedAnswer: false),
-      ),
+      header: _texts.testGroupName,
+      style: isRevealed ? BigTextStyleInformation(answer) : null,
+      onlyAlertOnce: !alert,
+      silent: !alert,
+      actions: _cardActions(isRevealed: isRevealed, typedAnswer: false),
     );
   }
 
@@ -227,19 +228,24 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       title: _texts.answered(outcome, dueAt: dueAt, answeredAt: answeredAt),
       body: answer,
       payload: NotificationPayload.encodeTest(),
-      notificationDetails: _details(
-        header: _texts.testGroupName,
-        style: BigTextStyleInformation(answer),
-        onlyAlertOnce: true,
-        silent: true,
-        timeout: _confirmationLifetime,
-        actions: const [],
-      ),
+      header: _texts.testGroupName,
+      style: BigTextStyleInformation(answer),
+      onlyAlertOnce: true,
+      silent: true,
+      timeout: _confirmationLifetime,
+      actions: const [],
     );
   }
 
   @override
   Future<void> dismiss(ReviewNotificationKey key) => _cancel(_idOf(key));
+
+  /// Only the recorded payload changes, so nothing moves on screen.
+  @override
+  Future<void> markAnswered(ReviewNotificationKey key) => _payloads.replace(
+    _idOf(key),
+    NotificationPayload.encode(key, isPrompt: false, askedSide: CardSide.front),
+  );
 
   @override
   Future<List<ReviewNotificationKey>> shownPrompts() async => [
@@ -251,25 +257,24 @@ class AndroidNotificationPresenter implements NotificationPresenter {
   Future<void> showGroupReminder(GroupReminder reminder) => _show(
     id: _groupIdOf(reminder.key),
     title: _texts.groupReminderTitle(reminder),
+    body: _texts.groupReminderDetail(reminder),
     payload: NotificationPayload.encodeGroup(reminder),
-    notificationDetails: _details(
-      onlyAlertOnce: !reminder.alert,
-      silent: !reminder.alert,
-      actions: [
-        if (reminder.chain)
-          // Kept on screen: the notification is replaced by the first card.
-          AndroidNotificationAction(
-            NotificationAction.start.name,
-            _texts.strings.notificationStartHere,
-            cancelNotification: false,
-          ),
-        AndroidNotificationAction(
-          NotificationAction.open.name,
-          _texts.strings.notificationOpenApp,
-          showsUserInterface: true,
-        ),
-      ],
-    ),
+    onlyAlertOnce: !reminder.alert,
+    silent: !reminder.alert,
+    reportsSwipe: true,
+    actions: [
+      AndroidNotificationAction(
+        NotificationAction.open.name,
+        _texts.strings.notificationOpenApp,
+        showsUserInterface: true,
+      ),
+      // Kept on screen: the notification is replaced by the first card.
+      AndroidNotificationAction(
+        NotificationAction.start.name,
+        _texts.strings.notificationStartHere,
+        cancelNotification: false,
+      ),
+    ],
   );
 
   @override
@@ -283,51 +288,62 @@ class AndroidNotificationPresenter implements NotificationPresenter {
           NotificationPayload.decodeGroupCount(payload),
   };
 
-  @override
-  Future<void> showDigest(NotificationDigest digest) => _show(
-    id: _digestId,
-    title: _texts.digestTitle(digest),
-    body: _texts.digestDetail(digest),
-    payload: NotificationPayload.encodeDigest(digest),
-    notificationDetails: _details(
-      onlyAlertOnce: !digest.alert,
-      silent: !digest.alert,
-      actions: [
-        AndroidNotificationAction(
-          NotificationAction.open.name,
-          _texts.strings.notificationOpenApp,
-          showsUserInterface: true,
-        ),
-      ],
-    ),
-  );
-
-  @override
-  Future<void> dismissDigest() => _cancel(_digestId);
-
-  @override
-  Future<int?> shownDigestCount() async => [
-    for (final payload in await _shownPayloads())
-      ?NotificationPayload.decodeDigestCount(payload),
-  ].firstOrNull;
-
   /// Records the payload before showing: a notification without one is
   /// invisible to the planner, a payload without a notification is dropped
   /// by the next [_shownPayloads].
+  ///
+  /// The shade sorts notifications by their `when`, the most recent first,
+  /// and Android sets it to the time of each update unless given. A
+  /// notification that alerts only once replaces one on screen, so it keeps
+  /// the moment that one was first shown, and with it its place; one that
+  /// alerts comes on top. The moment is the system time: a `when` in the
+  /// future would be ignored.
+  ///
+  /// A notification that [reportsSwipe] tells a background isolate when it
+  /// is swiped away, never when the app closes it.
   Future<void> _show({
     required int id,
     String? title,
     String? body,
     required String payload,
-    required AndroidNotificationDetails notificationDetails,
+    String? header,
+    StyleInformation? style,
+    bool onlyAlertOnce = false,
+    bool silent = false,
+    Duration? timeout,
+    bool reportsSwipe = false,
+    required List<AndroidNotificationAction> actions,
   }) async {
-    await _payloads.put(id, payload);
+    final shownAt =
+        (onlyAlertOnce ? await _payloads.shownAt(id) : null) ?? DateTime.now();
+    await _payloads.put(id, payload, shownAt: shownAt);
     await _plugin.show(
       id: id,
       title: title,
       body: body,
       payload: payload,
-      notificationDetails: notificationDetails,
+      notificationDetails: AndroidNotificationDetails(
+        channelId,
+        _texts.strings.notificationChannelName,
+        channelDescription: _texts.strings.notificationChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        when: shownAt.millisecondsSinceEpoch,
+        subText: header,
+        // The image of a picture style, as a thumbnail when collapsed.
+        largeIcon: style is BigPictureStyleInformation
+            ? style.bigPicture
+            : null,
+        styleInformation: style,
+        onlyAlertOnce: onlyAlertOnce,
+        silent: silent,
+        timeoutAfter: timeout?.inMilliseconds,
+        dismissIsolate: reportsSwipe
+            ? NotificationDismissedIsolate.background
+            : null,
+        actions: actions,
+      ),
     );
   }
 
@@ -355,8 +371,11 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     return chain == null ? key.cardId : _groupIdOf(chain);
   }
 
-  /// Grouped reminders use negative ids, which no card uses.
-  static int _groupIdOf(GroupReminderKey key) => -1 - key.groupId;
+  /// The reminders of a group use negative ids, which no card uses.
+  static int _groupIdOf(GroupReminderKey key) => switch (key.groupId) {
+    null => _allGroupsId,
+    final groupId => -1 - groupId,
+  };
 
   /// The text of a face, `null` for a face that is an image alone: the image
   /// speaks for itself.
@@ -373,43 +392,31 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       BigTextStyleInformation(answer ?? '');
 
   /// The image named [image] in the expanded notification, with [title] and
-  /// [summary] in place of the title and text; `null` without an image, or
-  /// when its file is gone.
+  /// [summary] in place of the title and text (`_show` also makes it the
+  /// thumbnail of the collapsed view); `null` without an image, or when its
+  /// file is gone.
   StyleInformation? _picture(
     String? image, {
     required String? title,
     String? summary,
   }) {
-    final path = image == null ? null : _images.pathOf(image);
-    if (path == null || !File(path).existsSync()) {
+    final path = _pathOf(image);
+    if (path == null) {
       return null;
     }
     return BigPictureStyleInformation(
       FilePathAndroidBitmap(path),
+      // The thumbnail of the collapsed view would repeat the image.
+      hideExpandedLargeIcon: true,
       contentTitle: title,
       summaryText: summary,
     );
   }
 
-  AndroidNotificationDetails _details({
-    String? header,
-    StyleInformation? style,
-    bool onlyAlertOnce = false,
-    bool silent = false,
-    Duration? timeout,
-    required List<AndroidNotificationAction> actions,
-  }) => AndroidNotificationDetails(
-    channelId,
-    _texts.strings.notificationChannelName,
-    channelDescription: _texts.strings.notificationChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-    category: AndroidNotificationCategory.reminder,
-    subText: header,
-    styleInformation: style,
-    onlyAlertOnce: onlyAlertOnce,
-    silent: silent,
-    timeoutAfter: timeout?.inMilliseconds,
-    actions: actions,
-  );
+  /// The file of the image named [image], `null` when it has none or the
+  /// file is gone.
+  String? _pathOf(String? image) {
+    final path = image == null ? null : _images.pathOf(image);
+    return path != null && File(path).existsSync() ? path : null;
+  }
 }

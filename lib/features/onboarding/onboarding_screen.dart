@@ -1,33 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/theme/alambic_theme.dart';
-import '../../application/groups/sample_group_providers.dart';
+import '../../application/groups/ready_group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
-import '../../data/samples/sample_group.dart';
+import '../../data/ready_groups/ready_group_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'distillation_page.dart';
 import 'permissions_page.dart';
-import 'sample_group_page.dart';
 import 'welcome_page.dart';
 
-/// The four welcome screens of the first launch: the principle, the
-/// distillation, the notification permissions with the reminder time, and
-/// the sample group.
-/// Going through them creates the sample group, named in the language of the
-/// app, and opens the app for good. Skipping them from any screen opens the
-/// app without creating it. The onboarding being shown once, so is the group
-/// created.
+/// The three welcome screens of the first launch: the principle, the
+/// distillation, and the notification permissions with the reminder time.
+/// Going through them opens the app for good on the Groups tab, which points
+/// out "New". Skipping them from any screen opens the app on Home.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
-  static const int pageCount = 4;
+  static const int pageCount = 3;
 
-  /// The sample group the onboarding presents and creates.
-  static const SampleGroup sample = SampleGroup.capitals;
+  /// The id of the theme of the ready-to-use group whose number of cards the
+  /// distillation screen shows: its whole.
+  static const String readyGroupThemeId = 'capitals';
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -41,21 +37,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _back() => setState(() => _page--);
 
-  /// The sample group in the language of the app.
-  SampleEdition get _edition => (
-    sample: OnboardingScreen.sample,
-    languageCode: Localizations.localeOf(context).languageCode,
-  );
+  /// The ready-to-use group in the language of the app, or in the first language
+  /// of its theme when it is not written in that of the app.
+  ReadyGroupEdition get _edition {
+    final theme = ref
+        .read(readyGroupCatalogProvider)
+        .theme(OnboardingScreen.readyGroupThemeId);
+    final appLanguageCode = Localizations.localeOf(context).languageCode;
+    return (
+      theme: theme,
+      variant: theme.whole,
+      languageCode: theme.languageCodes.contains(appLanguageCode)
+          ? appLanguageCode
+          : theme.languageCodes.first,
+    );
+  }
 
-  /// Ends the onboarding. When [openGroup], creates the sample group, or finds
-  /// the one a previous onboarding made, for the tabs to open.
-  Future<void> _finish({required bool openGroup}) async {
+  /// Ends the onboarding. When [pointOutNew], the tabs open on Groups with
+  /// "New" pointed out.
+  Future<void> _finish({required bool pointOutNew}) async {
     setState(() => _isFinishing = true);
-    if (openGroup) {
-      final groupId = await ref
-          .read(sampleGroupServiceProvider)
-          .createOrFind(_edition, name: editionGroupName(_edition));
-      ref.read(firstGroupProvider.notifier).remember(groupId);
+    if (pointOutNew) {
+      ref.read(newGroupTourProvider.notifier).request();
     }
     await ref.read(interfaceSettingsProvider.notifier).completeOnboarding();
   }
@@ -63,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     // Read from the first screen, so that the next ones show them at once.
-    final sampleCards = ref.watch(sampleCardsProvider(_edition)).value;
+    final readyGroupCards = ref.watch(readyGroupProvider(_edition)).value;
     return PopScope(
       // The system back goes to the previous screen, and leaves the app from
       // the first one.
@@ -80,22 +83,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               _TopBar(
                 onBack: _page == 0 ? null : _back,
-                onSkip: _isFinishing ? null : () => _finish(openGroup: false),
+                onSkip: _isFinishing ? null : () => _finish(pointOutNew: false),
               ),
               Expanded(
                 child: switch (_page) {
                   0 => WelcomePage(onNext: _next),
                   1 => DistillationPage(
-                    sampleCardCount: sampleCards?.length,
+                    readyGroupCardCount: readyGroupCards?.cards.length,
                     onNext: _next,
                   ),
-                  2 => PermissionsPage(onNext: _next),
-                  _ => SampleGroupPage(
-                    name: editionGroupName(_edition),
-                    cards: sampleCards,
-                    onStart: _isFinishing
-                        ? null
-                        : () => _finish(openGroup: true),
+                  _ => PermissionsPage(
+                    onNext: () => _finish(pointOutNew: true),
                   ),
                 },
               ),

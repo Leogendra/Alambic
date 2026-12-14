@@ -1,0 +1,18 @@
+Guadeloupe;Basse-Terre
+Martinique;Fort-de-France
+Guyane;Cayenne
+La Réunion;Saint-Denis
+Mayotte;Mamoudzou
+Île-de-France;Paris
+Centre-Val de Loire;Orléans
+Bourgogne-Franche-Comté;Dijon
+Normandie;Rouen
+Hauts-de-France;Lille
+Grand Est;Strasbourg
+Pays de la Loire;Nantes
+Bretagne;Rennes
+Nouvelle-Aquitaine;Bordeaux
+Occitanie;Toulouse
+Auvergne-Rhône-Alpes;Lyon
+Provence-Alpes-Côte d'Azur;Marseille
+Corse;Ajaccio

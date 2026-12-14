@@ -1,31 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/formatting/sample_group_labels.dart';
 import '../../app/widgets/choice_tile.dart';
-import '../../app/widgets/section_label.dart';
-import '../../application/groups/sample_group_providers.dart';
-import '../../data/samples/sample_group.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// What "New" creates: an empty group, named afterwards, or a sample group.
-sealed class NewGroupChoice {
-  const NewGroupChoice();
-}
+/// What "New" creates: an empty group, named afterwards, a ready-to-use group,
+/// picked afterwards among the ready-to-use groups, or a group read from a
+/// file.
+enum NewGroupChoice { empty, readyGroup, import }
 
-final class EmptyGroupChoice extends NewGroupChoice {
-  const EmptyGroupChoice();
-}
-
-final class SampleGroupChoice extends NewGroupChoice {
-  const SampleGroupChoice(this.edition);
-
-  final SampleEdition edition;
-}
-
-/// Asks what "New" creates: an empty group, or one of the sample groups in
-/// any of its languages, whatever the language of the app. Returns `null`
-/// when the dialog is dismissed.
+/// Asks what "New" creates: an empty group, a ready-to-use group, or a group
+/// imported from a file. Returns `null` when the dialog is dismissed.
 Future<NewGroupChoice?> showNewGroupDialog(BuildContext context) =>
     showDialog<NewGroupChoice>(
       context: context,
@@ -46,40 +30,23 @@ class _NewGroupDialog extends StatelessWidget {
           label: strings.newGroupEmpty,
           detail: strings.newGroupEmptyHint,
           isSelected: false,
-          onTap: () => Navigator.of(context).pop(const EmptyGroupChoice()),
+          onTap: () => Navigator.of(context).pop(NewGroupChoice.empty),
         ),
-        const SizedBox(height: 20),
-        SectionLabel(strings.newGroupFromExample),
-        for (final edition in SampleGroup.editions)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _SampleTile(edition),
-          ),
+        const SizedBox(height: 8),
+        ChoiceTile(
+          label: strings.newGroupReady,
+          detail: strings.newGroupReadyHint,
+          isSelected: false,
+          onTap: () => Navigator.of(context).pop(NewGroupChoice.readyGroup),
+        ),
+        const SizedBox(height: 8),
+        ChoiceTile(
+          label: strings.newGroupImport,
+          detail: strings.newGroupImportHint,
+          isSelected: false,
+          onTap: () => Navigator.of(context).pop(NewGroupChoice.import),
+        ),
       ],
-    );
-  }
-}
-
-/// A sample group in one language: its name in that language, then the
-/// language and its number of cards once they are read ("Français · 197
-/// cards").
-class _SampleTile extends ConsumerWidget {
-  const _SampleTile(this.edition);
-
-  final SampleEdition edition;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
-    final cards = ref.watch(sampleCardsProvider(edition)).value;
-    final language = editionStrings(edition).languageName;
-    return ChoiceTile(
-      label: editionGroupName(edition),
-      detail: cards == null
-          ? language
-          : '$language · ${strings.cardCount(cards.length)}',
-      isSelected: false,
-      onTap: () => Navigator.of(context).pop(SampleGroupChoice(edition)),
     );
   }
 }

@@ -10,7 +10,7 @@ import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
 import '../test_cards.dart';
 import '../test_groups.dart';
-import '../test_presets.dart';
+import '../test_review_schedules.dart';
 
 /// An active card at [step], last answered at [lastReviewedAt].
 Flashcard answered({int? step, DateTime? lastReviewedAt}) =>
@@ -25,7 +25,7 @@ void main() {
       final schedule = scheduler.afterAnswer(
         card: answered(step: 0),
         outcome: ReviewOutcome.correct,
-        preset: standardPreset,
+        reviewSchedule: standardReviewSchedule,
         end: remanence(),
         answeredAt: DateTime(2026, 11, 10, 21, 30),
         dailySlot: noon,
@@ -39,7 +39,7 @@ void main() {
       final schedule = scheduler.afterAnswer(
         card: answered(step: null),
         outcome: ReviewOutcome.correct,
-        preset: standardPreset,
+        reviewSchedule: standardReviewSchedule,
         end: remanence(),
         answeredAt: DateTime(2026, 11, 11, 1),
         dailySlot: noon,
@@ -51,7 +51,7 @@ void main() {
       final schedule = scheduler.afterAnswer(
         card: answered(step: 3),
         outcome: ReviewOutcome.again,
-        preset: standardPreset,
+        reviewSchedule: standardReviewSchedule,
         end: remanence(),
         answeredAt: DateTime(2026, 11, 10, 12, 5),
         dailySlot: noon,
@@ -65,7 +65,7 @@ void main() {
     final schedule = scheduler.afterAnswer(
       card: answered(step: null),
       outcome: ReviewOutcome.correct,
-      preset: intensivePreset,
+      reviewSchedule: intensiveReviewSchedule,
       end: remanence(),
       answeredAt: DateTime(2026, 11, 10, 15, 7),
       dailySlot: noon,
@@ -77,7 +77,7 @@ void main() {
     final schedule = scheduler.afterAnswer(
       card: answered(step: 2),
       outcome: ReviewOutcome.correct,
-      preset: shortSequence(),
+      reviewSchedule: shortSequence(),
       end: acquiredEnd,
       answeredAt: DateTime(2026, 11, 10, 12),
       dailySlot: noon,
@@ -92,7 +92,7 @@ void main() {
       final schedule = scheduler.afterAnswer(
         card: answered(step: 2),
         outcome: ReviewOutcome.correct,
-        preset: shortSequence(),
+        reviewSchedule: shortSequence(),
         end: remanence(),
         answeredAt: DateTime(2026, 11, 10, 21),
         dailySlot: noon,
@@ -109,7 +109,7 @@ void main() {
           dueAt: DateTime(2026, 11, 10, 12),
         ),
         outcome: ReviewOutcome.again,
-        preset: shortSequence(),
+        reviewSchedule: shortSequence(),
         end: remanence(),
         answeredAt: DateTime(2026, 11, 10, 12),
         dailySlot: noon,
@@ -123,7 +123,7 @@ void main() {
       CardSchedule backToRemanence(DateTime lastReviewedAt) =>
           scheduler.backToRemanence(
             lastReviewedAt: lastReviewedAt,
-            preset: shortSequence(),
+            reviewSchedule: shortSequence(),
             end: remanence(RemanenceInterval.threeMonths),
             now: DateTime(2026, 11, 10, 9),
             dailySlot: noon,

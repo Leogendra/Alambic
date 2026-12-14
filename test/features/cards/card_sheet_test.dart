@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/domain/groups/after_last_step.dart';
 import 'package:alambic/domain/groups/asked_sides.dart';
-import 'package:alambic/domain/presets/failure_behavior.dart';
-import 'package:alambic/domain/presets/interval_unit.dart';
-import 'package:alambic/domain/presets/preset.dart';
-import 'package:alambic/domain/presets/preset_interval.dart';
+import 'package:alambic/domain/review_schedules/failure_behavior.dart';
+import 'package:alambic/domain/review_schedules/interval_unit.dart';
+import 'package:alambic/domain/review_schedules/review_schedule.dart';
+import 'package:alambic/domain/review_schedules/review_schedule_interval.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 import 'package:alambic/domain/scheduling/card_schedule.dart';
@@ -126,7 +126,7 @@ void main() {
     await pumpSheet(tester, cardId);
     expect(find.text('Lima'), findsOneWidget);
     expect(find.text('Peru'), findsNothing);
-    await tester.tap(find.text('Show the answer'));
+    await tester.tap(find.text('Reveal'));
     await tester.pumpAndSettle();
     expect(find.text('Peru'), findsOneWidget);
   });
@@ -176,7 +176,7 @@ void main() {
         find.byType(CardSheetScreen),
         'card_sheet$suffix',
       );
-      await tester.tap(find.text('Show the answer'));
+      await tester.tap(find.text('Reveal'));
       await tester.pumpAndSettle();
       expect(find.text('Lima'), findsOneWidget);
       await captureShot(
@@ -260,11 +260,11 @@ void main() {
     await pumpSheet(tester, ids[2]);
     // Laos came out on activation; Chile comes tomorrow, Kenya after.
     expect(find.text('Waiting · 2 of 3'), findsOneWidget);
-    expect(find.text('Comes out around November 12'), findsOneWidget);
+    expect(find.text('Arrives around November 12'), findsOneWidget);
     await expectNoOverflow(tester);
     await tapAndSettle(tester, find.text('To the head'));
     expect(find.text('Waiting · 1 of 3'), findsOneWidget);
-    expect(find.text('Comes out around November 11'), findsOneWidget);
+    expect(find.text('Arrives around November 11'), findsOneWidget);
     await tapAndSettle(tester, find.text('To the end'));
     expect(find.text('Waiting · 3 of 3'), findsOneWidget);
   });
@@ -275,7 +275,7 @@ void main() {
     await pumpSheet(tester, ids.single);
     expect(find.text('Waiting · 1 of 1'), findsOneWidget);
     expect(
-      find.text('The group does not distill: nothing comes out.'),
+      find.text('The group does not distill: nothing arrives.'),
       findsOneWidget,
     );
     for (final label in ['To the head', 'To the end']) {
@@ -311,31 +311,35 @@ void main() {
     expect(card!.state, CardState.completed);
   });
 
-  /// Gives the group of [cardId] a preset of [steps] steps, one day longer
+  /// Gives the group of [cardId] a review schedule of [steps] steps, one day longer
   /// each.
-  Future<void> useLongPreset(WidgetTester tester, int cardId, int steps) =>
-      tester.runAsync(() async {
-        final presetId = await PresetRepository(database).insert(
-          Preset(
-            id: 0,
-            name: 'Long',
-            builtInKey: null,
-            intervals: [
-              for (var days = 1; days <= steps; days++)
-                PresetInterval(days, IntervalUnit.day),
-            ],
-            failureBehavior: FailureBehavior.stepBack,
-          ),
-        );
-        final card = await CardRepository(database).getCard(cardId);
-        await GroupRepository(database).setPreset(card.groupId, presetId);
-      });
+  Future<void> useLongReviewSchedule(
+    WidgetTester tester,
+    int cardId,
+    int steps,
+  ) => tester.runAsync(() async {
+    final reviewScheduleId = await ReviewScheduleRepository(database).insert(
+      ReviewSchedule(
+        id: 0,
+        name: 'Long',
+        builtInKey: null,
+        intervals: [
+          for (var days = 1; days <= steps; days++)
+            ReviewScheduleInterval(days, IntervalUnit.day),
+        ],
+        failureBehavior: FailureBehavior.stepBack,
+      ),
+    );
+    final card = await CardRepository(database).getCard(cardId);
+    await GroupRepository(database)
+        .setReviewSchedule(card.groupId, reviewScheduleId);
+  });
 
   testScreen('eight steps keep every interval on the track, written small', (
     tester,
   ) async {
     final ids = await seedQueue(tester, count: 1);
-    await useLongPreset(tester, ids.single, 8);
+    await useLongReviewSchedule(tester, ids.single, 8);
     await pumpSheet(tester, ids.single);
     // Every interval is on the track, so the sheet's own is the last.
     await tester.tap(find.byIcon(Icons.tune));
@@ -348,11 +352,11 @@ void main() {
     await expectNoOverflow(tester);
   });
 
-  testScreen('a long preset keeps the intervals of its track apart', (
+  testScreen('a long review schedule keeps the intervals of its track apart', (
     tester,
   ) async {
     final ids = await seedQueue(tester, count: 1);
-    await useLongPreset(tester, ids.single, 10);
+    await useLongReviewSchedule(tester, ids.single, 10);
     await pumpSheet(tester, ids.single);
     await chooseStep(tester, '4\u00A0d');
     // The first, the current and the last step keep their interval.
@@ -401,7 +405,7 @@ void main() {
     await pumpSheet(tester, ids[1]);
     await tapAndSettle(tester, find.text('Review now'));
     expect(find.byType(SessionScreen), findsOneWidget);
-    await tester.tap(find.text('Show the answer'));
+    await tester.tap(find.text('Reveal'));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.text('Again'));
     expect(find.byType(SessionScreen), findsNothing);

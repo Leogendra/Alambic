@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cards/card_providers.dart';
 import '../clock.dart';
 import '../distillation/distillation_providers.dart';
-import '../presets/preset_providers.dart';
+import '../review_schedules/review_schedule_providers.dart';
 import '../scheduling/scheduling_providers.dart';
 import '../time/minute_ticker.dart';
 import 'home_timeline.dart';
@@ -21,7 +21,7 @@ final todayStartProvider = Provider<DateTime?>((ref) {
 final homeTimelineProvider = Provider<HomeTimeline?>((ref) {
   final cards = ref.watch(allCardsProvider).value;
   final distillations = ref.watch(distillationsProvider).value;
-  final catalog = ref.watch(presetCatalogProvider).value;
+  final catalog = ref.watch(reviewScheduleCatalogProvider).value;
   final globalPause = ref.watch(globalPauseProvider);
   final now = ref.watch(currentMomentProvider).value;
   if (cards == null ||

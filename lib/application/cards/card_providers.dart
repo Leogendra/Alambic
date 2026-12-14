@@ -9,7 +9,7 @@ import 'card_service.dart';
 final cardServiceProvider = Provider(
   (ref) => CardService(
     cards: ref.watch(cardRepositoryProvider),
-    presets: ref.watch(presetRepositoryProvider),
+    reviewSchedules: ref.watch(reviewScheduleRepositoryProvider),
     settings: ref.watch(notificationSettingsRepositoryProvider),
     images: ref.watch(imageStoreProvider),
     scheduler: ref.watch(reviewSchedulerProvider),

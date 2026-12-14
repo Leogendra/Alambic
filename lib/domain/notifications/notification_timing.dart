@@ -18,7 +18,8 @@ abstract final class NotificationTiming {
 
   /// Whether [card] was notified for its current due date on the day of
   /// [deliverAt]. A notification of an earlier day, ignored or swiped, does
-  /// not count: the card is notified again.
+  /// not count: the card is notified again. Neither does a notification
+  /// swiped away while its [swipeReminder] is pending.
   static bool wasNotified(
     Flashcard card, {
     required DateTime deliverAt,
@@ -26,7 +27,22 @@ abstract final class NotificationTiming {
   }) {
     final notifiedAt = card.notifiedAt;
     return notifiedAt != null &&
-        !calendar.dayOf(notifiedAt).isBefore(calendar.dayOf(deliverAt));
+        !calendar.dayOf(notifiedAt).isBefore(calendar.dayOf(deliverAt)) &&
+        swipeReminder(card) == null;
+  }
+
+  /// When [card], whose notification was swiped away, is notified again;
+  /// `null` when no reminder is pending. A reminder is pending until the
+  /// card is notified again, and is dropped with the notification of its
+  /// due date once the card is answered.
+  static DateTime? swipeReminder(Flashcard card) {
+    final notifiedAt = card.notifiedAt;
+    final remindAt = card.remindAt;
+    return notifiedAt != null &&
+            remindAt != null &&
+            remindAt.isAfter(notifiedAt)
+        ? remindAt
+        : null;
   }
 
   /// The [limit] next distinct wake-up moments after [now], each [moment]

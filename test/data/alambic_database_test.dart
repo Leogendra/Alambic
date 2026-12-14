@@ -3,8 +3,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/domain/cards/card_state.dart';
-import 'package:alambic/domain/presets/built_in_preset_key.dart';
-import 'package:alambic/domain/presets/built_in_presets.dart';
+import 'package:alambic/domain/review_schedules/built_in_review_schedule_key.dart';
+import 'package:alambic/domain/review_schedules/built_in_review_schedules.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 
@@ -20,14 +20,19 @@ void main() {
   test(
     'a new database ships Standard and Intensive, Standard as global',
     () async {
-      final presets = await database.select(database.presets).get();
-      expect(presets.map((preset) => preset.builtInKey), [
-        BuiltInPresetKey.standard,
-        BuiltInPresetKey.intensive,
-      ]);
-      expect(presets.first.intervals, BuiltInPresets.standard.intervals);
+      final reviewSchedules = await database
+          .select(database.reviewSchedules)
+          .get();
+      expect(
+        reviewSchedules.map((reviewSchedule) => reviewSchedule.builtInKey),
+        [BuiltInReviewScheduleKey.standard, BuiltInReviewScheduleKey.intensive],
+      );
+      expect(
+        reviewSchedules.first.intervals,
+        BuiltInReviewSchedules.standard.intervals,
+      );
       final settings = await database.select(database.appSettings).getSingle();
-      expect(settings.globalPresetId, presets.first.id);
+      expect(settings.globalReviewScheduleId, reviewSchedules.first.id);
     },
   );
 
@@ -38,7 +43,7 @@ void main() {
         .insert(
           CardGroupsCompanion.insert(
             name: 'Capitals',
-            presetId: settings.globalPresetId,
+            reviewScheduleId: settings.globalReviewScheduleId,
             createdAt: DateTime(2026, 11, 10),
           ),
         );

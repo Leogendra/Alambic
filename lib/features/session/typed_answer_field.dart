@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 
-/// The field a typed answer is written in, in place of "Show answer", with
+/// The field a typed answer is written in, in place of "Reveal", with
 /// "Reveal" to show the answer without typing it. A blank answer is not
 /// submitted.
 class TypedAnswerField extends StatefulWidget {

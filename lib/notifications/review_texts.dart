@@ -1,7 +1,6 @@
 import '../app/formatting/due_labels.dart';
 import '../application/notifications/answer_confirmation.dart';
 import '../application/notifications/group_reminder.dart';
-import '../application/notifications/notification_digest.dart';
 import '../application/notifications/review_prompt.dart';
 import '../application/notifications/typed_answer_verdict.dart';
 import '../domain/reviews/review_outcome.dart';
@@ -27,18 +26,36 @@ class ReviewTexts {
     ),
   };
 
-  /// "Capitals: 5 cards to review".
-  String groupReminderTitle(GroupReminder reminder) =>
-      strings.notificationGroupTitle(reminder.groupName, reminder.count);
+  /// Title of a card notification: the asked [face], or `null` for an image
+  /// alone, which speaks for itself once the notification is expanded. The
+  /// collapsed notification then asks to expand it, as long as the image is
+  /// [shown] and the answer is not.
+  String? promptTitle(
+    String face, {
+    required bool isRevealed,
+    required bool imageShown,
+  }) {
+    if (face.isNotEmpty) {
+      return face;
+    }
+    return imageShown && !isRevealed ? strings.notificationExpandImage : null;
+  }
 
-  /// "12 cards to review".
-  String digestTitle(NotificationDigest digest) =>
-      strings.notificationDigestTitle(digest.count);
+  /// "Capitals: 5 cards to review", or "12 cards to review" for the reminder
+  /// of every group.
+  String groupReminderTitle(GroupReminder reminder) => reminder.key.isAll
+      ? strings.notificationAllGroupsTitle(reminder.count)
+      : strings.notificationGroupTitle(
+          reminder.groups.single.name,
+          reminder.count,
+        );
 
-  /// "Capitals (2), Spanish (5)".
-  String digestDetail(NotificationDigest digest) =>
-      [for (final group in digest.groups) '${group.name} (${group.count})']
-          .join(', ');
+  /// "Capitals (2), Spanish (5)" under the reminder of every group; nothing
+  /// under the reminder of a group, whose title names it.
+  String? groupReminderDetail(GroupReminder reminder) => reminder.key.isAll
+      ? [for (final group in reminder.groups) '${group.name} (${group.count})']
+            .join(', ')
+      : null;
 
   /// Whether the typed answer was accepted, with the expected answer when
   /// it was not, then what the answer did: "Correct, next in 3 d", "To
@@ -88,7 +105,7 @@ class ReviewTexts {
       };
 
   /// The sample card of the test notification, from the onboarding.
-  String get testGroupName => strings.sampleGroupCapitals;
+  String get testGroupName => strings.testNotificationGroup;
 
   String get testQuestion => strings.onboardingNotificationQuestion;
 

@@ -1,31 +1,35 @@
 import '../cards/card_state.dart';
 import '../cards/flashcard.dart';
 import '../groups/sequence_end.dart';
-import '../presets/preset.dart';
-import '../presets/preset_interval.dart';
+import '../review_schedules/review_schedule.dart';
+import '../review_schedules/review_schedule_interval.dart';
 
-/// Where a card stands in the sequence of its preset.
+/// Where a card stands in the sequence of its review schedule.
 sealed class CardProgress {
   const CardProgress();
 
   /// The step is read against the current sequence: a step kept from a longer
   /// one counts as the last step. A completed card stays past the sequence
   /// whatever its length, and waits the remanence interval its group gives
-  /// after [preset].
-  factory CardProgress.of(Flashcard card, Preset preset, SequenceEnd end) {
+  /// after [reviewSchedule].
+  factory CardProgress.of(
+    Flashcard card,
+    ReviewSchedule reviewSchedule,
+    SequenceEnd end,
+  ) {
     if (card.state == CardState.completed) {
       return RemanenceProgress(
-        sequenceLength: preset.sequenceLength,
-        interval: end.remanenceAfter(preset),
+        sequenceLength: reviewSchedule.sequenceLength,
+        interval: end.remanenceAfter(reviewSchedule),
       );
     }
-    final step = preset.clampStep(card.step);
+    final step = reviewSchedule.clampStep(card.step);
     return step == null
         ? const NewProgress()
         : SequenceProgress(
             step: step,
-            sequenceLength: preset.sequenceLength,
-            interval: preset.intervals[step],
+            sequenceLength: reviewSchedule.sequenceLength,
+            interval: reviewSchedule.intervals[step],
           );
   }
 }
@@ -45,7 +49,7 @@ final class SequenceProgress extends CardProgress {
 
   final int step;
   final int sequenceLength;
-  final PresetInterval interval;
+  final ReviewScheduleInterval interval;
 }
 
 /// Past the [sequenceLength] steps of the sequence, coming back every
@@ -57,5 +61,5 @@ final class RemanenceProgress extends CardProgress {
   });
 
   final int sequenceLength;
-  final PresetInterval interval;
+  final ReviewScheduleInterval interval;
 }

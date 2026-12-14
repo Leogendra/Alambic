@@ -67,6 +67,10 @@ class NotificationActionHandler {
       final outcome = action == NotificationAction.correct
           ? ReviewOutcome.correct
           : ReviewOutcome.again;
+      // Before recording: the planner, told of the answer, would otherwise
+      // withdraw the notification, or show the next chained card, before it
+      // is replaced in place.
+      await _presenter.markAnswered(key);
       final result = await _reviews.answer(
         key.cardId,
         outcome,
@@ -147,6 +151,7 @@ class NotificationActionHandler {
     String typed,
     CardSide askedSide,
   ) async {
+    await _presenter.markAnswered(key);
     final answered = await _reviews.answerTyped(
       key.cardId,
       typed,

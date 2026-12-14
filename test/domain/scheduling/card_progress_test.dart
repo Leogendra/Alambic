@@ -5,7 +5,7 @@ import 'package:alambic/domain/scheduling/card_progress.dart';
 
 import '../test_cards.dart';
 import '../test_groups.dart';
-import '../test_presets.dart';
+import '../test_review_schedules.dart';
 
 void main() {
   Flashcard answered({int? step}) => testCard(
@@ -18,7 +18,7 @@ void main() {
   test('reads the step and the interval it waits', () {
     final progress = CardProgress.of(
       answered(step: 3),
-      standardPreset,
+      standardReviewSchedule,
       remanence(),
     );
     expect(progress, isA<SequenceProgress>());
@@ -38,7 +38,11 @@ void main() {
   });
 
   test('a card never answered is new', () {
-    final progress = CardProgress.of(answered(), standardPreset, remanence());
+    final progress = CardProgress.of(
+      answered(),
+      standardReviewSchedule,
+      remanence(),
+    );
     expect(progress, isA<NewProgress>());
   });
 
@@ -47,8 +51,12 @@ void main() {
       state: CardState.completed,
       dueAt: DateTime(2027, 5, 9, 12),
     );
-    for (final preset in [shortSequence(), standardPreset, intensivePreset]) {
-      final progress = CardProgress.of(card, preset, remanence());
+    for (final reviewSchedule in [
+      shortSequence(),
+      standardReviewSchedule,
+      intensiveReviewSchedule,
+    ]) {
+      final progress = CardProgress.of(card, reviewSchedule, remanence());
       expect(progress, isA<RemanenceProgress>());
       expect(
         (progress as RemanenceProgress).interval.length,

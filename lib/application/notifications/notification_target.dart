@@ -4,7 +4,7 @@ import '../../domain/cards/card_side.dart';
 /// due cards of a group first, then every due card.
 class NotificationTarget {
   /// A card notification: this card, asking [askedSide] like the
-  /// notification; a card chained in a grouped reminder also gives its
+  /// notification; a card chained in the reminder of a group also gives its
   /// [groupId].
   const NotificationTarget.card(
     int this.cardId,
@@ -17,7 +17,8 @@ class NotificationTarget {
     : cardId = null,
       askedSide = null;
 
-  /// The digest of a moment, or a notification whose card was answered.
+  /// The reminder of every group, or a notification whose card was
+  /// answered.
   const NotificationTarget.allDue()
     : cardId = null,
       askedSide = null,

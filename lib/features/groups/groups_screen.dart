@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/formatting/sample_group_labels.dart';
 import '../../app/theme/alambic_colors.dart';
+import '../../app/widgets/busy_dialog.dart';
+import '../../app/widgets/spotlight_route.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
 import '../../application/cards/card_providers.dart';
+import '../../application/groups/group_file_providers.dart';
 import '../../application/groups/group_providers.dart';
-import '../../application/groups/sample_group_providers.dart';
-import '../../data/samples/sample_group.dart';
+import '../../application/onboarding/onboarding_providers.dart';
+import '../../data/group_file/group_file.dart';
+import '../../data/group_file/invalid_group_file_exception.dart';
+import '../../data/group_file/invalid_group_file_kind.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
@@ -16,8 +20,10 @@ import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
 import 'new_group_dialog.dart';
+import 'ready_groups_screen.dart';
 
-/// Groups tab: card search on top, then the groups.
+/// Groups tab: card search on top, then the groups. Right after the
+/// onboarding, "New" is pointed out.
 class GroupsScreen extends ConsumerStatefulWidget {
   const GroupsScreen({super.key});
 
@@ -27,6 +33,39 @@ class GroupsScreen extends ConsumerStatefulWidget {
 
 class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   String _query = '';
+  final TextEditingController _searchController = TextEditingController();
+  final GlobalKey _newButton = GlobalKey();
+  final GlobalKey _newContent = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(newGroupTourProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _pointOutNew());
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Dims the tab but "New"; touching it goes on as "New" does.
+  Future<void> _pointOutNew() async {
+    if (!mounted || !ref.read(newGroupTourProvider.notifier).take()) {
+      return;
+    }
+    final touched = await showSpotlight(
+      context,
+      target: _newButton,
+      frame: _newContent,
+      message: AppLocalizations.of(context).groupsNewTour,
+    );
+    if (touched && mounted) {
+      await _createGroup();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,17 +75,34 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
       children: [
         _header(strings),
         const SizedBox(height: 16),
-        TextField(
-          decoration: InputDecoration(
-            hintText: strings.groupsSearchHint,
-            prefixIcon: const Icon(Icons.search),
-          ),
-          onChanged: (text) => setState(() => _query = text.trim()),
-        ),
+        _searchField(strings),
         const SizedBox(height: 16),
         if (_query.isEmpty) _groupList(strings) else _searchResults(strings),
       ],
     );
+  }
+
+  /// The "x" at the right end clears the text, and only shows once there is
+  /// some; the field keeps its focus.
+  Widget _searchField(AppLocalizations strings) => TextField(
+    controller: _searchController,
+    decoration: InputDecoration(
+      hintText: strings.groupsSearchHint,
+      prefixIcon: const Icon(Icons.search),
+      suffixIcon: _searchController.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: strings.commonClear,
+              icon: const Icon(Icons.close),
+              onPressed: _clearSearch,
+            ),
+    ),
+    onChanged: (text) => setState(() => _query = text.trim()),
+  );
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
   }
 
   Widget _header(AppLocalizations strings) => Text(
@@ -71,10 +127,18 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
             ],
           ),
         const SizedBox(height: 8),
-        TextButton.icon(
+        TextButton(
+          key: _newButton,
           onPressed: _createGroup,
-          icon: const Icon(Icons.add),
-          label: Text(strings.commonNew),
+          child: Row(
+            key: _newContent,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add, size: 18),
+              const SizedBox(width: 8),
+              Text(strings.commonNew),
+            ],
+          ),
         ),
       ],
     );
@@ -120,10 +184,16 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     switch (choice) {
       case null:
         return;
-      case EmptyGroupChoice():
+      case NewGroupChoice.empty:
         await _createEmptyGroup();
-      case SampleGroupChoice(:final edition):
-        await _createSampleGroup(edition);
+      case NewGroupChoice.readyGroup:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => const ReadyGroupsScreen(),
+          ),
+        );
+      case NewGroupChoice.import:
+        await _importGroup();
     }
   }
 
@@ -139,14 +209,68 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     }
   }
 
-  /// Creates the sample group, named in its own language, or finds the one
-  /// already named so, then opens it.
-  Future<void> _createSampleGroup(SampleEdition edition) async {
-    final groupId = await ref
-        .read(sampleGroupServiceProvider)
-        .createOrFind(edition, name: editionGroupName(edition));
-    if (mounted) {
-      _openGroup(groupId);
+  /// Reads a group file, asks for another name when the group's is taken,
+  /// creates the group and opens it. A refused file creates nothing.
+  Future<void> _importGroup() async {
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final service = ref.read(groupFileServiceProvider);
+    try {
+      final file = await whileBusy(context, service.pick);
+      if (file == null || !mounted) {
+        return;
+      }
+      final name = await _chooseName(file);
+      if (name == null || !mounted) {
+        return;
+      }
+      final groupId = await service.import(file, name: name);
+      if (mounted) {
+        _openGroup(groupId);
+      }
+    } on InvalidGroupFileException catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(_fileMessage(strings, error.kind))),
+      );
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(strings.groupFileFailed)));
     }
   }
+
+  /// The name of the file when it is free; else asks, starting from the
+  /// first free "name (1)", until the name is free. `null` when cancelled.
+  Future<String?> _chooseName(GroupFile file) async {
+    final strings = AppLocalizations.of(context);
+    final service = ref.read(groupFileServiceProvider);
+    var name = file.name;
+    while (await service.isNameTaken(name)) {
+      if (!mounted) {
+        return null;
+      }
+      final suggestion = await service.freeName(file.name);
+      if (!mounted) {
+        return null;
+      }
+      final chosen = await showTextInputDialog(
+        context,
+        title: strings.groupImportNameTakenTitle,
+        label: strings.groupNameLabel,
+        initialText: suggestion,
+      );
+      if (chosen == null) {
+        return null;
+      }
+      name = chosen;
+    }
+    return name;
+  }
+
+  String _fileMessage(AppLocalizations strings, InvalidGroupFileKind kind) =>
+      switch (kind) {
+        InvalidGroupFileKind.notAGroupFile => strings.groupFileNotAGroup,
+        InvalidGroupFileKind.incompatibleVersion =>
+          strings.groupFileIncompatibleVersion,
+        InvalidGroupFileKind.corrupted => strings.groupFileCorrupted,
+        InvalidGroupFileKind.tooLarge => strings.groupFileTooLarge,
+      };
 }

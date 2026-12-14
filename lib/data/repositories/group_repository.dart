@@ -31,7 +31,7 @@ class GroupRepository {
     _database.cardGroups,
   )..where((group) => group.id.equals(groupId))).watchSingleOrNull();
 
-  /// The new group follows the global preset of the moment.
+  /// The new group follows the global review schedule of the moment.
   Future<int> create(String name, DateTime createdAt) =>
       _database.transaction(() async {
         final settings = await _database
@@ -42,7 +42,7 @@ class GroupRepository {
             .insert(
               CardGroupsCompanion.insert(
                 name: name,
-                presetId: settings.globalPresetId,
+                reviewScheduleId: settings.globalReviewScheduleId,
                 createdAt: createdAt,
               ),
             );
@@ -53,18 +53,26 @@ class GroupRepository {
             ..where((group) => group.id.equals(groupId)))
           .write(CardGroupsCompanion(name: Value(name)));
 
-  /// A preset change keeps the step and the due date of every card.
-  Future<void> setPreset(int groupId, int presetId) =>
-      (_database.update(_database.cardGroups)
-            ..where((group) => group.id.equals(groupId)))
-          .write(CardGroupsCompanion(presetId: Value(presetId)));
+  /// A review schedule change keeps the step and the due date of every card.
+  Future<void> setReviewSchedule(int groupId, int reviewScheduleId) =>
+      (_database.update(
+        _database.cardGroups,
+      )..where((group) => group.id.equals(groupId))).write(
+        CardGroupsCompanion(reviewScheduleId: Value(reviewScheduleId)),
+      );
 
-  /// The groups that follow [fromPresetId] follow [toPresetId] instead. The
+  /// The groups that follow [fromReviewScheduleId] follow [toReviewScheduleId] instead. The
   /// steps and due dates of their cards stay as they are.
-  Future<void> movePreset(int fromPresetId, int toPresetId) =>
-      (_database.update(_database.cardGroups)
-            ..where((group) => group.presetId.equals(fromPresetId)))
-          .write(CardGroupsCompanion(presetId: Value(toPresetId)));
+  Future<void> moveReviewSchedule(
+    int fromReviewScheduleId,
+    int toReviewScheduleId,
+  ) =>
+      (_database.update(_database.cardGroups)..where(
+            (group) => group.reviewScheduleId.equals(fromReviewScheduleId),
+          ))
+          .write(
+            CardGroupsCompanion(reviewScheduleId: Value(toReviewScheduleId)),
+          );
 
   /// The face each display of its cards asks. Changes nothing to their
   /// progression.

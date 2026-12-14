@@ -3,7 +3,7 @@ import 'package:alambic/application/reviews/review_service.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/data/repositories/review_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/cards/flashcard.dart';
@@ -36,7 +36,7 @@ void main() {
     cards = CardRepository(database);
     reviews = ReviewService(
       cards: cards,
-      presets: PresetRepository(database),
+      reviewSchedules: ReviewScheduleRepository(database),
       settings: NotificationSettingsRepository(database),
       reviews: ReviewRepository(database),
       scheduler: const ReviewScheduler(SchedulingCalendar()),

@@ -750,8 +750,305 @@ i1.GeneratedColumn<String> _column_52(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    reviewSchedules,
+    appSettings,
+    cardGroups,
+    distillations,
+    flashcards,
+    reviewRecords,
+    flashcardsDueAt,
+    reviewRecordsReviewedAt,
+  ];
+  late final Shape0 reviewSchedules = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'review_schedules',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_1, _column_2, _column_3, _column_4],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 appSettings = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_5,
+        _column_53,
+        _column_54,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_55,
+        _column_56,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 cardGroups = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'card_groups',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_57,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 distillations = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'distillations',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(group_id)'],
+      columns: [
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_19,
+        _column_31,
+        _column_32,
+        _column_33,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 flashcards = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'flashcards',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_28,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_22,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_58,
+        _column_43,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 reviewRecords = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'review_records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index flashcardsDueAt = i1.Index(
+    'flashcards_due_at',
+    'CREATE INDEX flashcards_due_at ON flashcards (due_at)',
+  );
+  final i1.Index reviewRecordsReviewedAt = i1.Index(
+    'review_records_reviewed_at',
+    'CREATE INDEX review_records_reviewed_at ON review_records (reviewed_at)',
+  );
+}
+
+class Shape6 extends i0.VersionedTable {
+  Shape6({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get globalReviewScheduleId =>
+      columnsByName['global_review_schedule_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get notificationTimeKind =>
+      columnsByName['notification_time_kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get fixedTime =>
+      columnsByName['fixed_time']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rangeStart =>
+      columnsByName['range_start']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rangeEnd =>
+      columnsByName['range_end']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get notificationMode =>
+      columnsByName['notification_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get mixGroups =>
+      columnsByName['mix_groups']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get swipeReminderMinutes =>
+      columnsByName['swipe_reminder_minutes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get smoothDueDates =>
+      columnsByName['smooth_due_dates']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get quietHoursEnabled =>
+      columnsByName['quiet_hours_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get quietStart =>
+      columnsByName['quiet_start']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get quietEnd =>
+      columnsByName['quiet_end']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get autoGroupEnabled =>
+      columnsByName['auto_group_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get autoGroupThreshold =>
+      columnsByName['auto_group_threshold']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pausedAt =>
+      columnsByName['paused_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pauseShiftedDay =>
+      columnsByName['pause_shifted_day']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'global_review_schedule_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES review_schedules(id)',
+    );
+i1.GeneratedColumn<String> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'notification_time_kind',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL DEFAULT \'fixedTime\'',
+      defaultValue: const i1.CustomExpression('\'fixedTime\''),
+    );
+i1.GeneratedColumn<int> _column_55(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'mix_groups',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (mix_groups IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<int> _column_56(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'swipe_reminder_minutes',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape7 extends i0.VersionedTable {
+  Shape7({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get reviewScheduleId =>
+      columnsByName['review_schedule_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get askedSides =>
+      columnsByName['asked_sides']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get afterLastStep =>
+      columnsByName['after_last_step']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get remanenceInterval =>
+      columnsByName['remanence_interval']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get typedAnswer =>
+      columnsByName['typed_answer']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get backHidden =>
+      columnsByName['back_hidden']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_57(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'review_schedule_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES review_schedules(id)',
+    );
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get groupId =>
+      columnsByName['group_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get frontText =>
+      columnsByName['front_text']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get frontImagePath =>
+      columnsByName['front_image_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get backText =>
+      columnsByName['back_text']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get backImagePath =>
+      columnsByName['back_image_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get state =>
+      columnsByName['state']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get step =>
+      columnsByName['step']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get dueAt =>
+      columnsByName['due_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastReviewedAt =>
+      columnsByName['last_reviewed_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifiedAt =>
+      columnsByName['notified_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get remindAt =>
+      columnsByName['remind_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get queuePosition =>
+      columnsByName['queue_position']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_58(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'remind_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -760,6 +1057,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -768,6 +1070,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );

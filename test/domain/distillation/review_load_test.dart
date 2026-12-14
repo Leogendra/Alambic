@@ -3,12 +3,12 @@ import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/distillation/review_load.dart';
 import 'package:alambic/domain/groups/remanence_interval.dart';
 import 'package:alambic/domain/groups/sequence_end.dart';
-import 'package:alambic/domain/presets/preset.dart';
+import 'package:alambic/domain/review_schedules/review_schedule.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
 import '../test_cards.dart';
 import '../test_groups.dart';
-import '../test_presets.dart';
+import '../test_review_schedules.dart';
 
 void main() {
   final now = DateTime(2026, 11, 10, 9);
@@ -17,13 +17,16 @@ void main() {
 
   DateTime day(int offset) => DateTime(2026, 11, 10 + offset);
 
-  ReviewLoad load({Preset? preset, SequenceEnd? end, DateTime? until}) =>
-      ReviewLoad(
-        calendar: const SchedulingCalendar(),
-        preset: preset ?? shortSequence(),
-        end: end ?? remanence(RemanenceInterval.threeMonths),
-        until: until ?? day(365),
-      );
+  ReviewLoad load({
+    ReviewSchedule? reviewSchedule,
+    SequenceEnd? end,
+    DateTime? until,
+  }) => ReviewLoad(
+    calendar: const SchedulingCalendar(),
+    reviewSchedule: reviewSchedule ?? shortSequence(),
+    end: end ?? remanence(RemanenceInterval.threeMonths),
+    until: until ?? day(365),
+  );
 
   List<DateTime> reviewDays(ReviewLoad load) => [
     for (var offset = 0; offset < 365; offset++)
@@ -142,8 +145,10 @@ void main() {
 
     test('an interval of less than a day brings the next review back the '
         'same day, where it is not counted', () {
-      final reviews = load(preset: intensivePreset, end: acquiredEnd)
-        ..addNewCards(today, 1);
+      final reviews = load(
+        reviewSchedule: intensiveReviewSchedule,
+        end: acquiredEnd,
+      )..addNewCards(today, 1);
       // 1 h, 3 h, 1 d, 3 d, 1 wk.
       expect(reviewDays(reviews), [day(1), day(4), day(11)]);
     });

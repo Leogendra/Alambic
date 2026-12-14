@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/cards/card_providers.dart';
@@ -101,49 +100,49 @@ class _GroupBody extends ConsumerWidget {
     final cards =
         ref.watch(groupCardsProvider(summary.groupId)).value ?? const [];
     final sections = GroupSections.of(cards);
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: scrollPadding(
-            context,
-            const EdgeInsets.fromLTRB(20, 0, 20, 96),
-          ),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 8),
-                    GroupDistillationSection(groupId: summary.groupId),
-                    const SizedBox(height: 16),
-                    BackVisibilityButton(group: summary.group),
-                    const SizedBox(height: 24),
-                  ],
+    return SafeArea(
+      top: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 8),
+                      GroupDistillationSection(groupId: summary.groupId),
+                      const SizedBox(height: 16),
+                      BackVisibilityButton(group: summary.group),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
-              ),
-              _CardSections(
-                sections: sections,
-                reordering: reordering,
-                onReorderingChanged: onReorderingChanged,
-                side: summary.group.askedSides.shownSide,
-                showBack: !summary.group.backHidden,
-                distilling:
-                    ref.watch(groupDistillationProvider(summary.groupId)) !=
-                    null,
-                reviewAll:
-                    sections.ongoing.isNotEmpty || sections.waiting.isNotEmpty
-                    ? SectionButton(
-                        icon: Icons.play_arrow,
-                        label: AppLocalizations.of(context).groupReviewAll,
-                        onPressed: () => _reviewAll(context, ref, cards),
-                      )
-                    : null,
-              ),
-            ],
+                _CardSections(
+                  sections: sections,
+                  reordering: reordering,
+                  onReorderingChanged: onReorderingChanged,
+                  side: summary.group.askedSides.shownSide,
+                  showBack: !summary.group.backHidden,
+                  distilling:
+                      ref.watch(groupDistillationProvider(summary.groupId)) !=
+                      null,
+                  reviewAll:
+                      sections.ongoing.isNotEmpty || sections.waiting.isNotEmpty
+                      ? SectionButton(
+                          icon: Icons.play_arrow,
+                          label: AppLocalizations.of(context).groupReviewAll,
+                          onPressed: () => _reviewAll(context, ref, cards),
+                        )
+                      : null,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

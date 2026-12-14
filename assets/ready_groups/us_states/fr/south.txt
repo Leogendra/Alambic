@@ -1,0 +1,16 @@
+Delaware;Dover
+Floride;Tallahassee
+Géorgie;Atlanta
+Maryland;Annapolis
+Caroline du Nord;Raleigh
+Caroline du Sud;Columbia
+Virginie;Richmond
+Virginie-Occidentale;Charleston
+Alabama;Montgomery
+Kentucky;Frankfort
+Mississippi;Jackson
+Tennessee;Nashville
+Arkansas;Little Rock
+Louisiane;Baton Rouge
+Oklahoma;Oklahoma City
+Texas;Austin

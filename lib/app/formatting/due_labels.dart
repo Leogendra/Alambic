@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../domain/presets/interval_unit.dart';
+import '../../domain/review_schedules/interval_unit.dart';
 import '../../domain/scheduling/card_schedule.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../domain/scheduling/scheduling_calendar.dart';

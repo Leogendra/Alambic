@@ -13,7 +13,7 @@ class DatabaseSnapshot {
   /// Tables in the order rows can be inserted: a table comes after the
   /// tables its foreign keys point at. Deleting goes the other way round.
   static const List<String> insertionOrder = [
-    'presets',
+    'review_schedules',
     'app_settings',
     'card_groups',
     'distillations',

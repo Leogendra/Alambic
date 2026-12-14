@@ -25,7 +25,7 @@ class AnswerButtons extends ConsumerWidget {
   final bool enabled;
   final ValueChanged<ReviewOutcome> onAnswer;
 
-  /// Height of the buttons, and of the space they share with "Show answer".
+  /// Height of the buttons, and of the space they share with "Reveal".
   static const height = 64.0;
 
   @override

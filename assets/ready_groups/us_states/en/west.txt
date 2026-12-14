@@ -1,0 +1,13 @@
+Arizona;Phoenix
+Colorado;Denver
+Idaho;Boise
+Montana;Helena
+Nevada;Carson City
+New Mexico;Santa Fe
+Utah;Salt Lake City
+Wyoming;Cheyenne
+Alaska;Juneau
+California;Sacramento
+Hawaii;Honolulu
+Oregon;Salem
+Washington;Olympia

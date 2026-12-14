@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
-import '../../app/formatting/reminder_settings_labels.dart';
-import '../../app/layout/scroll_padding.dart';
+import '../../app/formatting/notification_time_settings_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/count_stepper.dart';
+import '../../app/widgets/notification_drop.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
@@ -13,14 +13,15 @@ import '../../application/cards/card_providers.dart';
 import '../../application/distillation/distillation_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/notifications/guard_providers.dart';
-import '../../application/presets/preset_providers.dart';
+import '../../application/notifications/notification_providers.dart';
+import '../../application/review_schedules/review_schedule_providers.dart';
 import '../../application/time/minute_ticker.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
 import '../../domain/distillation/distillation_queue.dart';
 import '../../domain/distillation/distillation_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'distillation_preset_section.dart';
+import 'distillation_review_schedule_section.dart';
 import 'sequence_end_section.dart';
 
 /// "Distill": settings of the distillation of a group, with an estimate of
@@ -45,6 +46,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
   late DistillationSettings _settings =
       widget.currentSettings ?? const DistillationSettings();
   bool _activating = false;
+  final GlobalKey _activateKey = GlobalKey();
 
   /// Takes the change in; once activated, saves it at once.
   void _update(DistillationSettings Function(DistillationSettings) change) {
@@ -59,7 +61,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     final strings = AppLocalizations.of(context);
     final colors = AlambicColors.of(context);
     final summary = ref.watch(groupSummaryProvider(widget.groupId));
-    final reminders = ref.watch(reminderSettingsProvider).value;
+    final timeSettings = ref.watch(notificationTimeSettingsProvider).value;
     final cards = ref.watch(groupCardsProvider(widget.groupId)).value ?? [];
     final distillation = widget.isAdjusting
         ? ref.watch(groupDistillationProvider(widget.groupId))?.distillation
@@ -83,41 +85,43 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
           ],
         ),
       ),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        ),
-        children: [
-          if (summary != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                strings.distillIntro(
-                  reminders == null ? '' : strings.scheduleLabel(reminders),
-                ),
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: colors.textSecondary,
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            if (summary != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  strings.distillIntro(
+                    timeSettings == null
+                        ? ''
+                        : strings.notificationTimeLabel(timeSettings),
+                  ),
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.45,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
-            ),
-          const SizedBox(height: 16),
-          ..._rhythmSection(strings),
-          const SizedBox(height: 16),
-          _prioritizePanel(strings),
-          const SizedBox(height: 16),
-          DistillationPresetSection(groupId: widget.groupId),
-          const SizedBox(height: 16),
-          SequenceEndSection(groupId: widget.groupId),
-          if (widget.isAdjusting) ...[
             const SizedBox(height: 16),
-            _pauseButton(strings, colors, pausedAt),
+            ..._rhythmSection(strings),
+            const SizedBox(height: 16),
+            _prioritizePanel(strings),
+            const SizedBox(height: 16),
+            DistillationReviewScheduleSection(groupId: widget.groupId),
+            const SizedBox(height: 16),
+            SequenceEndSection(groupId: widget.groupId),
+            if (widget.isAdjusting) ...[
+              const SizedBox(height: 16),
+              _pauseButton(strings, colors, pausedAt),
+            ],
+            const SizedBox(height: 24),
+            _footer(strings, colors, cards, distillation),
           ],
-          const SizedBox(height: 24),
-          _footer(strings, colors, cards, distillation),
-        ],
+        ),
       ),
     );
   }
@@ -238,6 +242,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
         ),
         if (!widget.isAdjusting)
           FilledButton(
+            key: _activateKey,
             onPressed: _activating ? null : _activate,
             child: Text(strings.distillActivate),
           ),
@@ -268,14 +273,14 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
   }
 
   /// Arrivals with the settings being picked, `null` while the data loads.
-  /// The first batch comes out today on activation; once adjusted, the day
+  /// The first batch arrives today on activation; once adjusted, the day
   /// after the last one.
   Map<DateTime, int>? _arrivals(
     List<Flashcard> cards,
     Distillation? distillation,
   ) {
     final now = ref.watch(currentMomentProvider).value;
-    final catalog = ref.watch(presetCatalogProvider).value;
+    final catalog = ref.watch(reviewScheduleCatalogProvider).value;
     if (now == null || catalog == null) {
       return null;
     }
@@ -284,7 +289,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     return rhythm.forecast(
       _settings,
       cards,
-      preset: catalog.presetForGroup(widget.groupId),
+      reviewSchedule: catalog.reviewScheduleForGroup(widget.groupId),
       end: catalog.sequenceEndForGroup(widget.groupId),
       firstDay: distillation == null
           ? today
@@ -296,13 +301,32 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     );
   }
 
+  /// Asks for notifications first, where needed: without them, no card of
+  /// the distillation would be notified. Refused, it activates all the same,
+  /// the cards staying reviewable in the app. Allowed, the first batch is
+  /// notified at once instead of at the next wake-up, and a drop leaves the
+  /// button for the top of the screen, as if it sent the notification.
   Future<void> _activate() async {
     final navigator = Navigator.of(context);
+    final overlay = Overlay.of(context);
+    final button = _activateKey.currentContext?.findRenderObject();
+    final origin = button is RenderBox && button.hasSize
+        ? button.localToGlobal(button.size.center(Offset.zero))
+        : null;
     setState(() => _activating = true);
+    final allowed = await ref
+        .read(notificationPresenterProvider)
+        .requestPermission();
     await ref
         .read(distillationServiceProvider)
         .activate(widget.groupId, _settings);
+    final notified = allowed
+        ? await ref.read(notificationDispatcherProvider).dispatchDue()
+        : 0;
     navigator.pop();
+    if (notified > 0 && origin != null) {
+      sendNotificationDrop(overlay, from: origin);
+    }
   }
 }
 

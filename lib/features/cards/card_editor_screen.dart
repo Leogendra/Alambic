@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/layout/scroll_padding.dart';
 import '../../app/widgets/section_label.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/cards/card_draft.dart';
@@ -106,39 +105,39 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: scrollPadding(
-          context,
-          const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            _faceField(
+              strings,
+              label: strings.cardFront,
+              hint: strings.cardFrontHint,
+              controller: _frontController,
+              image: _frontImage,
+              onImageChanged: (image) => setState(() => _frontImage = image),
+            ),
+            const SizedBox(height: 16),
+            _faceField(
+              strings,
+              label: strings.cardBack,
+              hint: strings.cardBackHint,
+              controller: _backController,
+              image: _backImage,
+              onImageChanged: (image) => setState(() => _backImage = image),
+            ),
+            const SizedBox(height: 16),
+            SurfacePanel(
+              children: [
+                GroupField(
+                  groupId: _groupId,
+                  onChanged: (groupId) => setState(() => _groupId = groupId),
+                ),
+              ],
+            ),
+          ],
         ),
-        children: [
-          _faceField(
-            strings,
-            label: strings.cardFront,
-            hint: strings.cardFrontHint,
-            controller: _frontController,
-            image: _frontImage,
-            onImageChanged: (image) => setState(() => _frontImage = image),
-          ),
-          const SizedBox(height: 16),
-          _faceField(
-            strings,
-            label: strings.cardBack,
-            hint: strings.cardBackHint,
-            controller: _backController,
-            image: _backImage,
-            onImageChanged: (image) => setState(() => _backImage = image),
-          ),
-          const SizedBox(height: 16),
-          SurfacePanel(
-            children: [
-              GroupField(
-                groupId: _groupId,
-                onChanged: (groupId) => setState(() => _groupId = groupId),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

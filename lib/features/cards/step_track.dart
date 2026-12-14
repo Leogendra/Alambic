@@ -5,18 +5,18 @@ import '../../app/formatting/interval_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../domain/groups/after_last_step.dart';
 import '../../domain/groups/sequence_end.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 import '../../domain/scheduling/step_target.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// The sequence of a preset as a track: one segment per step with its
+/// The sequence of a review schedule as a track: one segment per step with its
 /// interval under it, then the remanence of the group as a dot. The steps
 /// passed are filled, the current one is outlined with its interval in bold,
 /// the next ones are left empty. The dot fills once the card reaches the
 /// remanence.
 class StepTrack extends StatelessWidget {
   const StepTrack({
-    required this.preset,
+    required this.reviewSchedule,
     required this.end,
     required this.current,
     super.key,
@@ -33,7 +33,7 @@ class StepTrack extends StatelessWidget {
   static const double _barHeight = 8;
   static const double _dotSize = 12;
 
-  final Preset preset;
+  final ReviewSchedule reviewSchedule;
   final SequenceEnd end;
 
   /// Where the card stands; `null` for a card that waits no step yet.
@@ -43,7 +43,7 @@ class StepTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final colors = AlambicColors.of(context);
-    final count = preset.sequenceLength;
+    final count = reviewSchedule.sequenceLength;
     final currentStep = switch (current) {
       StepIndexTarget(:final step) => step,
       _ => null,
@@ -69,7 +69,7 @@ class StepTrack extends StatelessWidget {
                 isCurrent: step == currentStep,
               ),
               !sparse || step == 0 || step == count - 1 || step == currentStep
-                  ? strings.intervalLabel(preset.intervals[step])
+                  ? strings.intervalLabel(reviewSchedule.intervals[step])
                   : '',
               colors,
               isCurrent: step == currentStep,
@@ -89,7 +89,7 @@ class StepTrack extends StatelessWidget {
                   color: remanenceReached ? colors.accent : colors.well,
                 ),
               ),
-              strings.intervalLabel(end.remanenceAfter(preset)),
+              strings.intervalLabel(end.remanenceAfter(reviewSchedule)),
               colors,
               isCurrent: remanenceReached,
               fontSize: count > _largeLabels ? 9 : 11,

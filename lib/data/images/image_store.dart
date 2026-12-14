@@ -25,13 +25,34 @@ class ImageStore {
   /// Copies the image at [sourcePath] into the store under a new name, and
   /// returns that name.
   Future<String> add(String sourcePath) async {
-    await directory.create(recursive: true);
-    final suffix = _random.nextInt(1 << 32).toRadixString(16);
-    final name =
-        '${DateTime.now().microsecondsSinceEpoch}-$suffix'
-        '${p.extension(sourcePath).toLowerCase()}';
+    final name = await _newName(p.extension(sourcePath));
     await File(sourcePath).copy(pathOf(name));
     return name;
+  }
+
+  /// Writes [bytes] into the store under a new name, and returns that name.
+  /// Only the letters and digits of [extension] are kept, since it may come
+  /// from a file the user received.
+  Future<String> addBytes(Uint8List bytes, {String extension = ''}) async {
+    final safe = RegExp(r'^\.[A-Za-z0-9]{1,5}$').hasMatch(extension)
+        ? extension
+        : '';
+    final name = await _newName(safe);
+    await File(pathOf(name)).writeAsBytes(bytes);
+    return name;
+  }
+
+  Future<String> _newName(String extension) async {
+    await directory.create(recursive: true);
+    final suffix = _random.nextInt(1 << 32).toRadixString(16);
+    return '${DateTime.now().microsecondsSinceEpoch}-$suffix'
+        '${extension.toLowerCase()}';
+  }
+
+  /// The image stored under [name], or `null` when the file is gone.
+  Future<Uint8List?> read(String name) async {
+    final file = File(pathOf(name));
+    return await file.exists() ? file.readAsBytes() : null;
   }
 
   /// Full path of the image stored under [name].

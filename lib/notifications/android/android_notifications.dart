@@ -64,6 +64,11 @@ abstract final class AndroidNotifications {
     (listener) => listener.addStream(_launchThenOpenedTargets()),
   );
 
+  static Future<bool> _launchedByNotification() async =>
+      (await _plugin.getNotificationAppLaunchDetails())
+          ?.didNotificationLaunchApp ??
+      false;
+
   static Stream<NotificationTarget> _launchThenOpenedTargets() async* {
     if (!_isLaunchTargetTaken) {
       _isLaunchTargetTaken = true;
@@ -102,6 +107,9 @@ abstract final class AndroidNotifications {
       (ref) => ref.watch(notificationPlannerProvider),
     ),
     notificationTargetsProvider.overrideWithValue(_openedTargets()),
+    launchedByNotificationProvider.overrideWith(
+      (ref) => _launchedByNotification(),
+    ),
   ];
 
   /// Texts in the language chosen in Settings, resolved like the screens.

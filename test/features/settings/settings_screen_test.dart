@@ -4,7 +4,7 @@ import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/application/preferences/interface_settings_providers.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/preferences/interface_settings.dart';
-import 'package:alambic/features/presets/presets_screen.dart';
+import 'package:alambic/features/review_schedules/review_schedules_screen.dart';
 import 'package:alambic/features/settings/backup_screen.dart';
 import 'package:alambic/features/settings/display_settings_screen.dart';
 import 'package:alambic/features/settings/notification_settings_screen.dart';
@@ -63,7 +63,7 @@ void main() {
       final strings = lookupAppLocalizations(locale);
       for (final title in [
         strings.settingsNotifications,
-        strings.settingsPresets,
+        strings.settingsReviewSchedules,
         strings.settingsDisplay,
         strings.settingsBackup,
         strings.settingsAboutSection.toUpperCase(),
@@ -84,7 +84,7 @@ void main() {
         NotificationSettingsScreen,
         'settings_notifications',
       ),
-      (l10n.settingsPresets, PresetsScreen, null),
+      (l10n.settingsReviewSchedules, ReviewSchedulesScreen, null),
       (l10n.settingsDisplay, DisplaySettingsScreen, 'settings_display'),
       (l10n.settingsBackup, BackupScreen, 'settings_backup'),
     ]) {
@@ -116,5 +116,18 @@ void main() {
     await tester.tap(find.text(l10n.settingsReplayOnboarding));
     await tester.pump();
     expect(store.saved.onboardingDone, isFalse);
+  });
+
+  testScreen('the notes are replayed from the development tools', (
+    tester,
+  ) async {
+    store.saved = const InterfaceSettings(
+      onboardingDone: true,
+      lastSeenVersion: '1.0.0',
+    );
+    await pumpTab(tester);
+    await tester.tap(find.text(l10n.settingsReplayWhatsNew));
+    await tester.pump();
+    expect(store.saved.lastSeenVersion, isNot('1.0.0'));
   });
 }

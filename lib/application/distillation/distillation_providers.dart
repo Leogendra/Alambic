@@ -5,7 +5,7 @@ import '../../domain/distillation/distillation.dart';
 import '../../domain/distillation/distillation_rhythm.dart';
 import '../cards/card_providers.dart';
 import '../clock.dart';
-import '../presets/preset_providers.dart';
+import '../review_schedules/review_schedule_providers.dart';
 import '../scheduling/scheduling_providers.dart';
 import '../time/minute_ticker.dart';
 import 'distillation_progress.dart';
@@ -86,7 +86,7 @@ final queueStandingProvider = Provider.family<QueueStanding?, int>((
   final groupCards = ref.watch(groupCardsProvider(card.groupId)).value;
   final distillations = ref.watch(distillationsProvider).value;
   final globalPause = ref.watch(globalPauseProvider);
-  final catalog = ref.watch(presetCatalogProvider).value;
+  final catalog = ref.watch(reviewScheduleCatalogProvider).value;
   final now = ref.watch(currentMomentProvider).value;
   if (groupCards == null ||
       distillations == null ||
@@ -102,7 +102,7 @@ final queueStandingProvider = Provider.family<QueueStanding?, int>((
         .where((distillation) => distillation.groupId == card.groupId)
         .firstOrNull,
     globallyPaused: globalPause.value != null,
-    preset: catalog.presetForGroup(card.groupId),
+    reviewSchedule: catalog.reviewScheduleForGroup(card.groupId),
     end: catalog.sequenceEndForGroup(card.groupId),
     rhythm: ref.watch(distillationRhythmProvider),
     now: now,

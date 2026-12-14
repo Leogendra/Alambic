@@ -1,7 +1,7 @@
 name: alambic
 description: "Notification-first spaced repetition app."
 publish_to: 'none'
-version: 1.2.0+13
+version: 1.3.0+15
 
 environment:
   sdk: ^3.14.0
@@ -20,12 +20,14 @@ dependencies:
     sdk: flutter
   flutter_riverpod: 3.5.0
   font_awesome_flutter: 11.0.0
+  image: 4.13.1
   image_picker: 1.2.4
   intl: 0.20.3
   material_ui: 1.11.1
   package_info_plus: 10.2.2
   path: 1.9.1
   path_provider: 2.1.6
+  share_plus: 13.3.1
   shared_preferences: 2.5.6
   url_launcher: 6.3.3
 
@@ -42,8 +44,34 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/samples/capitals_en.txt
-    - assets/samples/capitals_fr.txt
+    - assets/whats_new.json
+    - assets/ready_groups/catalog.json
+    - assets/ready_groups/capitals/en/
+    - assets/ready_groups/capitals/fr/
+    - assets/ready_groups/flags/en/
+    - assets/ready_groups/flags/fr/
+    - assets/ready_groups/french_regions/fr/
+    - assets/ready_groups/french_departments/fr/
+    - assets/ready_groups/french_prefectures/fr/
+    - assets/ready_groups/us_states/en/
+    - assets/ready_groups/us_states/fr/
+    - assets/ready_groups/french_presidents/fr/
+    - assets/ready_groups/us_presidents/en/
+    - assets/ready_groups/us_presidents/fr/
+    - assets/ready_groups/chemical_symbols/en/
+    - assets/ready_groups/chemical_symbols/fr/
+    - assets/ready_groups/atomic_numbers/en/
+    - assets/ready_groups/atomic_numbers/fr/
+    - assets/ready_groups/morse/en/
+    - assets/ready_groups/morse/fr/
+    - assets/ready_groups/braille/en/
+    - assets/ready_groups/braille/fr/
+    - assets/ready_groups/nato_alphabet/en/
+    - assets/ready_groups/nato_alphabet/fr/
+    - assets/ready_groups/zodiac/en/
+    - assets/ready_groups/zodiac/fr/
+    - assets/ready_groups/greek_gods/en/
+    - assets/ready_groups/greek_gods/fr/
   fonts:
     - family: DM Sans
       fonts:

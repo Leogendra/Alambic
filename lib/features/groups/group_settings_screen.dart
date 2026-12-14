@@ -1,19 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/layout/scroll_padding.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/segment_option.dart';
 import '../../app/widgets/segmented_choice.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
+import '../../application/groups/group_file_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../domain/groups/asked_sides.dart';
 import '../../domain/groups/card_group.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Name, asked side, typed answer and deletion of a group. The preset and what
+/// Name, asked side, typed answer and deletion of a group. The review schedule and what
 /// comes after its last step are set from the "Distill" screen.
 class GroupSettingsScreen extends ConsumerWidget {
   const GroupSettingsScreen({required this.groupId, super.key});
@@ -28,23 +28,30 @@ class GroupSettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(strings.groupSettingsTitle)),
       body: group == null
           ? const SizedBox.shrink()
-          : ListView(
-              padding: scrollPadding(
-                context,
-                const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          : SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  SurfacePanel(children: [_nameRow(context, ref, group)]),
+                  const SizedBox(height: 24),
+                  SurfacePanel(
+                    children: [
+                      _askedSidesRow(context, ref, group),
+                      _typedAnswerRow(context, ref, group),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SurfacePanel(
+                    children: [
+                      _saveRow(context, ref, group),
+                      _shareRow(context, ref, group),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SurfacePanel(children: [_deleteRow(context, ref, group)]),
+                ],
               ),
-              children: [
-                SurfacePanel(children: [_nameRow(context, ref, group)]),
-                const SizedBox(height: 24),
-                SurfacePanel(
-                  children: [
-                    _askedSidesRow(context, ref, group),
-                    _typedAnswerRow(context, ref, group),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                SurfacePanel(children: [_deleteRow(context, ref, group)]),
-              ],
             ),
     );
   }
@@ -123,6 +130,49 @@ class GroupSettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Widget _saveRow(BuildContext context, WidgetRef ref, CardGroup group) {
+    final strings = AppLocalizations.of(context);
+    return PanelRow(
+      title: strings.groupExport,
+      subtitle: strings.groupExportHint,
+      trailing: const Icon(Icons.download_outlined),
+      onTap: () => _export(context, () async {
+        final saved = await ref.read(groupFileServiceProvider).save(group.id);
+        if (saved && context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(strings.groupExported)));
+        }
+      }),
+    );
+  }
+
+  Widget _shareRow(BuildContext context, WidgetRef ref, CardGroup group) {
+    final strings = AppLocalizations.of(context);
+    return PanelRow(
+      title: strings.groupExportShare,
+      subtitle: strings.groupExportShareHint,
+      trailing: const Icon(Icons.ios_share),
+      onTap: () => _export(
+        context,
+        () => ref.read(groupFileServiceProvider).share(group.id),
+      ),
+    );
+  }
+
+  /// Runs an export, telling the user when it fails.
+  Future<void> _export(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).groupExportFailed;
+    try {
+      await action();
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 
   Widget _deleteRow(BuildContext context, WidgetRef ref, CardGroup group) {

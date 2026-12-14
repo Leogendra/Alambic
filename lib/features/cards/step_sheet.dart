@@ -5,17 +5,17 @@ import '../../app/formatting/interval_labels.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../domain/groups/after_last_step.dart';
 import '../../domain/groups/sequence_end.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 import '../../domain/scheduling/step_target.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Bottom sheet offering every target of [preset] and [end], the queue
+/// Bottom sheet offering every target of [reviewSchedule] and [end], the queue
 /// first unless [offersQueue] is off, [current] selected. Each step shows
 /// the date it would give, from [dueAtOf]. Returns the target tapped, or
 /// `null` when dismissed.
 Future<StepTarget?> showStepSheet(
   BuildContext context, {
-  required Preset preset,
+  required ReviewSchedule reviewSchedule,
   required SequenceEnd end,
   required StepTarget? current,
   required bool offersQueue,
@@ -38,12 +38,12 @@ Future<StepTarget?> showStepSheet(
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          for (final target in StepTarget.allOf(preset))
+          for (final target in StepTarget.allOf(reviewSchedule))
             if (offersQueue || target is! PendingTarget)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: ChoiceTile(
-                  label: _label(strings, target, preset, end),
+                  label: _label(strings, target, reviewSchedule, end),
                   detail: _detail(strings, target, dueAtOf(target)),
                   isSelected: target == current,
                   onTap: () => Navigator.of(context).pop(target),
@@ -58,14 +58,16 @@ Future<StepTarget?> showStepSheet(
 String _label(
   AppLocalizations strings,
   StepTarget target,
-  Preset preset,
+  ReviewSchedule reviewSchedule,
   SequenceEnd end,
 ) => switch (target) {
   PendingTarget() => strings.stepSheetPending,
-  StepIndexTarget(:final step) => strings.intervalLabel(preset.intervals[step]),
+  StepIndexTarget(:final step) => strings.intervalLabel(
+    reviewSchedule.intervals[step],
+  ),
   SequenceEndTarget() => switch (end.afterLastStep) {
     AfterLastStep.remanence => strings.stepSheetRemanence(
-      strings.intervalLabel(end.remanenceAfter(preset)),
+      strings.intervalLabel(end.remanenceAfter(reviewSchedule)),
     ),
     AfterLastStep.acquired => strings.cardSheetLearned,
   },

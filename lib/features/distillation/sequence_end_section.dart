@@ -8,12 +8,12 @@ import '../../app/widgets/segment_option.dart';
 import '../../app/widgets/segmented_choice.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/group_providers.dart';
-import '../../application/presets/preset_providers.dart';
+import '../../application/review_schedules/review_schedule_providers.dart';
 import '../../domain/groups/after_last_step.dart';
 import '../../domain/groups/remanence_interval.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// What comes after the last step of the preset: remanence or acquired, the
+/// What comes after the last step of the review schedule: remanence or acquired, the
 /// interval of the remanence, and what the choice does to a card past the
 /// last step. Every change applies at once, without "Save".
 class SequenceEndSection extends ConsumerWidget {
@@ -25,7 +25,7 @@ class SequenceEndSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final group = ref.watch(groupProvider(groupId)).value;
-    final catalog = ref.watch(presetCatalogProvider).value;
+    final catalog = ref.watch(reviewScheduleCatalogProvider).value;
     if (group == null || catalog == null) {
       return const SizedBox.shrink();
     }
@@ -83,7 +83,7 @@ class SequenceEndSection extends ConsumerWidget {
                       ? strings.groupRemanenceEffect(
                           strings.intervalLabel(
                             group.sequenceEnd.remanenceAfter(
-                              catalog.presetForGroup(group.id),
+                              catalog.reviewScheduleForGroup(group.id),
                             ),
                           ),
                         )

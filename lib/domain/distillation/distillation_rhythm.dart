@@ -2,7 +2,7 @@ import 'dart:math';
 
 import '../cards/flashcard.dart';
 import '../groups/sequence_end.dart';
-import '../presets/preset.dart';
+import '../review_schedules/review_schedule.dart';
 import '../scheduling/scheduling_calendar.dart';
 import 'distillation.dart';
 import 'distillation_queue.dart';
@@ -11,7 +11,7 @@ import 'review_load.dart';
 
 /// "N cards a day", day by day.
 ///
-/// A batch comes out the day after the last one. It is never completed the
+/// A batch arrives the day after the last one. It is never completed the
 /// next days, and a missed batch is not caught up: at most one batch comes
 /// out per day.
 class DistillationRhythm {
@@ -45,14 +45,14 @@ class DistillationRhythm {
   /// Without "Prioritize reviews", every batch goes through. With it, the
   /// reviews of the group take the place of new cards, each card being
   /// supposed always answered "Correct" on its due day, as a [ReviewLoad]
-  /// plays it with the [preset] and the [end] of the group: the cards
+  /// plays it with the [reviewSchedule] and the [end] of the group: the cards
   /// already introduced follow it from their next due date, and each new
   /// card follows it from its arrival. Days without new card are left out;
   /// the days come in order.
   Map<DateTime, int> forecast(
     DistillationSettings settings,
     Iterable<Flashcard> groupCards, {
-    required Preset preset,
+    required ReviewSchedule reviewSchedule,
     required SequenceEnd end,
     required DateTime firstDay,
     required DateTime now,
@@ -60,7 +60,7 @@ class DistillationRhythm {
   }) {
     final limit = until ?? calendar.addDays(calendar.dayOf(now), horizonDays);
     final load = settings.prioritizeReviews
-        ? _loadOf(groupCards, preset, end, now, limit)
+        ? _loadOf(groupCards, reviewSchedule, end, now, limit)
         : null;
     final arrivals = <DateTime, int>{};
     var left = DistillationQueue.remaining(groupCards);
@@ -94,14 +94,14 @@ class DistillationRhythm {
   /// The reviews of the cards of [groupCards] already introduced.
   ReviewLoad _loadOf(
     Iterable<Flashcard> groupCards,
-    Preset preset,
+    ReviewSchedule reviewSchedule,
     SequenceEnd end,
     DateTime now,
     DateTime limit,
   ) {
     final load = ReviewLoad(
       calendar: calendar,
-      preset: preset,
+      reviewSchedule: reviewSchedule,
       end: end,
       until: limit,
     );

@@ -1,7 +1,7 @@
 import '../cards/flashcard.dart';
 import '../groups/sequence_end.dart';
-import '../presets/preset.dart';
-import '../presets/preset_interval.dart';
+import '../review_schedules/review_schedule.dart';
+import '../review_schedules/review_schedule_interval.dart';
 import '../reviews/review_outcome.dart';
 import '../scheduling/card_progress.dart';
 import '../scheduling/due_policy.dart';
@@ -19,13 +19,13 @@ import '../scheduling/sequence_step.dart';
 class ReviewLoad {
   ReviewLoad({
     required this.calendar,
-    required this.preset,
+    required this.reviewSchedule,
     required this.end,
     required this.until,
   });
 
   final SchedulingCalendar calendar;
-  final Preset preset;
+  final ReviewSchedule reviewSchedule;
   final SequenceEnd end;
   final DateTime until;
 
@@ -46,7 +46,7 @@ class ReviewLoad {
     final dueNow = DuePolicy(calendar).isDueToday(card, now: now);
     final firstDay = dueNow ? today : calendar.dayOf(dueAt);
     _walk(
-      CardProgress.of(card, preset, end),
+      CardProgress.of(card, reviewSchedule, end),
       firstDay,
       countFirst: dueNow || firstDay.isAfter(today),
       copies: 1,
@@ -73,16 +73,16 @@ class ReviewLoad {
       final reached = SequenceEngine.answer(
         progress: progress,
         outcome: ReviewOutcome.correct,
-        preset: preset,
+        reviewSchedule: reviewSchedule,
         end: end,
       );
-      final PresetInterval interval;
+      final ReviewScheduleInterval interval;
       switch (reached) {
         case StepReached(:final step, interval: final stepInterval):
           interval = stepInterval;
           progress = SequenceProgress(
             step: step,
-            sequenceLength: preset.sequenceLength,
+            sequenceLength: reviewSchedule.sequenceLength,
             interval: stepInterval,
           );
         case RemanenceReached(interval: final remanenceInterval):
@@ -93,7 +93,7 @@ class ReviewLoad {
           }
           interval = remanenceInterval;
           progress = RemanenceProgress(
-            sequenceLength: preset.sequenceLength,
+            sequenceLength: reviewSchedule.sequenceLength,
             interval: remanenceInterval,
           );
         case AcquiredReached():

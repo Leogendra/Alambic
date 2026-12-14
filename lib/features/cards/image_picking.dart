@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../data/images/image_bounds.dart';
+
 /// Lets the user choose a picture for a card face.
 abstract interface class ImagePicking {
   /// Path of a temporary copy of the chosen picture, or `null` when the user
@@ -18,7 +20,7 @@ final imagePickingProvider = Provider<ImagePicking>(
 class GalleryImagePicking implements ImagePicking {
   const GalleryImagePicking();
 
-  static const double _maxSide = 1600;
+  static final double _maxSide = ImageBounds.maxSide.toDouble();
 
   @override
   Future<String?> pick() async {
@@ -26,7 +28,7 @@ class GalleryImagePicking implements ImagePicking {
       source: ImageSource.gallery,
       maxWidth: _maxSide,
       maxHeight: _maxSide,
-      imageQuality: 85,
+      imageQuality: ImageBounds.jpegQuality,
     );
     return picked?.path;
   }

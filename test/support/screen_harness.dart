@@ -23,11 +23,13 @@ const double largeTextScale = 2;
 final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
 
 /// Pumps [screen] inside the app theme and the localizations of [locale]
-/// (English by default), at phone size.
+/// (English by default), at phone size. [amoledBlack] puts the dark theme on
+/// its black page.
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget screen, {
   Brightness brightness = Brightness.light,
+  bool amoledBlack = false,
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
 }) async {
@@ -39,9 +41,11 @@ Future<void> pumpScreen(
       overrides: overrides,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: brightness == Brightness.light
-            ? AlambicTheme.light()
-            : AlambicTheme.dark(),
+        theme: switch ((brightness, amoledBlack)) {
+          (Brightness.light, _) => AlambicTheme.light(),
+          (Brightness.dark, false) => AlambicTheme.dark(),
+          (Brightness.dark, true) => AlambicTheme.black(),
+        },
         locale: locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,

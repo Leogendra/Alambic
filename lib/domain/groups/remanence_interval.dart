@@ -1,13 +1,13 @@
-import '../presets/interval_unit.dart';
-import '../presets/preset_interval.dart';
+import '../review_schedules/interval_unit.dart';
+import '../review_schedules/review_schedule_interval.dart';
 
 /// Interval at which a card in remanence comes back, chosen by its group.
 enum RemanenceInterval {
-  threeMonths(PresetInterval(3, IntervalUnit.month)),
-  sixMonths(PresetInterval(6, IntervalUnit.month)),
-  oneYear(PresetInterval(1, IntervalUnit.year));
+  threeMonths(ReviewScheduleInterval(3, IntervalUnit.month)),
+  sixMonths(ReviewScheduleInterval(6, IntervalUnit.month)),
+  oneYear(ReviewScheduleInterval(1, IntervalUnit.year));
 
   const RemanenceInterval(this.interval);
 
-  final PresetInterval interval;
+  final ReviewScheduleInterval interval;
 }

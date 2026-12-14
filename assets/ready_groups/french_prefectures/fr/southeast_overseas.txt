@@ -1,0 +1,25 @@
+Ain;Bourg-en-Bresse
+Allier;Moulins
+Ardèche;Privas
+Cantal;Aurillac
+Drôme;Valence
+Isère;Grenoble
+Loire;Saint-Étienne
+Haute-Loire;Le Puy-en-Velay
+Puy-de-Dôme;Clermont-Ferrand
+Rhône;Lyon
+Savoie;Chambéry
+Haute-Savoie;Annecy
+Alpes-de-Haute-Provence;Digne-les-Bains
+Hautes-Alpes;Gap
+Alpes-Maritimes;Nice
+Bouches-du-Rhône;Marseille
+Var;Toulon
+Vaucluse;Avignon
+Corse-du-Sud;Ajaccio
+Haute-Corse;Bastia
+Guadeloupe;Basse-Terre
+Martinique;Fort-de-France
+Guyane;Cayenne
+La Réunion;Saint-Denis
+Mayotte;Mamoudzou

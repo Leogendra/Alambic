@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/groups/remanence_interval.dart';
 import 'package:alambic/domain/groups/sequence_end.dart';
-import 'package:alambic/domain/presets/failure_behavior.dart';
-import 'package:alambic/domain/presets/interval_unit.dart';
-import 'package:alambic/domain/presets/preset.dart';
-import 'package:alambic/domain/presets/preset_interval.dart';
+import 'package:alambic/domain/review_schedules/failure_behavior.dart';
+import 'package:alambic/domain/review_schedules/interval_unit.dart';
+import 'package:alambic/domain/review_schedules/review_schedule.dart';
+import 'package:alambic/domain/review_schedules/review_schedule_interval.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/scheduling/card_progress.dart';
 import 'package:alambic/domain/scheduling/sequence_engine.dart';
@@ -13,10 +13,10 @@ import 'package:alambic/domain/scheduling/sequence_step.dart';
 
 import '../test_cards.dart';
 import '../test_groups.dart';
-import '../test_presets.dart';
+import '../test_review_schedules.dart';
 
 void main() {
-  const sixMonths = PresetInterval(6, IntervalUnit.month);
+  const sixMonths = ReviewScheduleInterval(6, IntervalUnit.month);
 
   /// The answer of a card at [step] of the short sequence, or in remanence.
   SequenceStep answer(
@@ -25,9 +25,10 @@ void main() {
     bool remanent = false,
     FailureBehavior failureBehavior = FailureBehavior.stepBack,
     SequenceEnd? end,
-    Preset? preset,
+    ReviewSchedule? reviewSchedule,
   }) {
-    final sequence = preset ?? shortSequence(failureBehavior: failureBehavior);
+    final sequence =
+        reviewSchedule ?? shortSequence(failureBehavior: failureBehavior);
     final sequenceEnd = end ?? remanence();
     final card = testCard(
       state: remanent ? CardState.completed : CardState.active,
@@ -37,7 +38,7 @@ void main() {
     return SequenceEngine.answer(
       progress: CardProgress.of(card, sequence, sequenceEnd),
       outcome: outcome,
-      preset: sequence,
+      reviewSchedule: sequence,
       end: sequenceEnd,
     );
   }
@@ -83,27 +84,35 @@ void main() {
       );
       expect(
         (threeMonths as RemanenceReached).interval,
-        const PresetInterval(3, IntervalUnit.month),
+        const ReviewScheduleInterval(3, IntervalUnit.month),
       );
       expect((oneYear as RemanenceReached).interval.days, 365);
     });
 
     test('a last step longer than the group interval is kept', () {
-      final longSequence = standardPreset.copyWith(
+      final longSequence = standardReviewSchedule.copyWith(
         intervals: const [
-          PresetInterval(1, IntervalUnit.day),
-          PresetInterval(9, IntervalUnit.month),
+          ReviewScheduleInterval(1, IntervalUnit.day),
+          ReviewScheduleInterval(9, IntervalUnit.month),
         ],
       );
-      final result = answer(1, ReviewOutcome.correct, preset: longSequence);
+      final result = answer(
+        1,
+        ReviewOutcome.correct,
+        reviewSchedule: longSequence,
+      );
       expect(
         (result as RemanenceReached).interval,
-        const PresetInterval(9, IntervalUnit.month),
+        const ReviewScheduleInterval(9, IntervalUnit.month),
       );
     });
 
-    test('a short preset does not shorten the remanence', () {
-      final result = answer(4, ReviewOutcome.correct, preset: intensivePreset);
+    test('a short review schedule does not shorten the remanence', () {
+      final result = answer(
+        4,
+        ReviewOutcome.correct,
+        reviewSchedule: intensiveReviewSchedule,
+      );
       expect((result as RemanenceReached).interval, sixMonths);
     });
 

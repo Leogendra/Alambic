@@ -2,7 +2,6 @@ import '../../domain/reviews/review_outcome.dart';
 import 'answer_confirmation.dart';
 import 'group_reminder.dart';
 import 'group_reminder_key.dart';
-import 'notification_digest.dart';
 import 'review_notification_key.dart';
 import 'review_prompt.dart';
 import 'typed_answer_verdict.dart';
@@ -56,12 +55,16 @@ abstract interface class NotificationPresenter {
 
   Future<void> dismiss(ReviewNotificationKey key);
 
+  /// Leaves the notification of [key] on screen as it is, but out of
+  /// [shownPrompts]: its answer is being recorded, and what the answer did
+  /// replaces it in place, rather than being withdrawn as answered.
+  Future<void> markAnswered(ReviewNotificationKey key);
+
   /// Keys of the card notifications currently shown and not answered yet,
   /// chained cards included.
   Future<List<ReviewNotificationKey>> shownPrompts();
 
-  /// Shows the grouped reminder of a group, replacing whatever its
-  /// notification shows.
+  /// Shows a grouped reminder, replacing whatever its notification shows.
   Future<void> showGroupReminder(GroupReminder reminder);
 
   /// Closes the notification of a grouped reminder, whatever it shows.
@@ -70,15 +73,6 @@ abstract interface class NotificationPresenter {
   /// Count shown by each grouped reminder currently on screen, not chaining
   /// a card.
   Future<Map<GroupReminderKey, int>> shownGroupReminders();
-
-  /// Shows the notification gathering the cards of a moment beyond the auto
-  /// grouping threshold; there is only one, replaced each time.
-  Future<void> showDigest(NotificationDigest digest);
-
-  Future<void> dismissDigest();
-
-  /// Count shown by the digest, `null` when it is not on screen.
-  Future<int?> shownDigestCount();
 }
 
 extension TestNotification on NotificationPresenter {

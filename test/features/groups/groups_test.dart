@@ -21,6 +21,7 @@ import 'package:alambic/features/distillation/distill_screen.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/groups/group_settings_screen.dart';
 import 'package:alambic/features/groups/groups_screen.dart';
+import 'package:alambic/features/groups/ready_groups_screen.dart';
 import 'package:alambic/features/session/session_screen.dart';
 
 import '../../support/fixed_clock.dart';
@@ -118,6 +119,33 @@ void main() {
     await expectNoOverflow(tester);
   });
 
+  testScreen('groups tab clearing the search', (tester) async {
+    await seed(tester);
+    await pumpScreen(
+      tester,
+      const Scaffold(body: SafeArea(child: GroupsScreen())),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    final clearButton = find.byTooltip('Clear');
+    expect(clearButton, findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'an');
+    await tester.pumpAndSettle();
+    expect(clearButton, findsOneWidget);
+    expect(find.text('Mongolia'), findsOneWidget);
+
+    await tester.tap(clearButton);
+    await tester.pumpAndSettle();
+    expect(clearButton, findsNothing);
+    expect(find.text('Mongolia'), findsNothing);
+    expect(find.text('New'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    await expectNoOverflow(tester);
+  });
+
   group('"New"', () {
     Future<void> openNew(WidgetTester tester) async {
       await seed(tester);
@@ -128,11 +156,6 @@ void main() {
       );
       await tester.tap(find.text(l10n.commonNew));
       await tester.pumpAndSettle();
-      // The sample cards are read from the assets.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
     }
 
     Finder inDialog(String text) => find.descendant(
@@ -140,9 +163,56 @@ void main() {
       matching: find.text(text),
     );
 
-    /// Touches [text] in the dialog and waits for the group page it opens.
-    Future<void> pickSample(WidgetTester tester, String text) async {
-      await tester.tap(inDialog(text));
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(text, findRichText: true),
+    );
+
+    /// The ready-to-use group cards are read from the assets.
+    Future<void> waitForReadyGroupCards(WidgetTester tester) async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Finder onReadyGroups(String text) => find.descendant(
+      of: find.byType(ReadyGroupsScreen),
+      matching: find.text(text),
+    );
+
+    /// Opens "Ready-to-use groups", from "New".
+    Future<void> openReadyGroups(WidgetTester tester) async {
+      await openNew(tester);
+      await tester.tap(inDialog(l10n.newGroupReady));
+      await tester.pumpAndSettle();
+    }
+
+    /// Picks the language of the cards from the title bar of "Ready-to-use groups".
+    Future<void> pickLanguage(WidgetTester tester, String language) async {
+      await tester.tap(onReadyGroups('English'));
+      await tester.pumpAndSettle();
+      await tester.tap(inSheet(language));
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens the sheet of the capitals, from "Ready-to-use groups".
+    Future<void> openCapitals(WidgetTester tester) async {
+      await tester.tap(onReadyGroups('Capitals'));
+      await tester.pumpAndSettle();
+      await waitForReadyGroupCards(tester);
+    }
+
+    /// Touches [text] in the sheet.
+    Future<void> tapInSheet(WidgetTester tester, String text) async {
+      await tester.ensureVisible(inSheet(text));
+      await tester.tap(inSheet(text));
+      await tester.pumpAndSettle();
+    }
+
+    /// Touches "Create the group" and waits for the group page it opens.
+    Future<void> createFromSheet(WidgetTester tester) async {
+      await tapInSheet(tester, l10n.readyGroupSheetCreate);
       for (
         var wait = 0;
         wait < 100 && find.byType(GroupDetailScreen).evaluate().isEmpty;
@@ -163,17 +233,60 @@ void main() {
       return {for (final group in groups!) group.name: group.id};
     }
 
-    testScreen('offers an empty group or a sample group in every language', (
+    testScreen('offers an empty group, a ready-to-use group or a file', (
       tester,
     ) async {
       await openNew(tester);
       expect(inDialog(l10n.newGroupEmpty), findsOneWidget);
-      expect(inDialog('Capitals'), findsOneWidget);
-      expect(inDialog('English · 197 cards'), findsOneWidget);
-      expect(inDialog('Capitales'), findsOneWidget);
-      expect(inDialog('Français · 197 cards'), findsOneWidget);
+      expect(inDialog(l10n.newGroupReady), findsOneWidget);
+      expect(inDialog(l10n.newGroupReadyHint), findsOneWidget);
+      expect(inDialog(l10n.newGroupImport), findsOneWidget);
+      expect(inDialog(l10n.newGroupImportHint), findsOneWidget);
+      expect(inDialog('Capitals'), findsNothing);
       await captureShot(tester, find.byType(SimpleDialog), 'groups_new');
       await expectNoOverflow(tester);
+    });
+
+    testScreen(
+      '"Ready-to-use groups" lists the themes, its cards in the language of '
+      'the app',
+      (tester) async {
+        await openReadyGroups(tester);
+        expect(onReadyGroups(l10n.readyGroupsTitle), findsOneWidget);
+        expect(onReadyGroups('English'), findsOneWidget);
+        expect(onReadyGroups('Capitals'), findsOneWidget);
+        expect(onReadyGroups('GEOGRAPHY'), findsOneWidget);
+        expect(onReadyGroups('World or by continent'), findsNWidgets(2));
+        await captureShot(
+          tester,
+          find.byType(ReadyGroupsScreen),
+          'groups_ready_groups',
+        );
+        await expectNoOverflow(tester);
+      },
+    );
+
+    testScreen('the language of the cards is picked from the title bar, the '
+        'app\'s first', (tester) async {
+      await openReadyGroups(tester);
+      await tester.tap(onReadyGroups('English'));
+      await tester.pumpAndSettle();
+      expect(inSheet(l10n.readyGroupsLanguage), findsOneWidget);
+      expect(
+        tester.getTopLeft(inSheet('English')).dy,
+        lessThan(tester.getTopLeft(inSheet('Français')).dy),
+      );
+      expect(inSheet('11 groups'), findsOneWidget);
+      expect(inSheet('15 groups'), findsOneWidget);
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_ready_groups_language',
+      );
+      await tester.tap(inSheet('Français'));
+      await tester.pumpAndSettle();
+      expect(onReadyGroups('Français'), findsOneWidget);
+      expect(onReadyGroups('English'), findsNothing);
     });
 
     testScreen('"Empty group" asks for its name, then creates it', (
@@ -188,45 +301,132 @@ void main() {
       expect((await groupIds(tester)).keys, contains('History'));
     });
 
-    testScreen('a sample group in another language than the app is created '
-        'in its language, then opened', (tester) async {
-      await openNew(tester);
-      await pickSample(tester, 'Capitales');
+    testScreen('a theme opens on the whole world, in the language of the '
+        'app', (tester) async {
+      await openReadyGroups(tester);
+      await openCapitals(tester);
+      expect(inSheet('Capitals · World'), findsOneWidget);
+      expect(inSheet('196 cards'), findsOneWidget);
+      expect(inSheet('Afghanistan  →  Kabul'), findsOneWidget);
+      for (final region in [
+        'World',
+        'Africa',
+        'America',
+        'Asia',
+        'Europe',
+        'Oceania',
+      ]) {
+        expect(inSheet(region), findsOneWidget);
+      }
+      expect(inSheet('Français'), findsNothing);
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_new_ready_group',
+      );
+      await expectNoOverflow(tester);
+    });
 
-      final groupId = (await groupIds(tester))['Capitales'];
+    testScreen('the preview of a theme with images shows a thumbnail in place '
+        'of an icon', (tester) async {
+      await openReadyGroups(tester);
+      await tester.tap(onReadyGroups('Flags'));
+      await tester.pumpAndSettle();
+      await waitForReadyGroupCards(tester);
+      expect(inSheet('Flags · World'), findsOneWidget);
+      expect(inSheet('196 cards'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Image),
+        ),
+        findsNWidgets(3),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byIcon(Icons.image_outlined),
+        ),
+        findsNothing,
+      );
+      await captureShot(tester, find.byType(BottomSheet), 'groups_new_flags');
+      await expectNoOverflow(tester);
+    });
+
+    testScreen('the sheet keeps its height while the cards of a new choice '
+        'are read', (tester) async {
+      await openReadyGroups(tester);
+      await openCapitals(tester);
+      final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
+      // One frame: the cards of Europe are not read yet.
+      await tester.ensureVisible(inSheet('Europe'));
+      await tester.tap(inSheet('Europe'));
+      await tester.pump();
+      expect(tester.getSize(find.byType(BottomSheet)).height, sheetHeight);
+      await waitForReadyGroupCards(tester);
+      expect(inSheet('46 cards'), findsOneWidget);
+      expect(inSheet('Albania  →  Tirana'), findsOneWidget);
+    });
+
+    testScreen('a region in another language than the app is created in its '
+        'language, then opened in place of "Ready-to-use groups"', (
+      tester,
+    ) async {
+      await openReadyGroups(tester);
+      await pickLanguage(tester, 'Français');
+      await openCapitals(tester);
+      await tapInSheet(tester, 'Europe');
+      await waitForReadyGroupCards(tester);
+      expect(inSheet('Capitales · Europe'), findsOneWidget);
+      expect(inSheet('46 cards'), findsOneWidget);
+      expect(inSheet('Albanie  →  Tirana'), findsOneWidget);
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_new_ready_group_region',
+      );
+      await createFromSheet(tester);
+
+      final groupId = (await groupIds(tester))['Capitales · Europe'];
       expect(groupId, isNotNull);
       final cards = await tester.runAsync(
         () => CardRepository(database).getCardsOfGroup(groupId!),
       );
-      expect(cards, hasLength(197));
+      expect(cards, hasLength(46));
       expect(cards!.every((card) => card.isPending), isTrue);
-      expect(cards.map((card) => card.backText), contains('Kaboul'));
+      expect(cards.map((card) => card.backText), contains('Bruxelles'));
       expect(
         tester
             .widget<GroupDetailScreen>(find.byType(GroupDetailScreen))
             .groupId,
         groupId,
       );
+      expect(find.byType(ReadyGroupsScreen), findsNothing);
     });
 
-    testScreen('a sample group already named so is opened, not created '
+    testScreen('a ready-to-use group already named so is opened, not created '
         'again', (tester) async {
-      await openNew(tester);
-      await pickSample(tester, 'Capitals');
+      await openReadyGroups(tester);
+      await openCapitals(tester);
+      final existingId = await tester.runAsync(
+        () => samples.groups.create('Capitals · World'),
+      );
+      await createFromSheet(tester);
 
       expect(
-        (await groupIds(tester)).keys.where((name) => name == 'Capitals'),
+        (await groupIds(tester)).keys
+            .where((name) => name == 'Capitals · World'),
         hasLength(1),
       );
       final cards = await tester.runAsync(
-        () => CardRepository(database).getCardsOfGroup(capitalsId),
+        () => CardRepository(database).getCardsOfGroup(existingId!),
       );
-      expect(cards, hasLength(4));
+      expect(cards, isEmpty);
       expect(
         tester
             .widget<GroupDetailScreen>(find.byType(GroupDetailScreen))
             .groupId,
-        capitalsId,
+        existingId,
       );
     });
   });
@@ -427,7 +627,7 @@ void main() {
         brightness: brightness,
         overrides: screenOverrides(database, sampleNow),
       );
-      expect(find.text(l10n.cardPreset), findsNothing);
+      expect(find.text(l10n.cardReviewSchedule), findsNothing);
       expect(find.text(l10n.groupAfterLastStep), findsNothing);
       await captureShot(
         tester,

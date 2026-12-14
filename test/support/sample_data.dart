@@ -5,6 +5,7 @@ import 'package:alambic/application/cards/card_service.dart';
 import 'package:alambic/application/clock.dart';
 import 'package:alambic/application/distillation/distillation_service.dart';
 import 'package:alambic/application/groups/group_service.dart';
+import 'package:alambic/application/groups/ready_group_providers.dart';
 import 'package:alambic/application/reviews/review_service.dart';
 import 'package:alambic/application/scheduling/ignored_schedule_changes.dart';
 import 'package:alambic/application/time/minute_ticker.dart';
@@ -17,7 +18,7 @@ import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
 import 'package:alambic/data/repositories/pause_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/data/repositories/review_repository.dart';
 import 'package:alambic/domain/scheduling/due_policy.dart';
 import 'package:alambic/domain/scheduling/review_scheduler.dart';
@@ -26,6 +27,7 @@ import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 import 'fake_app_about.dart';
 import 'fixed_clock.dart';
 import 'test_images.dart';
+import 'test_ready_group_catalog.dart';
 
 /// Moment at which sample data is created and screens are rendered:
 /// Tuesday 10 November 2026, 9am.
@@ -56,7 +58,7 @@ class SampleServices {
   SampleServices._(this.database, this.clock, this.images, this.distillations)
     : cards = CardService(
         cards: CardRepository(database),
-        presets: PresetRepository(database),
+        reviewSchedules: ReviewScheduleRepository(database),
         settings: NotificationSettingsRepository(database),
         images: images,
         scheduler: const ReviewScheduler(SchedulingCalendar()),
@@ -66,7 +68,7 @@ class SampleServices {
       groups = GroupService(
         groups: GroupRepository(database),
         cards: CardRepository(database),
-        presets: PresetRepository(database),
+        reviewSchedules: ReviewScheduleRepository(database),
         settings: NotificationSettingsRepository(database),
         images: images,
         scheduler: const ReviewScheduler(SchedulingCalendar()),
@@ -75,7 +77,7 @@ class SampleServices {
       ),
       reviews = ReviewService(
         cards: CardRepository(database),
-        presets: PresetRepository(database),
+        reviewSchedules: ReviewScheduleRepository(database),
         settings: NotificationSettingsRepository(database),
         reviews: ReviewRepository(database),
         scheduler: const ReviewScheduler(SchedulingCalendar()),
@@ -101,14 +103,14 @@ class SampleServices {
   /// test start from introduced cards without running distillations.
   Future<void> introduceAll(int groupId) async {
     final repository = CardRepository(database);
-    final reminders = await NotificationSettingsRepository(database)
-        .loadReminderSettings();
+    final timeSettings = await NotificationSettingsRepository(database)
+        .loadNotificationTimeSettings();
     for (final card in await repository.getCardsOfGroup(groupId)) {
       if (card.isPending) {
         await repository.applySchedule(
           card.id,
           const ReviewScheduler(SchedulingCalendar())
-              .introduction(dailySlot: reminders.dailySlot, now: clock()),
+              .introduction(dailySlot: timeSettings.dailySlot, now: clock()),
         );
       }
     }
@@ -150,4 +152,5 @@ List<Override> screenOverrides(
   clockProvider.overrideWithValue(() => now),
   currentMomentProvider.overrideWith((ref) => Stream.value(now)),
   appAboutProvider.overrideWithValue(about ?? FakeAppAbout()),
+  readyGroupCatalogProvider.overrideWithValue(testReadyGroupCatalog),
 ];

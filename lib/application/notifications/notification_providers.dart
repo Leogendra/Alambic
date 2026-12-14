@@ -15,6 +15,7 @@ import 'notification_presenter.dart';
 import 'notification_session.dart';
 import 'notification_target.dart';
 import 'planned_alarm_store.dart';
+import 'swipe_reminders.dart';
 
 /// Platform implementations, always overridden: by the platform layer in the
 /// app and in background tasks, by fakes in tests.
@@ -37,7 +38,6 @@ final plannedAlarmStoreProvider = Provider<PlannedAlarmStore>(
 final notificationPlannerProvider = Provider(
   (ref) => NotificationPlanner(
     cards: ref.watch(cardRepositoryProvider),
-    groups: ref.watch(groupRepositoryProvider),
     settings: ref.watch(notificationSettingsRepositoryProvider),
     pauses: ref.watch(pauseRepositoryProvider),
     distillations: ref.watch(distillationRepositoryProvider),
@@ -91,11 +91,28 @@ final notificationActionHandlerProvider = Provider(
   ),
 );
 
+final swipeRemindersProvider = Provider(
+  (ref) => SwipeReminders(
+    cards: ref.watch(cardRepositoryProvider),
+    settings: ref.watch(notificationSettingsRepositoryProvider),
+    groupedReminders: ref.watch(groupedRemindersProvider),
+    planner: ref.watch(notificationPlannerProvider),
+    deliveryPlanner: ref.watch(deliveryPlannerProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
 /// Notifications touched, the one that launched the app first. Can be
 /// listened to more than once, as the main shell does each time it is built.
 /// Empty unless the platform layer overrides it.
 final notificationTargetsProvider = Provider<Stream<NotificationTarget>>(
   (ref) => const Stream.empty(),
+);
+
+/// Whether touching a notification launched the app. `false` unless the
+/// platform layer overrides it.
+final launchedByNotificationProvider = Provider<Future<bool>>(
+  (ref) => Future.value(false),
 );
 
 final notificationSessionProvider = Provider(

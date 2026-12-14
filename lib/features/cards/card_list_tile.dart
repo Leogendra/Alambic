@@ -9,7 +9,7 @@ import 'card_status_formatter.dart';
 /// A card in a list: the face it leads with ([side]), the other face under it
 /// unless [showBack] is off, and where it stands ("4 d", "learned"), in
 /// accent when it is a date. The image of the leading face shows as a
-/// thumbnail; a face without text reads "Image".
+/// thumbnail; a face without text leaves its line out.
 class CardListTile extends StatelessWidget {
   const CardListTile({
     required this.card,
@@ -43,9 +43,9 @@ class CardListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AlambicColors.of(context);
     final highlighted = mark == null && formatter.hasDate(card);
-    final imageOnly = formatter.strings.cardImageOnly;
     final leading = card.face(side);
-    final second = card.face(side.opposite).text ?? imageOnly;
+    final leadingText = leading.text;
+    final second = showBack ? card.face(side.opposite).text : null;
     final leadingImage = leading.imagePath;
     return InkWell(
       onTap: onTap,
@@ -68,16 +68,17 @@ class CardListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  Text(
-                    leading.text ?? imageOnly,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  if (leadingText != null)
+                    Text(
+                      leadingText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  if (showBack)
+                  if (second != null)
                     Text(
                       second,
                       maxLines: 1,

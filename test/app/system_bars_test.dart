@@ -9,7 +9,7 @@ import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/preferences/interface_settings.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/domain/cards/card_side.dart';
 import 'package:alambic/features/cards/bulk_add_screen.dart';
 import 'package:alambic/features/cards/card_editor_screen.dart';
@@ -17,21 +17,21 @@ import 'package:alambic/features/cards/card_sheet_screen.dart';
 import 'package:alambic/features/cards/group_picker.dart';
 import 'package:alambic/domain/scheduling/step_target.dart';
 import 'package:alambic/domain/groups/sequence_end.dart';
-import 'package:alambic/domain/presets/built_in_presets.dart';
+import 'package:alambic/domain/review_schedules/built_in_review_schedules.dart';
 import 'package:alambic/features/cards/step_sheet.dart';
 import 'package:alambic/features/distillation/distill_screen.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/groups/group_settings_screen.dart';
 import 'package:alambic/features/onboarding/onboarding_screen.dart';
-import 'package:alambic/features/presets/preset_editor_screen.dart';
-import 'package:alambic/features/presets/preset_picker.dart';
-import 'package:alambic/features/presets/presets_screen.dart';
+import 'package:alambic/features/review_schedules/review_schedule_editor_screen.dart';
+import 'package:alambic/features/review_schedules/review_schedule_picker.dart';
+import 'package:alambic/features/review_schedules/review_schedules_screen.dart';
 import 'package:alambic/features/session/session_screen.dart';
 import 'package:alambic/features/settings/backup_screen.dart';
 import 'package:alambic/features/settings/display_settings_screen.dart';
 import 'package:alambic/features/settings/notification_mode_screen.dart';
 import 'package:alambic/features/settings/notification_settings_screen.dart';
-import 'package:alambic/features/settings/reminder_schedule_screen.dart';
+import 'package:alambic/features/settings/notification_time_screen.dart';
 
 import '../support/fake_interface_settings_store.dart';
 import '../support/fake_notifications.dart';
@@ -63,10 +63,10 @@ Future<void> pumpUnderSystemBars(
 
 /// Checks that no text and no tappable element shows under a system bar.
 ///
-/// Elements outside any list are checked as they are. A list may scroll
-/// under the bars, but its first element must show below the status bar at
-/// the top of the list, and its last element above the navigation bar at
-/// the end of the list.
+/// Elements outside any list are checked as they are. A list stops above
+/// the navigation bar, so that nothing scrolls under it; its first element
+/// must show below the status bar at the top of the list, and its last
+/// element above the navigation bar at the end of the list.
 Future<void> expectClearOfSystemBars(WidgetTester tester) async {
   final size = tester.view.physicalSize / tester.view.devicePixelRatio;
   final statusBar = Rect.fromLTWH(0, 0, size.width, statusBarHeight);
@@ -78,6 +78,19 @@ Future<void> expectClearOfSystemBars(WidgetTester tester) async {
   );
   _expectNoneUnder(tester, [statusBar, navigationBar], inList: null);
   for (final list in _verticalLists(tester)) {
+    // A list inside another one is clipped by it.
+    if (Scrollable.maybeOf(list.context) == null) {
+      final viewport = list.context.findRenderObject()! as RenderBox;
+      final area = MatrixUtils.transformRect(
+        viewport.getTransformTo(null),
+        Offset.zero & viewport.size,
+      );
+      expect(
+        area.overlaps(navigationBar),
+        isFalse,
+        reason: 'the list at $area scrolls under $navigationBar',
+      );
+    }
     list.position.jumpTo(list.position.minScrollExtent);
     await tester.pumpAndSettle();
     _expectNoneUnder(tester, [statusBar], inList: list);
@@ -163,7 +176,7 @@ void main() {
   setUp(() => database = openTestDatabase());
   tearDown(() => closeTestDatabase(database));
 
-  /// The sample groups, with enough cards in "Capitals" for every list to
+  /// The ready-to-use groups, with enough cards in "Capitals" for every list to
   /// scroll.
   Future<void> seed(WidgetTester tester) => tester.runAsync(() async {
     samples = SampleServices(database, FixedClock(sampleNow));
@@ -299,19 +312,20 @@ void main() {
       await expectClearOfSystemBars(tester);
     });
 
-    testScreen('presets', (tester) async {
-      await checkScreen(tester, const PresetsScreen());
+    testScreen('review_schedules', (tester) async {
+      await checkScreen(tester, const ReviewSchedulesScreen());
     });
 
-    testScreen('preset editor', (tester) async {
+    testScreen('review schedule editor', (tester) async {
       await seed(tester);
       final standard = await tester.runAsync(
-        () async =>
-            (await PresetRepository(database).loadCatalog()).globalPreset,
+        () async => (await ReviewScheduleRepository(
+          database,
+        ).loadCatalog()).globalReviewSchedule,
       );
       await pumpUnderSystemBars(
         tester,
-        PresetEditorScreen(initialPreset: standard!),
+        ReviewScheduleEditorScreen(initialReviewSchedule: standard!),
         overrides: overrides(),
       );
       await expectClearOfSystemBars(tester);
@@ -330,7 +344,7 @@ void main() {
     });
 
     testScreen('schedule', (tester) async {
-      await checkScreen(tester, const ReminderScheduleScreen());
+      await checkScreen(tester, const NotificationTimeScreen());
     });
 
     testScreen('notification mode', (tester) async {
@@ -347,7 +361,7 @@ void main() {
         overrides: overrides(),
       );
       await expectClearOfSystemBars(tester);
-      await tester.tap(find.text(l10n.sessionShowAnswer));
+      await tester.tap(find.text(l10n.sessionReveal));
       await tester.pumpAndSettle();
       await expectClearOfSystemBars(tester);
       await tapAndSettle(tester, find.text('Correct'));
@@ -360,7 +374,7 @@ void main() {
       for (var screen = 1; screen < 3; screen++) {
         await tester.tap(find.text(l10n.onboardingNext));
         await tester.pumpAndSettle();
-        // The sample cards are read from the assets.
+        // The ready-to-use group cards are read from the assets.
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
         );
@@ -396,14 +410,14 @@ void main() {
       await tapAndSettle(tester, find.text('Open'));
     }
 
-    testScreen('preset picker', (tester) async {
+    testScreen('review schedule picker', (tester) async {
       await openSheet(tester, (context) async {
-        final catalog = await PresetRepository(database).loadCatalog();
+        final catalog = await ReviewScheduleRepository(database).loadCatalog();
         if (context.mounted) {
-          await showPresetPicker(
+          await showReviewSchedulePicker(
             context,
-            presets: catalog.presetsById.values.toList(),
-            selectedPresetId: catalog.globalPresetId,
+            reviewSchedules: catalog.reviewSchedulesById.values.toList(),
+            selectedReviewScheduleId: catalog.globalReviewScheduleId,
           );
         }
       });
@@ -415,7 +429,7 @@ void main() {
         tester,
         (context) => showStepSheet(
           context,
-          preset: BuiltInPresets.standard,
+          reviewSchedule: BuiltInReviewSchedules.standard,
           end: SequenceEnd.standard,
           current: const StepIndexTarget(1),
           offersQueue: true,

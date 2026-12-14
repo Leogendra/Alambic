@@ -1,3 +1,5 @@
+import '../text/folded_text.dart';
+
 /// How a typed answer compares with the expected one.
 enum TypedAnswerMatch {
   exact,
@@ -35,10 +37,10 @@ enum TypedAnswerMatch {
 
   static String _normalize(String text) {
     final buffer = StringBuffer();
-    for (final rune in text.toLowerCase().runes) {
+    for (final rune in FoldedText.fold(text).runes) {
       final character = String.fromCharCode(rune);
       if (character.trim().isNotEmpty && !_spaceLike.contains(character)) {
-        buffer.write(_withoutAccents[character] ?? character);
+        buffer.write(character);
       }
     }
     return buffer.toString();
@@ -78,15 +80,4 @@ enum TypedAnswerMatch {
 
   static bool _isDigit(String character) =>
       character.codeUnitAt(0) >= 0x30 && character.codeUnitAt(0) <= 0x39;
-
-  static const Map<String, String> _withoutAccents = {
-    'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', //
-    'æ': 'ae', 'ç': 'c', //
-    'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', //
-    'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', //
-    'ñ': 'n', //
-    'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'œ': 'oe', //
-    'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', //
-    'ý': 'y', 'ÿ': 'y', 'ß': 'ss', //
-  };
 }

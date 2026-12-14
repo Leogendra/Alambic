@@ -5,12 +5,12 @@ import 'asked_sides.dart';
 import 'remanence_interval.dart';
 import 'sequence_end.dart';
 
-/// A flat list of cards sharing a preset. Every card belongs to one.
+/// A flat list of cards sharing a review schedule. Every card belongs to one.
 class CardGroup {
   const CardGroup({
     required this.id,
     required this.name,
-    required this.presetId,
+    required this.reviewScheduleId,
     required this.createdAt,
     required this.askedSides,
     required this.afterLastStep,
@@ -22,8 +22,8 @@ class CardGroup {
   final int id;
   final String name;
 
-  /// The preset its cards follow.
-  final int presetId;
+  /// The review schedule its cards follow.
+  final int reviewScheduleId;
   final DateTime createdAt;
 
   /// The face each display of a card asks. Visual only: the progression of

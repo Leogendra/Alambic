@@ -8,26 +8,30 @@ import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/groups/card_group.dart';
 import '../../domain/notifications/delivery_planner.dart';
-import '../../domain/notifications/notification_timing.dart';
 import '../../domain/notifications/notification_mode.dart';
+import '../../domain/notifications/notification_order.dart';
+import '../../domain/notifications/notification_timing.dart';
 import '../clock.dart';
 import '../distillation/distillation_service.dart';
 import 'group_reminder_key.dart';
 import 'grouped_reminders.dart';
-import 'notification_digest.dart';
 import 'notification_planner.dart';
 import 'notification_presenter.dart';
 import 'review_notification_key.dart';
 import 'review_prompt.dart';
 
 /// Runs when the app wakes up: runs the daily pass of the distillations,
-/// shows a notification for every card whose moment has come, then plans
-/// the next wake-ups. In the grouped reminder mode, a card is announced by
-/// the reminder of its group instead. Beyond the auto grouping threshold, a single notification
-/// replaces all of them. The cards notified count against the daily cap. The
-/// content is read from the database at that moment, never fixed when the
-/// wake-up was planned, and the asked face is drawn for each notification.
-/// Nothing is shown during the global pause.
+/// shows a notification for every card whose moment has come, in the
+/// `NotificationOrder` of the day, then plans the next wake-ups. In the
+/// grouped notification mode, a card is announced by the grouped notification
+/// of its group, or of every group when they are mixed, instead. With one
+/// notification per card, that grouped notification replaces the notifications
+/// of its cards beyond the auto grouping threshold, counted per group or over
+/// every group once they are mixed, and a card whose grouped notification is
+/// on screen joins it.
+/// The content is read from the database at that moment, never fixed when
+/// the wake-up was planned, and the asked face is drawn for each
+/// notification. Nothing is shown during the global pause.
 class NotificationDispatcher {
   const NotificationDispatcher({
     required this._cards,
@@ -55,31 +59,29 @@ class NotificationDispatcher {
   final Clock _clock;
   final Random _random;
 
-  Future<void> dispatchDue() async {
+  /// Returns how many cards were notified, so that the app, when it runs the
+  /// pass itself, can tell the user.
+  Future<int> dispatchDue() async {
     await _distillations.advance();
     if (await _pauses.loadGlobalPause() != null) {
       await _planner.replan();
-      return;
+      return 0;
     }
     final now = _clock();
     final groups = {
       for (final group in await _groups.watchAll().first) group.id: group,
     };
-    final groupNames = {
-      for (final group in groups.values) group.id: group.name,
-    };
     final cards = await _cards.getAll();
     final guards = await _settings.loadGuards();
-    final reminderSettings = await _settings.loadReminderSettings();
+    final notificationTimeSettings = await _settings
+        .loadNotificationTimeSettings();
     final deliveries = _deliveryPlanner.plan(
       cards,
       now: now,
-      reminders: reminderSettings,
+      timeSettings: notificationTimeSettings,
       guards: guards,
     );
-    final prompts = <ReviewPrompt>[];
-    final groupedReminders = <GroupReminderKey>{};
-    final notifiedGroups = <int>[];
+    final notified = <Flashcard>[];
     for (final card in cards) {
       final deliverAt = deliveries[card.id];
       if (deliverAt != null &&
@@ -89,28 +91,44 @@ class NotificationDispatcher {
             now: now,
             calendar: _deliveryPlanner.calendar,
           )) {
-        if (reminderSettings.notificationMode == NotificationMode.grouped) {
-          groupedReminders.add(GroupReminderKey(card.groupId));
-        } else {
-          prompts.add(_prompt(card, groups));
-        }
-        notifiedGroups.add(card.groupId);
+        notified.add(card);
         await _cards.markNotified(card.id, now);
       }
     }
-    if (guards.groupsAutomatically(prompts.length + groupedReminders.length)) {
-      await _presenter.showDigest(
-        NotificationDigest.of(notifiedGroups, groupNames, alert: true),
-      );
-    } else {
-      for (final prompt in prompts) {
-        await _presenter.showPrompt(prompt);
-      }
-      for (final key in groupedReminders) {
+    final ordered = NotificationOrder.sort(
+      notified,
+      day: _deliveryPlanner.calendar.dayOf(now),
+      mixGroups: notificationTimeSettings.mixGroups,
+    );
+    // In the order of their first card, so that the groups come in the
+    // order of the day.
+    final byReminder = <GroupReminderKey, List<Flashcard>>{};
+    for (final card in ordered) {
+      byReminder
+          .putIfAbsent(
+            notificationTimeSettings.mixGroups
+                ? const GroupReminderKey.all()
+                : GroupReminderKey(card.groupId),
+            () => [],
+          )
+          .add(card);
+    }
+    final grouped =
+        notificationTimeSettings.notificationMode == NotificationMode.grouped;
+    final shown = await _groupedReminders.shown();
+    for (final MapEntry(:key, value: reminderCards) in byReminder.entries) {
+      if (grouped ||
+          shown.contains(key) ||
+          guards.groupsAutomatically(reminderCards.length)) {
         await _groupedReminders.show(key, alert: true);
+      } else {
+        for (final card in reminderCards) {
+          await _presenter.showPrompt(_prompt(card, groups));
+        }
       }
     }
     await _planner.replan();
+    return notified.length;
   }
 
   ReviewPrompt _prompt(Flashcard card, Map<int, CardGroup> groups) {

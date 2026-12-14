@@ -1,10 +1,9 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/notifications/grouped_reminder_action.dart';
 import '../../../domain/notifications/notification_mode.dart';
-import '../../../domain/notifications/schedule_kind.dart';
+import '../../../domain/notifications/notification_time_kind.dart';
 import '../converters/clock_time_converter.dart';
-import 'presets.dart';
+import 'review_schedules.dart';
 
 /// Single-row table of settings that belong to the data (and to the export),
 /// unlike interface preferences kept in shared_preferences.
@@ -12,12 +11,13 @@ import 'presets.dart';
 class AppSettings extends Table {
   /// Always 1: the table holds a single row.
   IntColumn get id => integer().withDefault(const Constant(1))();
-  IntColumn get globalPresetId => integer().references(Presets, #id)();
+  IntColumn get globalReviewScheduleId =>
+      integer().references(ReviewSchedules, #id)();
 
-  /// Schedule and notification mode of the whole app, see `ReminderSettings`.
-  TextColumn get scheduleKind => textEnum<ScheduleKind>().withDefault(
-    Constant(ScheduleKind.fixedTime.name),
-  )();
+  /// Notification time and notification mode of the whole app, see
+  /// `NotificationTimeSettings`.
+  TextColumn get notificationTimeKind => textEnum<NotificationTimeKind>()
+      .withDefault(Constant(NotificationTimeKind.fixedTime.name))();
   IntColumn get fixedTime => integer()
       .map(const ClockTimeConverter())
       .withDefault(const Constant(12 * 60))();
@@ -30,9 +30,11 @@ class AppSettings extends Table {
   TextColumn get notificationMode => textEnum<NotificationMode>().withDefault(
     Constant(NotificationMode.perCard.name),
   )();
-  TextColumn get groupedAction => textEnum<GroupedReminderAction>().withDefault(
-    Constant(GroupedReminderAction.openApp.name),
-  )();
+  BoolColumn get mixGroups => boolean().withDefault(const Constant(false))();
+
+  /// Delay after which a swiped notification comes back, in minutes; `null`
+  /// when a swipe puts it off to the next day.
+  IntColumn get swipeReminderMinutes => integer().nullable()();
 
   /// Notification safeguards, see `NotificationGuards`.
   BoolColumn get smoothDueDates =>

@@ -6,18 +6,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/notifications/notification_providers.dart';
 import '../../application/notifications/notification_target.dart';
 import '../../application/onboarding/onboarding_providers.dart';
+import '../../application/preferences/interface_settings_providers.dart';
+import '../../application/whats_new/whats_new_providers.dart';
+import '../../domain/whats_new/release_notes.dart';
 import '../../features/cards/add_cards_button.dart';
-import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/groups_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/session/session_launcher.dart';
+import '../../features/whats_new/whats_new_sheet.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'alambic_tab_bar.dart';
 
 /// Root screen: three tabs and the "+" button that creates a card. A
 /// notification touched opens a session above it. Right after the
-/// onboarding, the group it created opens.
+/// onboarding, it opens on the Groups tab, which points out "New". After an
+/// update, a sheet tells what is new in the installed version.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -26,31 +30,40 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
-  int _selectedTab = 0;
+  late int _selectedTab = ref.read(newGroupTourProvider) ? 1 : 0;
   StreamSubscription<NotificationTarget>? _openedTargets;
 
   @override
   void initState() {
     super.initState();
     _openedTargets = ref.read(notificationTargetsProvider).listen(_open);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openFirstGroup());
-  }
-
-  void _openFirstGroup() {
-    final groupId = ref.read(firstGroupProvider.notifier).take();
-    if (groupId != null && mounted) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (context) => GroupDetailScreen(groupId: groupId),
-        ),
-      );
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showWhatsNew());
   }
 
   @override
   void dispose() {
     _openedTargets?.cancel();
     super.dispose();
+  }
+
+  Future<void> _showWhatsNew() async {
+    // Listened to while it loads: the launch details and the version come from
+    // the platform after the first frames, and an unlistened autoDispose
+    // provider would be disposed before them.
+    final pending = ref.listenManual(pendingReleaseNotesProvider, (_, _) {});
+    final ReleaseNotes? notes;
+    try {
+      notes = await ref.read(pendingReleaseNotesProvider.future);
+    } finally {
+      pending.close();
+    }
+    if (notes == null || !mounted) {
+      return;
+    }
+    await showWhatsNewSheet(context, notes);
+    await ref
+        .read(interfaceSettingsProvider.notifier)
+        .markWhatsNewSeen(notes.version);
   }
 
   void _open(NotificationTarget target) =>

@@ -9,11 +9,11 @@ import 'package:alambic/data/images/image_store.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/data/repositories/review_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/groups/after_last_step.dart';
-import 'package:alambic/domain/presets/built_in_preset_key.dart';
+import 'package:alambic/domain/review_schedules/built_in_review_schedule_key.dart';
 import 'package:alambic/domain/scheduling/card_schedule.dart';
 import 'package:alambic/domain/scheduling/review_scheduler.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
@@ -42,7 +42,7 @@ void main() {
     images = openTestImageStore();
     service = CardService(
       cards: cards,
-      presets: PresetRepository(database),
+      reviewSchedules: ReviewScheduleRepository(database),
       settings: NotificationSettingsRepository(database),
       images: images,
       scheduler: const ReviewScheduler(SchedulingCalendar()),
@@ -239,11 +239,12 @@ void main() {
     });
 
     test('a step of less than a day counts from the moment', () async {
-      final catalog = await PresetRepository(database).loadCatalog();
-      final intensive = catalog.presetsById.values.firstWhere(
-        (preset) => preset.builtInKey == BuiltInPresetKey.intensive,
+      final catalog = await ReviewScheduleRepository(database).loadCatalog();
+      final intensive = catalog.reviewSchedulesById.values.firstWhere(
+        (reviewSchedule) =>
+            reviewSchedule.builtInKey == BuiltInReviewScheduleKey.intensive,
       );
-      await GroupRepository(database).setPreset(groupId, intensive.id);
+      await GroupRepository(database).setReviewSchedule(groupId, intensive.id);
       final cardId = await introduced();
       await service.setStep(cardId, const StepIndexTarget(0));
       await expectSchedule(

@@ -1,0 +1,14 @@
+Australie;Canberra
+Fidji;Suva
+Îles Marshall;Delap-Uliga-Darrit
+Kiribati;Bairiki
+Micronésie;Palikir
+Nauru;Yaren
+Nouvelle-Zélande;Wellington
+Palaos;Melekeok
+Papouasie-Nouvelle-Guinée;Port Moresby
+Îles Salomon;Honiara
+Samoa;Apia
+Tonga;Nuku'alofa
+Tuvalu;Vaiaku
+Vanuatu;Port-Vila

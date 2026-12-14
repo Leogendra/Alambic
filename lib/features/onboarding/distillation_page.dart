@@ -5,22 +5,22 @@ import '../../l10n/generated/app_localizations.dart';
 import 'onboarding_page.dart';
 
 /// Second screen: the distillation, the waiting cards of a group let in a
-/// few at a time, shown with the sample group once its cards are read.
+/// few at a time, shown with the ready-to-use group once its cards are read.
 class DistillationPage extends StatelessWidget {
   const DistillationPage({
-    required this.sampleCardCount,
+    required this.readyGroupCardCount,
     required this.onNext,
     super.key,
   });
 
-  /// `null` while the cards of the sample group are being read.
-  final int? sampleCardCount;
+  /// `null` while the cards of the ready-to-use group are being read.
+  final int? readyGroupCardCount;
   final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final count = sampleCardCount;
+    final count = readyGroupCardCount;
     return OnboardingPage(
       step: 1,
       title: strings.onboardingDistillTitle,

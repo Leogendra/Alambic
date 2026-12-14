@@ -8,7 +8,7 @@ Last updated: 2026-11-28
 
 Everything you enter stays on your device, in the app's private storage:
 
-- Your groups, cards, presets, and review history.
+- Your groups, cards, review schedules, and review history.
 - The images you attach to cards. They are copied into the app's private storage.
 - Your settings.
 

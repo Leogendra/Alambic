@@ -15,6 +15,7 @@ Flashcard testCard({
   DateTime? dueAt,
   DateTime? lastReviewedAt,
   DateTime? notifiedAt,
+  DateTime? remindAt,
   int? queuePosition,
 }) => Flashcard(
   id: id,
@@ -29,5 +30,6 @@ Flashcard testCard({
   dueAt: dueAt,
   lastReviewedAt: lastReviewedAt,
   notifiedAt: notifiedAt,
+  remindAt: remindAt,
   queuePosition: queuePosition,
 );

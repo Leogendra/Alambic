@@ -16,10 +16,10 @@ class QueueService {
   final CardRepository _cards;
   final ScheduleChangeListener _scheduleChangeListener;
 
-  /// The card comes out next.
+  /// The card arrives next.
   Future<void> moveToHead(int cardId) => moveTo(cardId, 0);
 
-  /// The card comes out last.
+  /// The card arrives last.
   Future<void> moveToEnd(int cardId) => _move(cardId, (queue) => queue.length);
 
   /// The card takes [index] in the queue (0 for its head), the others

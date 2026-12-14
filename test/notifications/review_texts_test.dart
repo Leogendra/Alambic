@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/application/notifications/answer_confirmation.dart';
 import 'package:alambic/application/notifications/group_reminder.dart';
 import 'package:alambic/application/notifications/group_reminder_key.dart';
-import 'package:alambic/application/notifications/notification_digest.dart';
 import 'package:alambic/application/notifications/notification_target.dart';
 import 'package:alambic/application/notifications/review_notification_key.dart';
 import 'package:alambic/application/notifications/review_prompt.dart';
@@ -76,6 +75,20 @@ void main() {
     );
   });
 
+  test('the title is the asked face, or asks to expand an image alone', () {
+    String? title(
+      String face, {
+      bool isRevealed = false,
+      bool imageShown = true,
+    }) =>
+        texts.promptTitle(face, isRevealed: isRevealed, imageShown: imageShown);
+    expect(title('Peru'), 'Peru');
+    expect(title('Peru', isRevealed: true), 'Peru');
+    expect(title(''), 'Expand to see the image');
+    expect(title('', isRevealed: true), isNull, reason: 'the answer is shown');
+    expect(title('', imageShown: false), isNull, reason: 'the file is gone');
+  });
+
   test('the test notification asks the capital of Peru, of the sample '
       'group', () {
     expect(texts.testGroupName, 'Capitals');
@@ -116,7 +129,7 @@ void main() {
       texts.confirmation(
         confirmation(DateTime(2026, 11, 11, 12), outcome: ReviewOutcome.again),
       ),
-      'To review, next in 1\u00a0d',
+      'Missed, next in 1\u00a0d',
     );
     expect(
       texts.confirmation(
@@ -125,7 +138,7 @@ void main() {
           outcome: ReviewOutcome.again,
         ),
       ),
-      'To review, next in 10\u00a0min',
+      'Missed, next in 10\u00a0min',
     );
     expect(
       texts.confirmation(confirmation(DateTime(2026, 11, 10, 14, 35))),
@@ -141,7 +154,7 @@ void main() {
         dueAt: DateTime(2026, 11, 11, 0, 20),
         answeredAt: DateTime(2026, 11, 10, 23, 50),
       ),
-      'To review, next in 30\u00a0min',
+      'Missed, next in 30\u00a0min',
     );
   });
 
@@ -174,7 +187,7 @@ void main() {
     );
     expect(
       texts.verdict(verdict(isBonus: false, match: TypedAnswerMatch.wrong)),
-      'To review (Lima), next in 1\u00a0d',
+      'Missed (Lima), next in 1\u00a0d',
     );
     expect(
       texts.verdict(verdict(isBonus: true, match: TypedAnswerMatch.exact)),
@@ -189,15 +202,13 @@ void main() {
     );
     expect(
       french.verdict(verdict(isBonus: false, match: TypedAnswerMatch.wrong)),
-      'À\u00a0revoir (Lima), prochaine dans 1\u00a0j',
+      'Ratée (Lima), prochaine dans 1\u00a0j',
     );
     expect(
       french.groupReminderTitle(
         const GroupReminder(
           key: GroupReminderKey(4),
-          groupName: 'Capitals',
-          count: 5,
-          chain: false,
+          groups: [(name: 'Capitals', count: 5)],
           alert: true,
         ),
       ),
@@ -244,8 +255,12 @@ void main() {
     expect(NotificationPayload.target(test), isNull);
     expect(
       NotificationPayload.isTest(
-        NotificationPayload.encodeDigest(
-          const NotificationDigest(count: 2, groups: [], alert: true),
+        NotificationPayload.encodeGroup(
+          const GroupReminder(
+            key: GroupReminderKey.all(),
+            groups: [(name: 'Capitals', count: 2)],
+            alert: true,
+          ),
         ),
       ),
       isFalse,
@@ -256,9 +271,7 @@ void main() {
     final summary = NotificationPayload.encodeGroup(
       const GroupReminder(
         key: GroupReminderKey(5),
-        groupName: 'Spanish',
-        count: 5,
-        chain: true,
+        groups: [(name: 'Spanish', count: 5)],
         alert: true,
       ),
     );
@@ -276,6 +289,45 @@ void main() {
     );
     expect(NotificationPayload.decodePrompt(card), chained);
     expect(NotificationPayload.decodeGroup(card), isNull);
+  });
+
+  test('the payload of the reminder of every group carries no group', () {
+    final summary = NotificationPayload.encodeGroup(
+      const GroupReminder(
+        key: GroupReminderKey.all(),
+        groups: [(name: 'Capitals', count: 2), (name: 'Spanish', count: 3)],
+        alert: true,
+      ),
+    );
+    expect(
+      NotificationPayload.decodeGroup(summary),
+      const GroupReminderKey.all(),
+    );
+    expect(NotificationPayload.decodeGroupCount(summary), 5);
+    const chained = ReviewNotificationKey(
+      cardId: 7,
+      chain: GroupReminderKey.all(),
+    );
+    expect(
+      NotificationPayload.decodePrompt(
+        NotificationPayload.encode(
+          chained,
+          isPrompt: true,
+          askedSide: CardSide.front,
+        ),
+      ),
+      chained,
+    );
+  });
+
+  test('the notification gathering a busy moment, from an earlier version, '
+      'reads as the reminder of every group', () {
+    const digest = '{"digest": true, "count": 12}';
+    expect(
+      NotificationPayload.decodeGroup(digest),
+      const GroupReminderKey.all(),
+    );
+    expect(NotificationPayload.decodeGroupCount(digest), 12);
   });
 
   group('a touched notification opens a session on', () {
@@ -310,9 +362,7 @@ void main() {
         NotificationPayload.encodeGroup(
           const GroupReminder(
             key: GroupReminderKey(4),
-            groupName: 'Capitals',
-            count: 5,
-            chain: false,
+            groups: [(name: 'Capitals', count: 5)],
             alert: true,
           ),
         ),
@@ -321,13 +371,28 @@ void main() {
       expect(target.groupId, 4);
     });
 
-    test('every due card, for the digest or an answered card', () {
+    test('its card then every due card, chained in the reminder of every '
+        'group', () {
+      final target = targetOf(
+        const ReviewNotificationKey(cardId: 7, chain: GroupReminderKey.all()),
+      )!;
+      expect(target.cardId, 7);
+      expect(target.groupId, isNull);
+    });
+
+    test('every due card, for the reminder of every group or an answered '
+        'card', () {
       for (final target in [
         NotificationPayload.target(
-          NotificationPayload.encodeDigest(
-            const NotificationDigest(count: 12, groups: [], alert: true),
+          NotificationPayload.encodeGroup(
+            const GroupReminder(
+              key: GroupReminderKey.all(),
+              groups: [(name: 'Capitals', count: 12)],
+              alert: true,
+            ),
           ),
         ),
+        NotificationPayload.target('{"digest": true, "count": 12}'),
         targetOf(key, isPrompt: false),
       ]) {
         expect(target!.cardId, isNull);
@@ -344,9 +409,7 @@ void main() {
   test('a grouped reminder tells its count and the cards left', () {
     const reminder = GroupReminder(
       key: GroupReminderKey(4),
-      groupName: 'Capitals',
-      count: 5,
-      chain: false,
+      groups: [(name: 'Capitals', count: 5)],
       alert: true,
     );
     expect(texts.groupReminderTitle(reminder), 'Capitals: 5 cards to review');
@@ -364,13 +427,14 @@ void main() {
     );
   });
 
-  test('a digest tells the cards of each group', () {
-    final digest = NotificationDigest.of(
+  test('the reminder of every group tells the cards of each group', () {
+    final reminder = GroupReminder.of(
+      const GroupReminderKey.all(),
       [1, 2, 1, 2, 2],
       {1: 'Capitals', 2: 'Spanish'},
       alert: true,
     );
-    expect(texts.digestTitle(digest), '5 cards to review');
-    expect(texts.digestDetail(digest), 'Capitals (2), Spanish (3)');
+    expect(texts.groupReminderTitle(reminder), '5 cards to review');
+    expect(texts.groupReminderDetail(reminder), 'Capitals (2), Spanish (3)');
   });
 }

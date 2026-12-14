@@ -13,6 +13,7 @@
   "commonDelete": "Delete",
   "commonNew": "New",
   "commonClose": "Close",
+  "commonClear": "Clear",
   "commonOk": "OK",
   "intervalMinutes": "{amount}\u00a0min",
   "@intervalMinutes": {
@@ -69,7 +70,7 @@
   "unitMonths": "months",
   "unitYears": "years",
   "settingsTitle": "Settings",
-  "settingsPresets": "Presets",
+  "settingsReviewSchedules": "Review schedules",
   "settingsNotifications": "Notifications",
   "guardsSmoothDueDates": "Smooth due dates",
   "guardsSmoothDueDatesHint": "From 15 days, a review may move by 1 to 3 days to a less busy day",
@@ -82,39 +83,39 @@
   "guardsAutoGroup": "Auto grouping",
   "guardsAutoGroupHint": "A single notification above the threshold",
   "guardsAutoGroupThreshold": "Threshold per moment",
-  "presetsTitle": "Presets",
-  "presetsNew": "New preset",
-  "presetEdit": "Edit",
-  "presetMakeDefault": "Make default",
-  "presetActions": "Actions for {name}",
-  "@presetActions": {
+  "reviewSchedulesTitle": "Review schedules",
+  "reviewSchedulesNew": "New schedule",
+  "reviewScheduleEdit": "Edit",
+  "reviewScheduleMakeDefault": "Make default",
+  "reviewScheduleActions": "Actions for {name}",
+  "@reviewScheduleActions": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "presetFailureSummary": "On failure: {behavior}",
-  "@presetFailureSummary": {
+  "reviewScheduleFailureSummary": "When missed: {behavior}",
+  "@reviewScheduleFailureSummary": {
     "placeholders": {
       "behavior": {
         "type": "String"
       }
     }
   },
-  "presetFailureStepBackShort": "one step back",
-  "presetFailureRestartShort": "back to start",
-  "presetFailureStayShort": "stays on the same step",
-  "presetDeleteConfirmTitle": "Delete \"{name}\"?",
-  "@presetDeleteConfirmTitle": {
+  "reviewScheduleFailureStepBackShort": "one step back",
+  "reviewScheduleFailureRestartShort": "back to start",
+  "reviewScheduleFailureStayShort": "stays on the same step",
+  "reviewScheduleDeleteConfirmTitle": "Delete \"{name}\"?",
+  "@reviewScheduleDeleteConfirmTitle": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "presetDeleteConfirmBody": "{count, plural, =0{No group uses it.} =1{One group uses it: it will move to the default preset, {defaultName}, keeping its steps and due dates.} other{{count} groups use it: they will move to the default preset, {defaultName}, keeping their steps and due dates.}}",
-  "@presetDeleteConfirmBody": {
+  "reviewScheduleDeleteConfirmBody": "{count, plural, =0{No group uses it.} =1{One group uses it: it will move to the default schedule, {defaultName}, keeping its steps and due dates.} other{{count} groups use it: they will move to the default schedule, {defaultName}, keeping their steps and due dates.}}",
+  "@reviewScheduleDeleteConfirmBody": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -124,9 +125,9 @@
       }
     }
   },
-  "presetGlobalBadge": "Default",
-  "scheduleRangeValue": "{start} to {end}",
-  "@scheduleRangeValue": {
+  "reviewScheduleGlobalBadge": "Default",
+  "notificationTimeRangeValue": "{start} to {end}",
+  "@notificationTimeRangeValue": {
     "placeholders": {
       "start": {
         "type": "String"
@@ -136,47 +137,47 @@
       }
     }
   },
-  "presetNewName": "New preset",
-  "presetCopyName": "{name} (copy)",
-  "@presetCopyName": {
+  "reviewScheduleNewName": "New schedule",
+  "reviewScheduleCopyName": "{name} (copy)",
+  "@reviewScheduleCopyName": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "presetDuplicate": "Duplicate",
-  "presetDuplicated": "Copy created: {name}",
-  "@presetDuplicated": {
+  "reviewScheduleDuplicate": "Duplicate",
+  "reviewScheduleDuplicated": "Copy created: {name}",
+  "@reviewScheduleDuplicated": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "presetEditorName": "Name",
-  "presetEditorSteps": "Steps",
-  "presetEditorAddStep": "Step",
-  "presetEditorRemoveStep": "Remove this step",
-  "presetEditorNameRequired": "Give the preset a name.",
-  "presetEditorOnFailure": "On failure",
-  "presetFailureStepBack": "One step back",
-  "presetFailureRestart": "Back to start",
-  "presetFailureStay": "Same step",
-  "presetFailureStepBackEffect": "A missed card goes back to the previous step.",
-  "presetFailureRestartEffect": "A missed card goes back to the first step.",
-  "presetFailureStayEffect": "A missed card comes back after the same interval.",
-  "scheduleTitle": "Schedule",
-  "scheduleHint": "One schedule for every group. Reminders already set at the old time move to the new one.",
-  "scheduleFixed": "Fixed time",
-  "scheduleRange": "Range",
-  "scheduleFixedTime": "Time",
-  "scheduleRangeStart": "Start",
-  "scheduleRangeEnd": "End",
-  "scheduleRangeHint": "The notifications of the day are spread over the range.",
-  "scheduleRangeUnordered": "The end of the range cannot come before its start.",
-  "scheduleQuietFixed": "{time} falls in Do not disturb: reminders arrive at {end}.",
-  "@scheduleQuietFixed": {
+  "reviewScheduleEditorName": "Name",
+  "reviewScheduleEditorSteps": "Steps",
+  "reviewScheduleEditorAddStep": "Step",
+  "reviewScheduleEditorRemoveStep": "Remove this step",
+  "reviewScheduleEditorNameRequired": "Give the schedule a name.",
+  "reviewScheduleEditorOnFailure": "When missed",
+  "reviewScheduleFailureStepBack": "One step back",
+  "reviewScheduleFailureRestart": "Back to start",
+  "reviewScheduleFailureStay": "Same step",
+  "reviewScheduleFailureStepBackEffect": "A missed card goes back to the previous step.",
+  "reviewScheduleFailureRestartEffect": "A missed card goes back to the first step.",
+  "reviewScheduleFailureStayEffect": "A missed card comes back after the same interval.",
+  "notificationTimeTitle": "Notification time",
+  "notificationTimeHint": "One notification time for every group. Notifications already set at the old time move to the new one.",
+  "notificationTimeFixed": "Fixed time",
+  "notificationTimeRange": "Range",
+  "notificationTimeFixedTime": "Time",
+  "notificationTimeRangeStart": "Start",
+  "notificationTimeRangeEnd": "End",
+  "notificationTimeRangeHint": "The notifications of the day are spread over the range.",
+  "notificationTimeRangeUnordered": "The end of the range cannot come before its start.",
+  "notificationTimeQuietFixed": "{time} falls in Do not disturb: notifications arrive at {end}.",
+  "@notificationTimeQuietFixed": {
     "placeholders": {
       "time": {
         "type": "String"
@@ -186,8 +187,8 @@
       }
     }
   },
-  "scheduleQuietRange": "Part of this range falls in Do not disturb: those reminders arrive at {end}.",
-  "@scheduleQuietRange": {
+  "notificationTimeQuietRange": "Part of this range falls in Do not disturb: those notifications arrive at {end}.",
+  "@notificationTimeQuietRange": {
     "placeholders": {
       "end": {
         "type": "String"
@@ -195,16 +196,16 @@
     }
   },
   "notificationModePerCard": "One per card",
-  "notificationModeGrouped": "Grouped reminder",
+  "notificationModeGrouped": "Grouped notification",
   "notificationModePerCardHint": "Each due card arrives on its own, with Again / Reveal / Correct.",
-  "notificationModeGroupedHint": "A single notification per group, for example \"Capitals: 5 to review\".",
-  "notificationModeGroupedTap": "When the reminder is tapped",
-  "notificationModeOpenApp": "Open the app",
-  "notificationModeChain": "Chain",
+  "notificationModeGroupedHint": "One notification per group, to chain its cards in a single notification.",
+  "notificationMixGroups": "Mix the groups",
+  "notificationMixGroupsHint": "Cards of every group arrive together in a random order",
   "notificationModeTitle": "Notification mode",
-  "presetEditorStepDialogTitle": "New step",
-  "presetEditorStepAmount": "Duration",
-  "presetEditorStepUnit": "Unit",  "presetPickerTitle": "Choose a preset",
+  "reviewScheduleEditorStepDialogTitle": "New step",
+  "reviewScheduleEditorStepAmount": "Duration",
+  "reviewScheduleEditorStepUnit": "Unit",
+  "reviewSchedulePickerTitle": "Choose a schedule",
   "cardEditorNewTitle": "New card",
   "cardEditorEditTitle": "Edit card",
   "cardEditorCreate": "Create",
@@ -214,10 +215,11 @@
   "cardBackHint": "Answer",
   "cardGroup": "Group",
   "cardGroupNone": "Choose",
-  "cardPreset": "Reminder schedule",
+  "cardReviewSchedule": "Review schedule",
   "cardIncomplete": "The front and the back each need a text or an image.",
   "cardGroupMissing": "Choose a group for this card.",
   "groupPickerTitle": "Put in a group",
+  "groupsNewTour": "Tap New to create your first group: an empty one, or a ready-to-use one.",
   "groupsTitle": "Groups",
   "groupsSearchHint": "Search the cards",
   "groupsNoResult": "No card found",
@@ -241,7 +243,39 @@
   "groupNameLabel": "Name",
   "newGroupEmpty": "Empty group",
   "newGroupEmptyHint": "Name it, then add your cards.",
-  "newGroupFromExample": "From an example",
+  "newGroupReady": "Ready-to-use group",
+  "newGroupReadyHint": "Browse by theme",
+  "newGroupImport": "Import a group",
+  "newGroupImportHint": "From a .zip file",
+  "groupImportNameTakenTitle": "Name already used",
+  "groupFileNotAGroup": "This file is not an Alambic group.",
+  "groupFileIncompatibleVersion": "This group comes from a version of Alambic this one cannot read.",
+  "groupFileCorrupted": "This group file is damaged or incomplete.",
+  "groupFileTooLarge": "This file is too large to import.",
+  "groupFileFailed": "The operation failed. Nothing was added.",
+  "readyGroupsTitle": "Ready-to-use groups",
+  "readyGroupsLanguage": "Cards in",
+  "@readyGroupsLanguage": {
+    "description": "Title of the choice of the language of the cards of the ready-to-use groups, followed by the language (\"Cards in English\")."
+  },
+  "readyGroupsLanguageOf": "Cards in {language}",
+  "@readyGroupsLanguageOf": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "readyGroupsCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@readyGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyGroupSheetFirstCards": "First cards",
+  "readyGroupSheetCreate": "Create the group",
   "groupOngoingSection": "In progress · {count}",
   "@groupOngoingSection": {
     "placeholders": {
@@ -272,7 +306,7 @@
   "groupReorderDone": "Done",
   "groupShuffleQueue": "Shuffle the queue",
   "groupShuffleConfirmTitle": "Shuffle the queue?",
-  "groupShuffleConfirmBody": "The waiting cards come out in a new order, drawn at random. The current order is lost.",
+  "groupShuffleConfirmBody": "The waiting cards arrive in a new order, drawn at random. The current order is lost.",
   "groupShuffleConfirm": "Shuffle",
   "groupEmpty": "No card yet. Add some with the + button or with bulk add.",
   "groupSettingsTitle": "Group settings",
@@ -316,7 +350,12 @@
     }
   },
   "groupSettingsTooltip": "Group settings",
-  "cardImageOnly": "Image",
+  "groupExport": "Export the group",
+  "groupExportHint": "A .zip file with its cards and their images",
+  "groupExported": "Group exported",
+  "groupExportShare": "Share the group",
+  "groupExportShareHint": "Send the file with another app",
+  "groupExportFailed": "The operation failed.",
   "cardAddImage": "Image",
   "cardRemoveImage": "Remove the image",
   "cardStatusPending": "waiting",
@@ -409,7 +448,6 @@
   "reviewCorrect": "Correct",
   "reviewAgain": "Again",
   "sessionQuit": "Quit the session",
-  "sessionShowAnswer": "Show the answer",
   "sessionReveal": "Reveal",
   "sessionNext": "Next",
   "sessionSubmitAnswer": "Check the answer",
@@ -438,7 +476,7 @@
     }
   },
   "sessionCorrectLabel": "correct",
-  "sessionAgainLabel": "again",
+  "sessionAgainLabel": "missed",
   "sessionBackHome": "Back to Home",
   "sessionReviewMissed": "{count, plural, =1{Review the missed card now} other{Review the {count} missed cards now}}",
   "@sessionReviewMissed": {
@@ -495,7 +533,7 @@
       }
     }
   },
-  "cardSheetArrivesAround": "Comes out around {date}",
+  "cardSheetArrivesAround": "Arrives around {date}",
   "@cardSheetArrivesAround": {
     "placeholders": {
       "date": {
@@ -503,13 +541,13 @@
       }
     }
   },
-  "cardSheetArrivesFar": "Comes out in more than 2 years",
-  "cardSheetQueuePaused": "The distillation is paused: nothing comes out.",
-  "cardSheetNotDistilling": "The group does not distill: nothing comes out.",
+  "cardSheetArrivesFar": "Arrives in more than 2 years",
+  "cardSheetQueuePaused": "The distillation is paused: nothing arrives.",
+  "cardSheetNotDistilling": "The group does not distill: nothing arrives.",
   "cardSheetToHead": "To the head",
   "cardSheetToEnd": "To the end",
   "cardSheetLastCorrect": "Last correct",
-  "cardSheetLastAgain": "Last again",
+  "cardSheetLastAgain": "Last missed",
   "cardSheetNever": "never",
   "agoToday": "today",
   "stepSheetTitle": "Change the step",
@@ -523,7 +561,7 @@
     }
   },
   "stepSheetPendingConfirmTitle": "Put the card back in the queue?",
-  "stepSheetPendingConfirmBody": "The card goes back to the end of the queue of its group until the distillation brings it out. The history is kept.",
+  "stepSheetPendingConfirmBody": "The card goes back to the end of the queue of its group until the distillation lets it arrive. The history is kept.",
   "stepSheetPendingConfirm": "Put back",
   "homeTitle": "Coming up",
   "homeToday": "Today",
@@ -562,15 +600,15 @@
       }
     }
   },
-  "homeLearned": "{count, plural, =1{card learned} other{cards learned}}",
-  "@homeLearned": {
+  "homeSeen": "{count, plural, =1{card seen} other{cards seen}}",
+  "@homeSeen": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "homeLearnedCaption": "Every card notified so far",
+  "homeSeenCaption": "Every card notified so far",
   "homeArrivals": "{group}: {count, plural, =1{1 new card} other{{count} new cards}}",
   "@homeArrivals": {
     "placeholders": {
@@ -594,6 +632,9 @@
   "pauseResume": "Resume",
   "pauseGlobal": "Global pause",
   "pauseGlobalHint": "Stops notifications and distillations, due dates wait for you",
+  "swipeReminderTitle": "Remind after a swipe",
+  "swipeReminderHint": "A swiped notification comes back after this delay.",
+  "swipeReminderOff": "Off",
   "pauseAllConfirmTitle": "Pause everything?",
   "pauseAllConfirmBody": "No notifications and no new cards until you resume. Due dates move forward one day for each day of pause, so nothing piles up. You can still review in the app.",
   "pauseAllConfirm": "Pause",
@@ -634,7 +675,7 @@
       }
     }
   },
-  "typedAnswerRefused": "\"{typed}\" refused",
+  "typedAnswerRefused": "\"{typed}\" not accepted",
   "@typedAnswerRefused": {
     "placeholders": {
       "typed": {
@@ -673,8 +714,8 @@
       }
     }
   },
-  "notificationDigestTitle": "{count, plural, =1{1 card to review} other{{count} cards to review}}",
-  "@notificationDigestTitle": {
+  "notificationAllGroupsTitle": "{count, plural, =1{1 card to review} other{{count} cards to review}}",
+  "@notificationAllGroupsTitle": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -685,9 +726,10 @@
   "notificationOpenApp": "Open the app",
   "notificationReveal": "Reveal",
   "notificationHide": "Hide",
+  "notificationExpandImage": "Expand to see the image",
   "notificationCorrect": "Correct",
-  "notificationToReview": "To review",
-  "notificationRefused": "To review ({answer})",
+  "notificationToReview": "Missed",
+  "notificationRefused": "Missed ({answer})",
   "@notificationRefused": {
     "placeholders": {
       "answer": {
@@ -714,17 +756,17 @@
       }
     }
   },
-  "settingsExactAlarms": "Reminders on the dot",
-  "settingsExactAlarmsOn": "Reminders arrive on the minute.",
-  "settingsExactAlarmsOff": "Reminders may arrive a few minutes late. Allow exact alarms so that they arrive on time.",
+  "settingsExactAlarms": "Notifications on time",
+  "settingsExactAlarmsOn": "Notifications arrive on the minute.",
+  "settingsExactAlarmsOff": "Notifications may arrive a few minutes late. Allow exact alarms so that they arrive on time.",
   "settingsPermissionAllow": "Allow",
   "settingsNotificationsPermission": "Notifications",
-  "settingsNotificationsPermissionOff": "Allow notifications to receive your reminders.",
-  "settingsNotificationsPermissionOn": "Reminders show up in the notifications.",
+  "settingsNotificationsPermissionOff": "Allow notifications to receive your reviews.",
+  "settingsNotificationsPermissionOn": "Reviews show up in the notifications.",
   "settingsTestNotificationHint": "Shows a sample card notification. Answering it records nothing.",
   "distillTitle": "Distill",
   "distillAdjustTitle": "Adjust the distillation",
-  "distillIntro": "Cards arrive every day at the reminder time ({time}).",
+  "distillIntro": "Cards arrive every day at the notification time ({time}).",
   "@distillIntro": {
     "placeholders": {
       "time": {
@@ -762,8 +804,8 @@
   "groupDistillationSection": "Distillation",
   "groupDistillationNone": "Distill to receive the cards a few at a time.",
   "distillPause": "Pause",
-  "distillPauseHint": "No new card comes out, only reminders go on.",
-  "distillPausedHint": "Paused since {date}: no new card comes out, reminders go on.",
+  "distillPauseHint": "No new card arrives, only reviews go on.",
+  "distillPausedHint": "Paused since {date}: no new card arrives, reviews go on.",
   "@distillPausedHint": {
     "placeholders": {
       "date": {
@@ -795,7 +837,7 @@
   "backupImport": "Import data",
   "backupImportHint": "Replaces all the current data with the data of a .zip file",
   "backupImportConfirmTitle": "Replace all the data?",
-  "backupImportConfirmBody": "This file holds {cards, plural, =1{1 card} other{{cards} cards}} in {groups, plural, =1{1 group} other{{groups} groups}}. All the current data (cards, history, presets, settings) will be replaced, with no way back.",
+  "backupImportConfirmBody": "This file holds {cards, plural, =1{1 card} other{{cards} cards}} in {groups, plural, =1{1 group} other{{groups} groups}}. All the current data (cards, history, review schedules, settings) will be replaced, with no way back.",
   "@backupImportConfirmBody": {
     "placeholders": {
       "cards": {
@@ -813,12 +855,12 @@
   "backupCorrupted": "This backup is damaged or incomplete.",
   "backupFailed": "The operation failed. Your data was not changed.",
   "onboardingWelcomeTitle": "Learn little by little, keep it for good.",
-  "onboardingWelcomeBody": "Alambic reminds you of each card at the right moment.",
-  "onboardingRemindersTitle": "One card, multiple reminders",
+  "onboardingWelcomeBody": "Alambic brings back each card at the right moment.",
+  "onboardingRemindersTitle": "One card, multiple reviews",
   "onboardingRemindersStart": "Start",
-  "onboardingRemindersHint": "Each correct answer spaces out the next reminder.",
+  "onboardingRemindersHint": "Each correct answer spaces out the next review.",
   "onboardingDistillTitle": "Distill what you learn, one drop at a time.",
-  "onboardingDistillBody": "Add as many cards as you like: they wait in their group. Distilling lets a few in at a time, so reviews never pile up.",
+  "onboardingDistillBody": "Add as many cards as you like: they wait in their group. Distilling lets a few arrive at a time, so reviews never pile up.",
   "onboardingDistillHeader": "{count, plural, =1{1 card, one a day} other{{count} cards, one a day}}",
   "@onboardingDistillHeader": {
     "placeholders": {
@@ -834,25 +876,14 @@
   "onboardingNotificationQuestion": "What is the capital of Peru?",
   "onboardingNotificationAnswer": "Lima",
   "onboardingAllowNotifications": "Allow notifications",
-  "onboardingTime": "Reminder time",
+  "onboardingTime": "Notification time",
   "onboardingTimeHint": "Your cards arrive at this time. Change it in Settings.",
   "testNotification": "Test notification",
   "onboardingTestNotificationHint": "Click on this button to receive a test notification.",
   "onboardingNext": "Next",
-  "onboardingSampleTitle": "A group to get started",
-  "onboardingSampleBody": "{count} capitals are waiting. Distill the group and the first one arrives today.",
-  "@onboardingSampleBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "onboardingSampleFirstCard": "First card",
-  "onboardingGetStarted": "Open the group",
   "onboardingSkip": "Skip",
-  "presetNameStandard": "Standard",
-  "presetNameIntensive": "Intensive",
+  "reviewScheduleNameStandard": "Standard",
+  "reviewScheduleNameIntensive": "Intensive",
   "settingsDisplay": "Display",
   "settingsLanguage": "Language",
   "settingsTheme": "Theme",
@@ -867,20 +898,32 @@
       }
     }
   },
+  "settingsWhatsNew": "What's new",
+  "whatsNewTitle": "What's new in {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewDismiss": "Got it",
   "settingsDevelopmentSection": "Development",
   "settingsReplayOnboarding": "Replay the onboarding",
+  "settingsReplayWhatsNew": "Replay what's new",
+  "settingsReplayWhatsNewHint": "Shown at the next launch",
   "languageSystem": "Phone language",
   "languageFrench": "Français",
   "languageEnglish": "English",
-  "languageName": "English",
-  "@languageName": {
-    "description": "The name of the language of this file, written in this language."
-  },
-  "sampleGroupCapitals": "Capitals",
-  "@sampleGroupCapitals": {
-    "description": "Name of the sample group of the capitals of the world."
+  "testNotificationGroup": "Capitals",
+  "@testNotificationGroup": {
+    "description": "Group shown in the header of the test notification, whose card asks a capital."
   },
   "themeSystem": "Same as the phone",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "settingsAmoledBlack": "AMOLED black",
+  "@settingsAmoledBlack": {
+    "description": "Switch that turns the background of the dark theme pure black, for OLED screens."
+  }
 }

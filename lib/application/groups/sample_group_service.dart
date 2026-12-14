@@ -1,11 +1,14 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../../data/group_file/group_file.dart';
+import '../../data/group_file/group_file_archive.dart';
 import '../../data/samples/sample_edition.dart';
 import '../../data/samples/sample_part.dart';
 import '../../data/samples/sample_theme.dart';
-import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../domain/cards/bulk/bulk_card_parser.dart';
 import '../../domain/text/folded_text.dart';
-import '../cards/card_draft.dart';
-import '../cards/card_service.dart';
+import 'group_file_service.dart';
 import 'group_service.dart';
 
 /// Creates the groups of example cards shipped with the app, from "New" in
@@ -13,45 +16,74 @@ import 'group_service.dart';
 class SampleGroupService {
   const SampleGroupService({
     required this._groups,
-    required this._cards,
+    required this._groupFiles,
+    required this._archive,
     required this._loadPart,
   });
 
   final GroupService _groups;
-  final CardService _cards;
+  final GroupFileService _groupFiles;
+  final GroupFileArchive _archive;
 
-  /// The text of the cards of a part of a theme in a language, one
-  /// `front;back` line per card.
-  final Future<String> Function(
+  /// The bytes of the file of a part of a theme in a language.
+  final Future<Uint8List> Function(
     SampleTheme theme,
     SamplePart part,
     String languageCode,
   )
   _loadPart;
 
-  /// The cards of [edition], in their queue order: the cards of each of its
-  /// parts, a card written in two parts kept once, sorted by their front when
-  /// its theme is alphabetical.
-  Future<List<BulkCardDraft>> cards(SampleEdition edition) async {
+  /// The group of [edition], named in its language, with its cards in their
+  /// queue order: the cards of each of its parts, a card written in two parts
+  /// kept once, sorted by their text when its theme is alphabetical.
+  Future<GroupFile> load(SampleEdition edition) async {
     final theme = edition.theme;
-    final texts = await Future.wait([
+    final files = await Future.wait([
       for (final part in theme.partsOf(edition.variant))
-        _loadPart(theme, part, edition.languageCode),
+        _loadPart(theme, part, edition.languageCode).then(
+          (bytes) => _read(theme, bytes),
+        ),
     ]);
-    final seen = <(String, String)>{};
-    final drafts = [
-      for (final text in texts)
-        for (final draft in BulkCardParser.parse(
-          text,
-          BulkCardParser.defaultSeparator,
-        ).drafts)
-          if (seen.add((draft.front, draft.back))) draft,
+    final seen = <(String?, String?, String?, String?)>{};
+    final cards = [
+      for (final file in files)
+        for (final card in file.cards)
+          if (seen.add((
+            card.frontText,
+            card.frontImage,
+            card.backText,
+            card.backImage,
+          )))
+            card,
     ];
     if (theme.isAlphabetical) {
-      drafts.sort((a, b) => FoldedText.compare(a.front, b.front));
+      cards.sort((a, b) => FoldedText.compare(_sortKey(a), _sortKey(b)));
     }
-    return drafts;
+    return GroupFile(
+      name: edition.groupName,
+      cards: cards,
+      images: {for (final file in files) ...file.images},
+    );
   }
+
+  GroupFile _read(SampleTheme theme, Uint8List bytes) => switch (theme.format) {
+    SampleFormat.text => _readText(utf8.decode(bytes)),
+    SampleFormat.groupFile => _archive.decode(bytes),
+  };
+
+  GroupFile _readText(String text) => GroupFile(
+    name: '',
+    cards: [
+      for (final draft in BulkCardParser.parse(
+        text,
+        BulkCardParser.defaultSeparator,
+      ).drafts)
+        GroupFileCard(frontText: draft.front, backText: draft.back),
+    ],
+  );
+
+  /// The front of a card, or its back when the front is an image alone.
+  String _sortKey(GroupFileCard card) => card.frontText ?? card.backText ?? '';
 
   /// Creates the group [name] with the cards of [edition], pending in their
   /// order; it follows the global preset, without the back nor a
@@ -66,16 +98,6 @@ class SampleGroupService {
     if (existingId != null) {
       return existingId;
     }
-    final drafts = await cards(edition);
-    final groupId = await _groups.create(name);
-    await _cards.createAll([
-      for (final draft in drafts)
-        CardDraft(
-          frontText: draft.front,
-          backText: draft.back,
-          groupId: groupId,
-        ),
-    ]);
-    return groupId;
+    return _groupFiles.import(await load(edition), name: name);
   }
 }

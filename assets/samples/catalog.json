@@ -98,6 +98,15 @@
       "names": { "en": "Capitals", "fr": "Capitales" }
     },
     {
+      "id": "flags",
+      "category": "geography",
+      "split": "continents",
+      "format": "group_file",
+      "order": "alphabetical",
+      "languages": ["en", "fr"],
+      "names": { "en": "Flags", "fr": "Drapeaux" }
+    },
+    {
       "id": "french_regions",
       "category": "geography",
       "split": null,

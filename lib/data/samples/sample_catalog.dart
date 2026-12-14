@@ -53,6 +53,11 @@ class SampleCatalog {
           split: theme['split'] == null
               ? null
               : _byId<SampleSplit>(splits, (split) => split.id, theme['split']),
+          format: switch (theme['format']) {
+            null || 'text' => SampleFormat.text,
+            'group_file' => SampleFormat.groupFile,
+            final format => throw FormatException('Unknown format "$format"'),
+          },
           isAlphabetical: switch (theme['order']) {
             'alphabetical' => true,
             'file' => false,

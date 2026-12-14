@@ -47,6 +47,8 @@ flutter:
     - assets/samples/catalog.json
     - assets/samples/capitals/en/
     - assets/samples/capitals/fr/
+    - assets/samples/flags/en/
+    - assets/samples/flags/fr/
     - assets/samples/french_regions/fr/
     - assets/samples/french_departments/fr/
     - assets/samples/french_prefectures/fr/

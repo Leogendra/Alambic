@@ -225,7 +225,7 @@ void main() {
       expect(onTemplates('English'), findsOneWidget);
       expect(onTemplates('Capitals'), findsOneWidget);
       expect(onTemplates('GEOGRAPHY'), findsOneWidget);
-      expect(onTemplates('World or by continent'), findsOneWidget);
+      expect(onTemplates('World or by continent'), findsNWidgets(2));
       await captureShot(
         tester,
         find.byType(SampleGroupsScreen),
@@ -244,8 +244,8 @@ void main() {
         tester.getTopLeft(inSheet('English')).dy,
         lessThan(tester.getTopLeft(inSheet('Français')).dy),
       );
-      expect(inSheet('10 templates'), findsOneWidget);
-      expect(inSheet('14 templates'), findsOneWidget);
+      expect(inSheet('11 templates'), findsOneWidget);
+      expect(inSheet('15 templates'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(BottomSheet),

@@ -66,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     // Read from the first screen, so that the next ones show them at once.
-    final sampleCards = ref.watch(sampleCardsProvider(_edition)).value;
+    final sampleCards = ref.watch(sampleGroupProvider(_edition)).value;
     return PopScope(
       // The system back goes to the previous screen, and leaves the app from
       // the first one.
@@ -89,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: switch (_page) {
                   0 => WelcomePage(onNext: _next),
                   1 => DistillationPage(
-                    sampleCardCount: sampleCards?.length,
+                    sampleCardCount: sampleCards?.cards.length,
                     onNext: _next,
                   ),
                   _ => PermissionsPage(

@@ -19,9 +19,9 @@ The catalog is described by one file, `assets/samples/catalog.json`, read once b
 - `languages`: each language of the cards, named in itself ("Français");
 - `categories`: the headings of the themes, named in each language;
 - `splits`: the ways to split a theme, shared by the themes split so, each with the title of the choice ("Continent"), the line under its themes ("World or by continent"), its whole and its parts, named in each language;
-- `themes`: each theme, in the order of the page, with its category, its split or `null`, its order (`alphabetical` or `file`), its languages and its name in each.
+- `themes`: each theme, in the order of the page, with its category, its split or `null`, its format (`text`, the default, or `group_file`), its order (`alphabetical` or `file`), its languages and its name in each.
 
-A theme refers to its category and its split by their id. A theme that is not split is a single file, `all.txt`, offered without a choice of variant, and its group is named after the theme alone.
+A theme refers to its category and its split by their id. A theme that is not split is a single file, `all`, offered without a choice of variant, and its group is named after the theme alone.
 
 The capitals come in six variants: the world, then the five continents as the regions of the United Nations geoscheme (M49) draw them: Africa, America, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. Cyprus is the one exception: it is placed in Europe, where the geoscheme puts it in Asia. The countries are the 193 members of the United Nations, its two observer states and Kosovo: Vatican City and Kosovo in Europe, Palestine in Asia. The 196 countries split into 54 in Africa, 35 in America, 47 in Asia, 46 in Europe and 14 in Oceania.
 
@@ -32,6 +32,7 @@ Every theme is built from a public reference, not from memory, and each card is 
 | Category | Theme | Cards | Variants | Source |
 |---|---|---|---|---|
 | Geography | Capitals (country → capital) | 196 | the world, 5 continents | UN geoscheme and Journal officiel, above |
+| Geography | Flags (flag → country) | 196 | the world, 5 continents | same countries as the capitals, flags of `countries.json` |
 | Geography | French regional capitals (region → chef-lieu) | 18 | none | INSEE, official geographic code 2026 |
 | Geography | French departments (code → name) | 101 | all of France, 4 zones (overseas with the southeast) | INSEE, official geographic code 2026 |
 | Geography | French department prefectures (department → prefecture) | 101 | same as the French departments | INSEE, official geographic code 2026 (chef-lieu) |
@@ -58,9 +59,11 @@ Two cards go stale: the term of the current French president ("depuis 2017") and
 
 ### Files
 
-Each part of a theme is a text file per language, `assets/samples/<theme>/<language>/<part>.txt`, in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). The world has no file: it gathers every part of the theme, a card written in two parts (same front and same back) kept once; two cards that only share their front are both kept. Each country is therefore written once per language, and correcting a capital changes one line.
+Each part of a theme is a file per language, `assets/samples/<theme>/<language>/<part>.<extension>`, in the format of the theme. A `text` theme has `.txt` files in the format of the bulk add (`front;back`, one card per line), read by the bulk add's parser ([Feature 3](3-cards.md)). A `group_file` theme has `.zip` files in the format of the [group files](12-group-files.md), read by the same decoder as an import: it is the format of a theme whose cards hold images, such as the flags (an image on the front, the name of the country on the back). The world has no file: it gathers every part of the theme, a card written in two parts (same front and same back) kept once; two cards that only share their front are both kept. Each country is therefore written once per language, and correcting a capital changes one line.
 
-The cards of the capitals are sorted alphabetically by their front, whatever the case and the accents: "Égypte" comes among the E, between "Danemark" and "Espagne". The order of the lines in a file therefore does not matter. This order is the [queue](../lexicon.md#queue) of the group created. A theme can instead keep the order of its files, part after part, for cards that build on one another.
+The cards of the capitals are sorted alphabetically by their front, or by their back when the front is an image alone (the flags), whatever the case and the accents: "Égypte" comes among the E, between "Danemark" and "Espagne". The order of the lines in a file therefore does not matter. This order is the [queue](../lexicon.md#queue) of the group created. A theme can instead keep the order of its files, part after part, for cards that build on one another.
+
+The flags have no file for the world either, so a zip file holds one continent only: it is a valid group file that the user can also import by hand. The images of each flag keep the code of the country as their name, the same in every part, so that gathering the parts never makes two images collide. `assets/countrybuild/build_zips.py` builds them.
 
 A file is read without the asset cache, since it is only needed to show a group or to create it.
 
@@ -97,7 +100,10 @@ A sample group follows the global preset of the moment, its back is off and it d
 - [x] Every file of the catalog is read without a rejected line, each variant has as many cards in every language, and no card appears twice in a theme.
 - [x] A country across two continents is placed as in the United Nations geoscheme, except Cyprus, placed in Europe.
 - [x] The catalog file gives no id twice, names each language of the cards, writes every text of a theme in each of its languages, and has the folder of each theme and language declared in `pubspec.yaml`.
-- [x] A theme that is not split is read from `all.txt`, and its group is named after the theme alone.
+- [x] A theme that is not split is read from `all`, and its group is named after the theme alone.
+- [x] The flags gather the five continents: 196 cards with an image on the front and the country on the back, "Afghanistan" first, the same countries as the capitals.
+- [x] A group of flags is created with the image of each card.
+- [x] The preview of a card shows an icon in place of an image.
 
 ## Test strategy
 
@@ -111,9 +117,10 @@ A sample group follows the global preset of the moment, its back is off and it d
 
 - `assets/samples/catalog.json` — the catalog: languages, categories, splits and themes.
 - `assets/samples/` — the cards, one folder per theme and per language.
+- `assets/countrybuild/` — the script that builds the zip files of the flags.
 - `lib/data/samples/` — the catalog read from its file (`SampleCatalog`), its themes, splits, parts and editions, the name of a group, and the reading of the card files.
 - `lib/application/groups/sample_group_providers.dart` — the catalog, overridden at startup, and the cards of an edition.
-- `lib/application/groups/sample_group_service.dart` — the cards of an edition and the creation of its group.
+- `lib/application/groups/sample_group_service.dart` — the group of an edition, read from its files, and its creation through the group file import.
 - `lib/domain/text/folded_text.dart` — the order whatever the case and the accents, shared with the typed answer.
 - `lib/app/formatting/sample_group_labels.dart` — a text of the catalog in the language of the app, or else in that of the cards.
 - `lib/features/groups/new_group_dialog.dart` — "Empty group" or "Template".

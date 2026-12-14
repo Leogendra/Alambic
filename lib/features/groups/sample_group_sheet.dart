@@ -6,10 +6,10 @@ import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../application/groups/sample_group_providers.dart';
+import '../../data/group_file/group_file.dart';
 import '../../data/samples/sample_edition.dart';
 import '../../data/samples/sample_part.dart';
 import '../../data/samples/sample_theme.dart';
-import '../../domain/cards/bulk/bulk_card_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Bottom sheet to pick a sample group of [theme] with its cards in
@@ -43,7 +43,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
 
   /// The cards last read, shown while those of a new choice are read, so
   /// that the sheet keeps its height. `null` until the first are read.
-  List<BulkCardDraft>? _shownCards;
+  List<GroupFileCard>? _shownCards;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
       languageCode: widget.languageCode,
     );
     final cards = _shownCards =
-        ref.watch(sampleCardsProvider(edition)).value ?? _shownCards;
+        ref.watch(sampleGroupProvider(edition)).value?.cards ?? _shownCards;
     final split = widget.theme.split;
     return SafeArea(
       child: ListView(
@@ -123,7 +123,7 @@ class _Preview extends StatelessWidget {
   final String name;
 
   /// `null` while the first cards of the sheet are read.
-  final List<BulkCardDraft>? cards;
+  final List<GroupFileCard>? cards;
 
   static const int _shownCardCount = 3;
 
@@ -178,15 +178,17 @@ class _Preview extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(
-                          text: card.front,
+                        ..._face(
+                          card.frontText,
+                          card.frontImage,
+                          colors,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         TextSpan(
                           text: '  →  ',
                           style: TextStyle(color: colors.textSecondary),
                         ),
-                        TextSpan(text: card.back),
+                        ..._face(card.backText, card.backImage, colors),
                       ],
                     ),
                     maxLines: 1,
@@ -199,4 +201,24 @@ class _Preview extends StatelessWidget {
       ],
     );
   }
+
+  /// The text of a face, preceded by an icon when it holds an image.
+  static List<InlineSpan> _face(
+    String? text,
+    String? image,
+    AlambicColors colors, {
+    TextStyle? style,
+  }) => [
+    if (image != null)
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Icon(
+          Icons.image_outlined,
+          size: 18,
+          color: colors.textSecondary,
+        ),
+      ),
+    if (image != null && text != null) const TextSpan(text: ' '),
+    if (text != null) TextSpan(text: text, style: style),
+  ];
 }

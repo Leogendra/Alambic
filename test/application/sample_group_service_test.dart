@@ -1,8 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:alambic/application/groups/group_file_service.dart';
 import 'package:alambic/application/groups/sample_group_service.dart';
 import 'package:alambic/data/database/alambic_database.dart';
+import 'package:alambic/data/group_file/group_file.dart';
+import 'package:alambic/data/group_file/group_file_archive.dart';
+import 'package:alambic/data/images/image_downscaler.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
@@ -13,6 +19,7 @@ import 'package:alambic/data/samples/sample_theme.dart';
 import 'package:alambic/domain/cards/bulk/bulk_card_parser.dart';
 import 'package:alambic/domain/groups/asked_sides.dart';
 
+import '../support/fake_group_files.dart';
 import '../support/fixed_clock.dart';
 import '../support/sample_data.dart';
 import '../support/test_database.dart';
@@ -22,11 +29,39 @@ void main() {
   late AlambicDatabase database;
   late SampleGroupService samples;
 
-  Future<String> readPart(
+  Future<Uint8List> readPart(
     SampleTheme theme,
     SamplePart part,
     String languageCode,
-  ) => File(theme.assetFor(part, languageCode)).readAsString();
+  ) => File(theme.assetFor(part, languageCode)).readAsBytes();
+
+  Future<String> readText(
+    SampleTheme theme,
+    SamplePart part,
+    String languageCode,
+  ) async => utf8.decode(await readPart(theme, part, languageCode));
+
+  SampleGroupService sampleService(
+    SampleServices services,
+    Future<Uint8List> Function(SampleTheme, SamplePart, String) loadPart,
+  ) => SampleGroupService(
+    groups: services.groups,
+    groupFiles: GroupFileService(
+      groups: services.groups,
+      groupRepository: GroupRepository(services.database),
+      cardRepository: CardRepository(services.database),
+      cards: services.cards,
+      images: services.images,
+      archive: const GroupFileArchive(),
+      downscaler: const ImageDownscaler(),
+      files: FakeGroupFiles(),
+    ),
+    archive: const GroupFileArchive(),
+    loadPart: loadPart,
+  );
+
+  Future<List<GroupFileCard>> cards(SampleEdition edition) async =>
+      (await samples.load(edition)).cards;
 
   final capitalsTheme = testSampleCatalog.theme('capitals');
 
@@ -42,11 +77,7 @@ void main() {
   setUp(() {
     database = openTestDatabase();
     final services = SampleServices(database, FixedClock(sampleNow));
-    samples = SampleGroupService(
-      groups: services.groups,
-      cards: services.cards,
-      loadPart: readPart,
-    );
+    samples = sampleService(services, readPart);
   });
 
   tearDown(() => database.close());
@@ -57,8 +88,11 @@ void main() {
       for (final theme in testSampleCatalog.themes) {
         for (final languageCode in theme.languageCodes) {
           for (final part in theme.parts) {
+            if (theme.format != SampleFormat.text) {
+              continue;
+            }
             final result = BulkCardParser.parse(
-              await readPart(theme, part, languageCode),
+              await readText(theme, part, languageCode),
               BulkCardParser.defaultSeparator,
             );
             final reason = '${theme.id} ${part.id} $languageCode';
@@ -76,7 +110,7 @@ void main() {
           for (final variant in theme.variants) {
             final counts = {
               for (final languageCode in theme.languageCodes)
-                languageCode: (await samples.cards((
+                languageCode: (await cards((
                   theme: theme,
                   variant: variant,
                   languageCode: languageCode,
@@ -100,38 +134,38 @@ void main() {
       'europe': 'Avocat;Lawyer\nAvocat;Avocado',
     };
     final services = SampleServices(database, FixedClock(sampleNow));
-    final drafts = await SampleGroupService(
-      groups: services.groups,
-      cards: services.cards,
-      loadPart: (theme, part, languageCode) async => texts[part.id] ?? '',
-    ).cards(capitals('world', 'fr'));
+    final drafts = (await sampleService(
+      services,
+      (theme, part, languageCode) async =>
+          utf8.encode(texts[part.id] ?? ''),
+    ).load(capitals('world', 'fr'))).cards;
     expect([
-      for (final draft in drafts) '${draft.front};${draft.back}',
+      for (final draft in drafts) '${draft.frontText};${draft.backText}',
     ], unorderedEquals(['Avocat;Lawyer', 'Avocat;Avocado', 'Caire;Cairo']));
   });
 
   test('reads the capitals of the world from every region, in alphabetical '
       'order whatever the accents', () async {
-    final english = await samples.cards(capitals('world', 'en'));
+    final english = await cards(capitals('world', 'en'));
     expect(english, hasLength(196));
-    expect((english.first.front, english.first.back), ('Afghanistan', 'Kabul'));
-    expect((english.last.front, english.last.back), ('Zimbabwe', 'Harare'));
+    expect((english.first.frontText, english.first.backText), ('Afghanistan', 'Kabul'));
+    expect((english.last.frontText, english.last.backText), ('Zimbabwe', 'Harare'));
 
-    final french = await samples.cards(capitals('world', 'fr'));
+    final french = await cards(capitals('world', 'fr'));
     expect(french, hasLength(196));
-    expect((french.first.front, french.first.back), ('Afghanistan', 'Kaboul'));
-    expect((french.last.front, french.last.back), ('Zimbabwé', 'Hararé'));
+    expect((french.first.frontText, french.first.backText), ('Afghanistan', 'Kaboul'));
+    expect((french.last.frontText, french.last.backText), ('Zimbabwé', 'Hararé'));
     expect(
-      french.map((card) => card.front),
+      french.map((card) => card.frontText),
       containsAllInOrder(['Danemark', 'Égypte', 'Espagne']),
     );
   });
 
   test('reads the capitals of one region alone', () async {
-    final europe = await samples.cards(capitals('europe', 'fr'));
+    final europe = await cards(capitals('europe', 'fr'));
     expect(europe, hasLength(46));
-    expect((europe.first.front, europe.first.back), ('Albanie', 'Tirana'));
-    expect(europe.map((card) => card.front), isNot(contains('Turquie')));
+    expect((europe.first.frontText, europe.first.backText), ('Albanie', 'Tirana'));
+    expect(europe.map((card) => card.frontText), isNot(contains('Turquie')));
   });
 
   test('places the countries across two continents as the United Nations '
@@ -150,8 +184,8 @@ void main() {
     };
     final regionOf = {
       for (final region in capitalsTheme.parts)
-        for (final card in await samples.cards(capitals(region.id, 'en')))
-          card.front: region.id,
+        for (final card in await cards(capitals(region.id, 'en')))
+          card.frontText: region.id,
     };
     for (final MapEntry(key: country, value: region) in expected.entries) {
       expect(regionOf[country], region, reason: country);
@@ -206,5 +240,50 @@ void main() {
       await CardRepository(database).getCardsOfGroup(first),
       hasLength(196),
     );
+  });
+
+  group('flags', () {
+    final flagsTheme = testSampleCatalog.theme('flags');
+
+    SampleEdition flags(String variantId, String languageCode) => (
+      theme: flagsTheme,
+      variant: flagsTheme.variants.singleWhere(
+        (variant) => variant.id == variantId,
+      ),
+      languageCode: languageCode,
+    );
+
+    test('gathers the continents in the world, in alphabetical order of the '
+        'country, with the same countries as the capitals', () async {
+      final world = await samples.load(flags('world', 'en'));
+      expect(world.name, 'Flags · World');
+      expect(world.cards, hasLength(196));
+      expect(world.cards.first.backText, 'Afghanistan');
+      expect(world.cards.last.backText, 'Zimbabwe');
+      expect(world.cards.every((card) => card.frontText == null), isTrue);
+      expect(
+        world.cards.every((card) => world.images.containsKey(card.frontImage)),
+        isTrue,
+      );
+      final capitalsWorld = await cards(capitals('world', 'en'));
+      expect(
+        world.cards.map((card) => card.backText),
+        capitalsWorld.map((card) => card.frontText),
+      );
+    });
+
+    test('creates the cards with their images, in French', () async {
+      final groupId = await samples.createOrFind(
+        flags('oceania', 'fr'),
+        name: 'Drapeaux · Océanie',
+      );
+      final created = await CardRepository(database).getCardsOfGroup(groupId);
+      expect(created, hasLength(14));
+      final australia = created.singleWhere(
+        (card) => card.backText == 'Australie',
+      );
+      expect(australia.frontText, isNull);
+      expect(australia.frontImagePath, isNotNull);
+    });
   });
 }

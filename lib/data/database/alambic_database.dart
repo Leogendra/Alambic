@@ -27,7 +27,7 @@ import 'tables/app_settings.dart';
 import 'tables/card_groups.dart';
 import 'tables/distillations.dart';
 import 'tables/flashcards.dart';
-import 'tables/presets.dart';
+import 'tables/review_schedules.dart';
 import 'tables/review_records.dart';
 
 part 'alambic_database.g.dart';
@@ -35,7 +35,7 @@ part 'alambic_database.g.dart';
 /// Local SQLite database: the only store of cards, schedules and history.
 @DriftDatabase(
   tables: [
-    Presets,
+    ReviewSchedules,
     AppSettings,
     CardGroups,
     Distillations,
@@ -87,11 +87,29 @@ class AlambicDatabase extends _$AlambicDatabase {
             // The grouped notifications always offer to chain their cards: the
             // column that chose it goes. The groups can be mixed, kept apart
             // by default. A swiped notification may come back the same day,
-            // off by default. The other settings stay.
+            // off by default. The other settings stay. The presets become
+            // the review schedules: their table and the columns that point
+            // to them are renamed, with their rows as they are.
             from2To3: (migrator, schema) async {
+              await migrator.renameTable(schema.reviewSchedules, 'presets');
+              await migrator.alterTable(
+                TableMigration(
+                  schema.cardGroups,
+                  columnTransformer: {
+                    schema.cardGroups.reviewScheduleId:
+                        const CustomExpression<int>('preset_id'),
+                  },
+                ),
+              );
               await migrator.alterTable(
                 TableMigration(
                   schema.appSettings,
+                  columnTransformer: {
+                    schema.appSettings.globalReviewScheduleId:
+                        const CustomExpression<int>('global_preset_id'),
+                    schema.appSettings.notificationTimeKind:
+                        const CustomExpression<String>('schedule_kind'),
+                  },
                   newColumns: [
                     schema.appSettings.mixGroups,
                     schema.appSettings.swipeReminderMinutes,
@@ -123,13 +141,14 @@ class AlambicDatabase extends _$AlambicDatabase {
   Future<void> _seedBuiltInReviewSchedules() async {
     int? standardId;
     for (final reviewSchedule in BuiltInReviewSchedules.all) {
-      final id = await into(presets)
+      final id = await into(reviewSchedules)
           .insert(ReviewScheduleCompanions.forInsert(reviewSchedule));
       if (reviewSchedule.builtInKey == BuiltInReviewScheduleKey.standard) {
         standardId = id;
       }
     }
-    await into(appSettings)
-        .insert(AppSettingsCompanion.insert(globalPresetId: standardId!));
+    await into(
+      appSettings,
+    ).insert(AppSettingsCompanion.insert(globalReviewScheduleId: standardId!));
   }
 }

@@ -30,7 +30,7 @@ CardGroup testGroup({
 }) => CardGroup(
   id: id,
   name: name,
-  presetId: 1,
+  reviewScheduleId: 1,
   createdAt: DateTime(2026, 11, 1),
   askedSides: askedSides,
   afterLastStep: afterLastStep,

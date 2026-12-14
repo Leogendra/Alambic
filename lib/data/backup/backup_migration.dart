@@ -16,8 +16,30 @@ class BackupMigration {
   static final Map<int, _Tables Function(_Tables)> _steps = {
     // Only column defaults changed: the rows are the same.
     1: (tables) => tables,
-    // The grouped reminders lost their choice of action.
-    2: (tables) => _withoutColumn(tables, 'app_settings', 'grouped_action'),
+    // The grouped reminders lost their choice of action; presets became
+    // review schedules, and the schedule kind the notification time kind.
+    2: (tables) {
+      tables = _withoutColumn(tables, 'app_settings', 'grouped_action');
+      tables = _renamedTable(tables, 'presets', 'review_schedules');
+      tables = _renamedColumn(
+        tables,
+        'card_groups',
+        'preset_id',
+        'review_schedule_id',
+      );
+      tables = _renamedColumn(
+        tables,
+        'app_settings',
+        'global_preset_id',
+        'global_review_schedule_id',
+      );
+      return _renamedColumn(
+        tables,
+        'app_settings',
+        'schedule_kind',
+        'notification_time_kind',
+      );
+    },
   };
 
   /// [contents] brought to schema [to]. A backup of a later schema, or of a
@@ -50,4 +72,27 @@ class BackupMigration {
                 ]
               : rows,
       };
+
+  static _Tables _renamedTable(_Tables tables, String from, String to) => {
+    for (final MapEntry(key: name, value: rows) in tables.entries)
+      name == from ? to : name: rows,
+  };
+
+  static _Tables _renamedColumn(
+    _Tables tables,
+    String table,
+    String from,
+    String to,
+  ) => {
+    for (final MapEntry(key: name, value: rows) in tables.entries)
+      name: name == table
+          ? [
+              for (final row in rows)
+                {
+                  for (final MapEntry(key: column, value: value) in row.entries)
+                    column == from ? to : column: value,
+                },
+            ]
+          : rows,
+  };
 }

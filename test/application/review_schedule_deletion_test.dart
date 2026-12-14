@@ -68,8 +68,8 @@ void main() {
       final catalog = await reviewSchedules.loadCatalog();
       expect(catalog.reviewSchedulesById.keys, [standardId]);
       expect(catalog.reviewScheduleForGroup(capitals).id, standardId);
-      expect((await groups.find(capitals))!.presetId, standardId);
-      expect((await groups.find(spanish))!.presetId, standardId);
+      expect((await groups.find(capitals))!.reviewScheduleId, standardId);
+      expect((await groups.find(spanish))!.reviewScheduleId, standardId);
       final card = await cards.getCard(cardId);
       expect(card.step, 4);
       expect(card.dueAt, dueAt);
@@ -88,8 +88,8 @@ void main() {
 
     await service.delete(intensiveId);
 
-    expect((await groups.find(capitals))!.presetId, copyId);
-    expect((await groups.find(biology))!.presetId, standardId);
+    expect((await groups.find(capitals))!.reviewScheduleId, copyId);
+    expect((await groups.find(biology))!.reviewScheduleId, standardId);
   });
 
   test('the default review schedule cannot be deleted', () async {
@@ -102,7 +102,7 @@ void main() {
       (await reviewSchedules.loadCatalog()).reviewSchedulesById,
       hasLength(2),
     );
-    expect((await groups.find(capitals))!.presetId, standardId);
+    expect((await groups.find(capitals))!.reviewScheduleId, standardId);
     expect(listener.changeCount, 0);
   });
 }

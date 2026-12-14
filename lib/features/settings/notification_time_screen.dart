@@ -46,9 +46,9 @@ class NotificationTimeScreen extends ConsumerWidget {
                         strings.notificationTimeRange,
                       ),
                     ],
-                    selected: timeSettings.scheduleKind,
+                    selected: timeSettings.kind,
                     onSelected: (kind) =>
-                        _save(ref, timeSettings.copyWith(scheduleKind: kind)),
+                        _save(ref, timeSettings.copyWith(kind: kind)),
                   ),
                   const SizedBox(height: 14),
                   SettingsGroup(
@@ -58,7 +58,7 @@ class NotificationTimeScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
                     child: Text(
-                      switch (timeSettings.scheduleKind) {
+                      switch (timeSettings.kind) {
                         NotificationTimeKind.fixedTime =>
                           strings.notificationTimeHint,
                         NotificationTimeKind.timeRange =>
@@ -85,7 +85,7 @@ class NotificationTimeScreen extends ConsumerWidget {
     NotificationTimeSettings timeSettings,
   ) {
     final strings = AppLocalizations.of(context);
-    return switch (timeSettings.scheduleKind) {
+    return switch (timeSettings.kind) {
       NotificationTimeKind.fixedTime => [
         _timeRow(
           context,

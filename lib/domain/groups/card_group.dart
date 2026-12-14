@@ -10,7 +10,7 @@ class CardGroup {
   const CardGroup({
     required this.id,
     required this.name,
-    required this.presetId,
+    required this.reviewScheduleId,
     required this.createdAt,
     required this.askedSides,
     required this.afterLastStep,
@@ -23,7 +23,7 @@ class CardGroup {
   final String name;
 
   /// The review schedule its cards follow.
-  final int presetId;
+  final int reviewScheduleId;
   final DateTime createdAt;
 
   /// The face each display of a card asks. Visual only: the progression of

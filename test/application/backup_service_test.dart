@@ -224,8 +224,8 @@ void main() {
     () async {
       await source.backup.export();
       final contents = const BackupArchive().decode(drive.saved!);
-      contents.tables['presets']!.first['end_behavior'] = 'repeatLast';
-      contents.tables['presets']!.first['typed_answer'] = 0;
+      contents.tables['review_schedules']!.first['end_behavior'] = 'repeatLast';
+      contents.tables['review_schedules']!.first['typed_answer'] = 0;
 
       expect(
         () => DatabaseSnapshot(target.database).validate(4, contents.tables),
@@ -243,7 +243,7 @@ void main() {
   test('a backup with an unknown column is refused', () async {
     await source.backup.export();
     final contents = const BackupArchive().decode(drive.saved!);
-    contents.tables['presets']!.first['colour'] = 'blue';
+    contents.tables['review_schedules']!.first['colour'] = 'blue';
 
     expect(
       () =>

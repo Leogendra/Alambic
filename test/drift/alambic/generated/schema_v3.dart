@@ -4,11 +4,12 @@
 //
 import 'package:drift/drift.dart';
 
-class Presets extends Table with TableInfo<Presets, PresetsData> {
+class ReviewSchedules extends Table
+    with TableInfo<ReviewSchedules, ReviewSchedulesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  Presets(this.attachedDatabase, [this._alias]);
+  ReviewSchedules(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -62,13 +63,13 @@ class Presets extends Table with TableInfo<Presets, PresetsData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'presets';
+  static const String $name = 'review_schedules';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PresetsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ReviewSchedulesData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PresetsData(
+    return ReviewSchedulesData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -93,21 +94,22 @@ class Presets extends Table with TableInfo<Presets, PresetsData> {
   }
 
   @override
-  Presets createAlias(String alias) {
-    return Presets(attachedDatabase, alias);
+  ReviewSchedules createAlias(String alias) {
+    return ReviewSchedules(attachedDatabase, alias);
   }
 
   @override
   bool get dontWriteConstraints => true;
 }
 
-class PresetsData extends DataClass implements Insertable<PresetsData> {
+class ReviewSchedulesData extends DataClass
+    implements Insertable<ReviewSchedulesData> {
   final int id;
   final String name;
   final String? builtInKey;
   final String intervals;
   final String failureBehavior;
-  const PresetsData({
+  const ReviewSchedulesData({
     required this.id,
     required this.name,
     this.builtInKey,
@@ -127,8 +129,8 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
     return map;
   }
 
-  PresetsCompanion toCompanion(bool nullToAbsent) {
-    return PresetsCompanion(
+  ReviewSchedulesCompanion toCompanion(bool nullToAbsent) {
+    return ReviewSchedulesCompanion(
       id: Value(id),
       name: Value(name),
       builtInKey: builtInKey == null && nullToAbsent
@@ -139,12 +141,12 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
     );
   }
 
-  factory PresetsData.fromJson(
+  factory ReviewSchedulesData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PresetsData(
+    return ReviewSchedulesData(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       builtInKey: serializer.fromJson<String?>(json['builtInKey']),
@@ -164,21 +166,21 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
     };
   }
 
-  PresetsData copyWith({
+  ReviewSchedulesData copyWith({
     int? id,
     String? name,
     Value<String?> builtInKey = const Value.absent(),
     String? intervals,
     String? failureBehavior,
-  }) => PresetsData(
+  }) => ReviewSchedulesData(
     id: id ?? this.id,
     name: name ?? this.name,
     builtInKey: builtInKey.present ? builtInKey.value : this.builtInKey,
     intervals: intervals ?? this.intervals,
     failureBehavior: failureBehavior ?? this.failureBehavior,
   );
-  PresetsData copyWithCompanion(PresetsCompanion data) {
-    return PresetsData(
+  ReviewSchedulesData copyWithCompanion(ReviewSchedulesCompanion data) {
+    return ReviewSchedulesData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       builtInKey: data.builtInKey.present
@@ -193,7 +195,7 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
 
   @override
   String toString() {
-    return (StringBuffer('PresetsData(')
+    return (StringBuffer('ReviewSchedulesData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('builtInKey: $builtInKey, ')
@@ -209,7 +211,7 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PresetsData &&
+      (other is ReviewSchedulesData &&
           other.id == this.id &&
           other.name == this.name &&
           other.builtInKey == this.builtInKey &&
@@ -217,20 +219,20 @@ class PresetsData extends DataClass implements Insertable<PresetsData> {
           other.failureBehavior == this.failureBehavior);
 }
 
-class PresetsCompanion extends UpdateCompanion<PresetsData> {
+class ReviewSchedulesCompanion extends UpdateCompanion<ReviewSchedulesData> {
   final Value<int> id;
   final Value<String> name;
   final Value<String?> builtInKey;
   final Value<String> intervals;
   final Value<String> failureBehavior;
-  const PresetsCompanion({
+  const ReviewSchedulesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.builtInKey = const Value.absent(),
     this.intervals = const Value.absent(),
     this.failureBehavior = const Value.absent(),
   });
-  PresetsCompanion.insert({
+  ReviewSchedulesCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.builtInKey = const Value.absent(),
@@ -239,7 +241,7 @@ class PresetsCompanion extends UpdateCompanion<PresetsData> {
   }) : name = Value(name),
        intervals = Value(intervals),
        failureBehavior = Value(failureBehavior);
-  static Insertable<PresetsData> custom({
+  static Insertable<ReviewSchedulesData> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? builtInKey,
@@ -255,14 +257,14 @@ class PresetsCompanion extends UpdateCompanion<PresetsData> {
     });
   }
 
-  PresetsCompanion copyWith({
+  ReviewSchedulesCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
     Value<String?>? builtInKey,
     Value<String>? intervals,
     Value<String>? failureBehavior,
   }) {
-    return PresetsCompanion(
+    return ReviewSchedulesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       builtInKey: builtInKey ?? this.builtInKey,
@@ -294,7 +296,7 @@ class PresetsCompanion extends UpdateCompanion<PresetsData> {
 
   @override
   String toString() {
-    return (StringBuffer('PresetsCompanion(')
+    return (StringBuffer('ReviewSchedulesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('builtInKey: $builtInKey, ')
@@ -319,23 +321,24 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
     $customConstraints: 'NOT NULL DEFAULT 1',
     defaultValue: const CustomExpression('1'),
   );
-  late final GeneratedColumn<int> globalPresetId = GeneratedColumn<int>(
-    'global_preset_id',
+  late final GeneratedColumn<int> globalReviewScheduleId = GeneratedColumn<int>(
+    'global_review_schedule_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES presets(id)',
+    $customConstraints: 'NOT NULL REFERENCES review_schedules(id)',
   );
-  late final GeneratedColumn<String> scheduleKind = GeneratedColumn<String>(
-    'schedule_kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT \'fixedTime\'',
-    defaultValue: const CustomExpression('\'fixedTime\''),
-  );
+  late final GeneratedColumn<String> notificationTimeKind =
+      GeneratedColumn<String>(
+        'notification_time_kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NOT NULL DEFAULT \'fixedTime\'',
+        defaultValue: const CustomExpression('\'fixedTime\''),
+      );
   late final GeneratedColumn<int> fixedTime = GeneratedColumn<int>(
     'fixed_time',
     aliasedName,
@@ -464,8 +467,8 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    globalPresetId,
-    scheduleKind,
+    globalReviewScheduleId,
+    notificationTimeKind,
     fixedTime,
     rangeStart,
     rangeEnd,
@@ -496,13 +499,13 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      globalPresetId: attachedDatabase.typeMapping.read(
+      globalReviewScheduleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}global_preset_id'],
+        data['${effectivePrefix}global_review_schedule_id'],
       )!,
-      scheduleKind: attachedDatabase.typeMapping.read(
+      notificationTimeKind: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}schedule_kind'],
+        data['${effectivePrefix}notification_time_kind'],
       )!,
       fixedTime: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -576,8 +579,8 @@ class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
 
 class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   final int id;
-  final int globalPresetId;
-  final String scheduleKind;
+  final int globalReviewScheduleId;
+  final String notificationTimeKind;
   final int fixedTime;
   final int rangeStart;
   final int rangeEnd;
@@ -594,8 +597,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   final int? pauseShiftedDay;
   const AppSettingsData({
     required this.id,
-    required this.globalPresetId,
-    required this.scheduleKind,
+    required this.globalReviewScheduleId,
+    required this.notificationTimeKind,
     required this.fixedTime,
     required this.rangeStart,
     required this.rangeEnd,
@@ -615,8 +618,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['global_preset_id'] = Variable<int>(globalPresetId);
-    map['schedule_kind'] = Variable<String>(scheduleKind);
+    map['global_review_schedule_id'] = Variable<int>(globalReviewScheduleId);
+    map['notification_time_kind'] = Variable<String>(notificationTimeKind);
     map['fixed_time'] = Variable<int>(fixedTime);
     map['range_start'] = Variable<int>(rangeStart);
     map['range_end'] = Variable<int>(rangeEnd);
@@ -643,8 +646,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   AppSettingsCompanion toCompanion(bool nullToAbsent) {
     return AppSettingsCompanion(
       id: Value(id),
-      globalPresetId: Value(globalPresetId),
-      scheduleKind: Value(scheduleKind),
+      globalReviewScheduleId: Value(globalReviewScheduleId),
+      notificationTimeKind: Value(notificationTimeKind),
       fixedTime: Value(fixedTime),
       rangeStart: Value(rangeStart),
       rangeEnd: Value(rangeEnd),
@@ -675,8 +678,12 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AppSettingsData(
       id: serializer.fromJson<int>(json['id']),
-      globalPresetId: serializer.fromJson<int>(json['globalPresetId']),
-      scheduleKind: serializer.fromJson<String>(json['scheduleKind']),
+      globalReviewScheduleId: serializer.fromJson<int>(
+        json['globalReviewScheduleId'],
+      ),
+      notificationTimeKind: serializer.fromJson<String>(
+        json['notificationTimeKind'],
+      ),
       fixedTime: serializer.fromJson<int>(json['fixedTime']),
       rangeStart: serializer.fromJson<int>(json['rangeStart']),
       rangeEnd: serializer.fromJson<int>(json['rangeEnd']),
@@ -700,8 +707,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'globalPresetId': serializer.toJson<int>(globalPresetId),
-      'scheduleKind': serializer.toJson<String>(scheduleKind),
+      'globalReviewScheduleId': serializer.toJson<int>(globalReviewScheduleId),
+      'notificationTimeKind': serializer.toJson<String>(notificationTimeKind),
       'fixedTime': serializer.toJson<int>(fixedTime),
       'rangeStart': serializer.toJson<int>(rangeStart),
       'rangeEnd': serializer.toJson<int>(rangeEnd),
@@ -721,8 +728,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
 
   AppSettingsData copyWith({
     int? id,
-    int? globalPresetId,
-    String? scheduleKind,
+    int? globalReviewScheduleId,
+    String? notificationTimeKind,
     int? fixedTime,
     int? rangeStart,
     int? rangeEnd,
@@ -739,8 +746,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     Value<int?> pauseShiftedDay = const Value.absent(),
   }) => AppSettingsData(
     id: id ?? this.id,
-    globalPresetId: globalPresetId ?? this.globalPresetId,
-    scheduleKind: scheduleKind ?? this.scheduleKind,
+    globalReviewScheduleId:
+        globalReviewScheduleId ?? this.globalReviewScheduleId,
+    notificationTimeKind: notificationTimeKind ?? this.notificationTimeKind,
     fixedTime: fixedTime ?? this.fixedTime,
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
@@ -763,12 +771,12 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   AppSettingsData copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsData(
       id: data.id.present ? data.id.value : this.id,
-      globalPresetId: data.globalPresetId.present
-          ? data.globalPresetId.value
-          : this.globalPresetId,
-      scheduleKind: data.scheduleKind.present
-          ? data.scheduleKind.value
-          : this.scheduleKind,
+      globalReviewScheduleId: data.globalReviewScheduleId.present
+          ? data.globalReviewScheduleId.value
+          : this.globalReviewScheduleId,
+      notificationTimeKind: data.notificationTimeKind.present
+          ? data.notificationTimeKind.value
+          : this.notificationTimeKind,
       fixedTime: data.fixedTime.present ? data.fixedTime.value : this.fixedTime,
       rangeStart: data.rangeStart.present
           ? data.rangeStart.value
@@ -808,8 +816,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   String toString() {
     return (StringBuffer('AppSettingsData(')
           ..write('id: $id, ')
-          ..write('globalPresetId: $globalPresetId, ')
-          ..write('scheduleKind: $scheduleKind, ')
+          ..write('globalReviewScheduleId: $globalReviewScheduleId, ')
+          ..write('notificationTimeKind: $notificationTimeKind, ')
           ..write('fixedTime: $fixedTime, ')
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
@@ -831,8 +839,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   @override
   int get hashCode => Object.hash(
     id,
-    globalPresetId,
-    scheduleKind,
+    globalReviewScheduleId,
+    notificationTimeKind,
     fixedTime,
     rangeStart,
     rangeEnd,
@@ -853,8 +861,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       identical(this, other) ||
       (other is AppSettingsData &&
           other.id == this.id &&
-          other.globalPresetId == this.globalPresetId &&
-          other.scheduleKind == this.scheduleKind &&
+          other.globalReviewScheduleId == this.globalReviewScheduleId &&
+          other.notificationTimeKind == this.notificationTimeKind &&
           other.fixedTime == this.fixedTime &&
           other.rangeStart == this.rangeStart &&
           other.rangeEnd == this.rangeEnd &&
@@ -873,8 +881,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<int> id;
-  final Value<int> globalPresetId;
-  final Value<String> scheduleKind;
+  final Value<int> globalReviewScheduleId;
+  final Value<String> notificationTimeKind;
   final Value<int> fixedTime;
   final Value<int> rangeStart;
   final Value<int> rangeEnd;
@@ -891,8 +899,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<int?> pauseShiftedDay;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
-    this.globalPresetId = const Value.absent(),
-    this.scheduleKind = const Value.absent(),
+    this.globalReviewScheduleId = const Value.absent(),
+    this.notificationTimeKind = const Value.absent(),
     this.fixedTime = const Value.absent(),
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
@@ -910,8 +918,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
-    required int globalPresetId,
-    this.scheduleKind = const Value.absent(),
+    required int globalReviewScheduleId,
+    this.notificationTimeKind = const Value.absent(),
     this.fixedTime = const Value.absent(),
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
@@ -926,11 +934,11 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.autoGroupThreshold = const Value.absent(),
     this.pausedAt = const Value.absent(),
     this.pauseShiftedDay = const Value.absent(),
-  }) : globalPresetId = Value(globalPresetId);
+  }) : globalReviewScheduleId = Value(globalReviewScheduleId);
   static Insertable<AppSettingsData> custom({
     Expression<int>? id,
-    Expression<int>? globalPresetId,
-    Expression<String>? scheduleKind,
+    Expression<int>? globalReviewScheduleId,
+    Expression<String>? notificationTimeKind,
     Expression<int>? fixedTime,
     Expression<int>? rangeStart,
     Expression<int>? rangeEnd,
@@ -948,8 +956,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (globalPresetId != null) 'global_preset_id': globalPresetId,
-      if (scheduleKind != null) 'schedule_kind': scheduleKind,
+      if (globalReviewScheduleId != null)
+        'global_review_schedule_id': globalReviewScheduleId,
+      if (notificationTimeKind != null)
+        'notification_time_kind': notificationTimeKind,
       if (fixedTime != null) 'fixed_time': fixedTime,
       if (rangeStart != null) 'range_start': rangeStart,
       if (rangeEnd != null) 'range_end': rangeEnd,
@@ -971,8 +981,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
 
   AppSettingsCompanion copyWith({
     Value<int>? id,
-    Value<int>? globalPresetId,
-    Value<String>? scheduleKind,
+    Value<int>? globalReviewScheduleId,
+    Value<String>? notificationTimeKind,
     Value<int>? fixedTime,
     Value<int>? rangeStart,
     Value<int>? rangeEnd,
@@ -990,8 +1000,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
-      globalPresetId: globalPresetId ?? this.globalPresetId,
-      scheduleKind: scheduleKind ?? this.scheduleKind,
+      globalReviewScheduleId:
+          globalReviewScheduleId ?? this.globalReviewScheduleId,
+      notificationTimeKind: notificationTimeKind ?? this.notificationTimeKind,
       fixedTime: fixedTime ?? this.fixedTime,
       rangeStart: rangeStart ?? this.rangeStart,
       rangeEnd: rangeEnd ?? this.rangeEnd,
@@ -1015,11 +1026,15 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (globalPresetId.present) {
-      map['global_preset_id'] = Variable<int>(globalPresetId.value);
+    if (globalReviewScheduleId.present) {
+      map['global_review_schedule_id'] = Variable<int>(
+        globalReviewScheduleId.value,
+      );
     }
-    if (scheduleKind.present) {
-      map['schedule_kind'] = Variable<String>(scheduleKind.value);
+    if (notificationTimeKind.present) {
+      map['notification_time_kind'] = Variable<String>(
+        notificationTimeKind.value,
+      );
     }
     if (fixedTime.present) {
       map['fixed_time'] = Variable<int>(fixedTime.value);
@@ -1070,8 +1085,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   String toString() {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
-          ..write('globalPresetId: $globalPresetId, ')
-          ..write('scheduleKind: $scheduleKind, ')
+          ..write('globalReviewScheduleId: $globalReviewScheduleId, ')
+          ..write('notificationTimeKind: $notificationTimeKind, ')
           ..write('fixedTime: $fixedTime, ')
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
@@ -1113,13 +1128,13 @@ class CardGroups extends Table with TableInfo<CardGroups, CardGroupsData> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  late final GeneratedColumn<int> presetId = GeneratedColumn<int>(
-    'preset_id',
+  late final GeneratedColumn<int> reviewScheduleId = GeneratedColumn<int>(
+    'review_schedule_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES presets(id)',
+    $customConstraints: 'NOT NULL REFERENCES review_schedules(id)',
   );
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
@@ -1179,7 +1194,7 @@ class CardGroups extends Table with TableInfo<CardGroups, CardGroupsData> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    presetId,
+    reviewScheduleId,
     createdAt,
     askedSides,
     afterLastStep,
@@ -1206,9 +1221,9 @@ class CardGroups extends Table with TableInfo<CardGroups, CardGroupsData> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      presetId: attachedDatabase.typeMapping.read(
+      reviewScheduleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}preset_id'],
+        data['${effectivePrefix}review_schedule_id'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1249,7 +1264,7 @@ class CardGroups extends Table with TableInfo<CardGroups, CardGroupsData> {
 class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
   final int id;
   final String name;
-  final int presetId;
+  final int reviewScheduleId;
   final int createdAt;
   final String askedSides;
   final String afterLastStep;
@@ -1259,7 +1274,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
   const CardGroupsData({
     required this.id,
     required this.name,
-    required this.presetId,
+    required this.reviewScheduleId,
     required this.createdAt,
     required this.askedSides,
     required this.afterLastStep,
@@ -1272,7 +1287,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
-    map['preset_id'] = Variable<int>(presetId);
+    map['review_schedule_id'] = Variable<int>(reviewScheduleId);
     map['created_at'] = Variable<int>(createdAt);
     map['asked_sides'] = Variable<String>(askedSides);
     map['after_last_step'] = Variable<String>(afterLastStep);
@@ -1286,7 +1301,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     return CardGroupsCompanion(
       id: Value(id),
       name: Value(name),
-      presetId: Value(presetId),
+      reviewScheduleId: Value(reviewScheduleId),
       createdAt: Value(createdAt),
       askedSides: Value(askedSides),
       afterLastStep: Value(afterLastStep),
@@ -1304,7 +1319,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     return CardGroupsData(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      presetId: serializer.fromJson<int>(json['presetId']),
+      reviewScheduleId: serializer.fromJson<int>(json['reviewScheduleId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       askedSides: serializer.fromJson<String>(json['askedSides']),
       afterLastStep: serializer.fromJson<String>(json['afterLastStep']),
@@ -1319,7 +1334,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
-      'presetId': serializer.toJson<int>(presetId),
+      'reviewScheduleId': serializer.toJson<int>(reviewScheduleId),
       'createdAt': serializer.toJson<int>(createdAt),
       'askedSides': serializer.toJson<String>(askedSides),
       'afterLastStep': serializer.toJson<String>(afterLastStep),
@@ -1332,7 +1347,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
   CardGroupsData copyWith({
     int? id,
     String? name,
-    int? presetId,
+    int? reviewScheduleId,
     int? createdAt,
     String? askedSides,
     String? afterLastStep,
@@ -1342,7 +1357,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
   }) => CardGroupsData(
     id: id ?? this.id,
     name: name ?? this.name,
-    presetId: presetId ?? this.presetId,
+    reviewScheduleId: reviewScheduleId ?? this.reviewScheduleId,
     createdAt: createdAt ?? this.createdAt,
     askedSides: askedSides ?? this.askedSides,
     afterLastStep: afterLastStep ?? this.afterLastStep,
@@ -1354,7 +1369,9 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     return CardGroupsData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      presetId: data.presetId.present ? data.presetId.value : this.presetId,
+      reviewScheduleId: data.reviewScheduleId.present
+          ? data.reviewScheduleId.value
+          : this.reviewScheduleId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       askedSides: data.askedSides.present
           ? data.askedSides.value
@@ -1379,7 +1396,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
     return (StringBuffer('CardGroupsData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('presetId: $presetId, ')
+          ..write('reviewScheduleId: $reviewScheduleId, ')
           ..write('createdAt: $createdAt, ')
           ..write('askedSides: $askedSides, ')
           ..write('afterLastStep: $afterLastStep, ')
@@ -1394,7 +1411,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
   int get hashCode => Object.hash(
     id,
     name,
-    presetId,
+    reviewScheduleId,
     createdAt,
     askedSides,
     afterLastStep,
@@ -1408,7 +1425,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
       (other is CardGroupsData &&
           other.id == this.id &&
           other.name == this.name &&
-          other.presetId == this.presetId &&
+          other.reviewScheduleId == this.reviewScheduleId &&
           other.createdAt == this.createdAt &&
           other.askedSides == this.askedSides &&
           other.afterLastStep == this.afterLastStep &&
@@ -1420,7 +1437,7 @@ class CardGroupsData extends DataClass implements Insertable<CardGroupsData> {
 class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
   final Value<int> id;
   final Value<String> name;
-  final Value<int> presetId;
+  final Value<int> reviewScheduleId;
   final Value<int> createdAt;
   final Value<String> askedSides;
   final Value<String> afterLastStep;
@@ -1430,7 +1447,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
   const CardGroupsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.presetId = const Value.absent(),
+    this.reviewScheduleId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.askedSides = const Value.absent(),
     this.afterLastStep = const Value.absent(),
@@ -1441,7 +1458,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
   CardGroupsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
-    required int presetId,
+    required int reviewScheduleId,
     required int createdAt,
     this.askedSides = const Value.absent(),
     this.afterLastStep = const Value.absent(),
@@ -1449,12 +1466,12 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
     this.typedAnswer = const Value.absent(),
     this.backHidden = const Value.absent(),
   }) : name = Value(name),
-       presetId = Value(presetId),
+       reviewScheduleId = Value(reviewScheduleId),
        createdAt = Value(createdAt);
   static Insertable<CardGroupsData> custom({
     Expression<int>? id,
     Expression<String>? name,
-    Expression<int>? presetId,
+    Expression<int>? reviewScheduleId,
     Expression<int>? createdAt,
     Expression<String>? askedSides,
     Expression<String>? afterLastStep,
@@ -1465,7 +1482,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (presetId != null) 'preset_id': presetId,
+      if (reviewScheduleId != null) 'review_schedule_id': reviewScheduleId,
       if (createdAt != null) 'created_at': createdAt,
       if (askedSides != null) 'asked_sides': askedSides,
       if (afterLastStep != null) 'after_last_step': afterLastStep,
@@ -1478,7 +1495,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
   CardGroupsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<int>? presetId,
+    Value<int>? reviewScheduleId,
     Value<int>? createdAt,
     Value<String>? askedSides,
     Value<String>? afterLastStep,
@@ -1489,7 +1506,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
     return CardGroupsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      presetId: presetId ?? this.presetId,
+      reviewScheduleId: reviewScheduleId ?? this.reviewScheduleId,
       createdAt: createdAt ?? this.createdAt,
       askedSides: askedSides ?? this.askedSides,
       afterLastStep: afterLastStep ?? this.afterLastStep,
@@ -1508,8 +1525,8 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (presetId.present) {
-      map['preset_id'] = Variable<int>(presetId.value);
+    if (reviewScheduleId.present) {
+      map['review_schedule_id'] = Variable<int>(reviewScheduleId.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -1537,7 +1554,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroupsData> {
     return (StringBuffer('CardGroupsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('presetId: $presetId, ')
+          ..write('reviewScheduleId: $reviewScheduleId, ')
           ..write('createdAt: $createdAt, ')
           ..write('askedSides: $askedSides, ')
           ..write('afterLastStep: $afterLastStep, ')
@@ -3130,7 +3147,7 @@ class ReviewRecordsCompanion extends UpdateCompanion<ReviewRecordsData> {
 
 class DatabaseAtV3 extends GeneratedDatabase {
   DatabaseAtV3(QueryExecutor e) : super(e);
-  late final Presets presets = Presets(this);
+  late final ReviewSchedules reviewSchedules = ReviewSchedules(this);
   late final AppSettings appSettings = AppSettings(this);
   late final CardGroups cardGroups = CardGroups(this);
   late final Distillations distillations = Distillations(this);
@@ -3149,7 +3166,7 @@ class DatabaseAtV3 extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    presets,
+    reviewSchedules,
     appSettings,
     cardGroups,
     distillations,

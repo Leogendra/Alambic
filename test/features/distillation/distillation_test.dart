@@ -201,7 +201,7 @@ void main() {
       () => ReviewScheduleRepository(database).loadCatalog(),
     );
     expect(
-      (await japanese(tester)).presetId,
+      (await japanese(tester)).reviewScheduleId,
       isNot(catalog!.globalReviewScheduleId),
     );
     expect(find.text('Intensive'), findsOne);

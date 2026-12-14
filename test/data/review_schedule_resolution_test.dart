@@ -58,13 +58,13 @@ void main() {
     'a new group follows the global review schedule of the moment',
     () async {
       final cardId = await createCard();
-      expect((await groups.find(groupId))!.presetId, standardId);
+      expect((await groups.find(groupId))!.reviewScheduleId, standardId);
       expect(await reviewScheduleIdOfCard(cardId), standardId);
 
       await reviewSchedules.setGlobalReviewScheduleId(intensiveId);
       final later = await groups.create('Later', DateTime(2026, 11, 11));
 
-      expect((await groups.find(later))!.presetId, intensiveId);
+      expect((await groups.find(later))!.reviewScheduleId, intensiveId);
     },
   );
 

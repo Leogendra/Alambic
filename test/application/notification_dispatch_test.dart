@@ -389,7 +389,7 @@ void main() {
     final settings = NotificationSettingsRepository(database);
     await settings.saveNotificationTimeSettings(
       (await settings.loadNotificationTimeSettings()).copyWith(
-        scheduleKind: NotificationTimeKind.timeRange,
+        kind: NotificationTimeKind.timeRange,
         rangeStart: const ClockTime(9, 0),
         rangeEnd: const ClockTime(17, 0),
       ),

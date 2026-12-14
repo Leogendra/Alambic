@@ -41,7 +41,7 @@ void main() {
   test('a fresh database notifies one card at a time at 12:00', () async {
     final timeSettings = await settings.loadNotificationTimeSettings();
     expect(timeSettings, NotificationTimeSettings.defaults);
-    expect(timeSettings.scheduleKind, NotificationTimeKind.fixedTime);
+    expect(timeSettings.kind, NotificationTimeKind.fixedTime);
     expect(timeSettings.fixedTime, const ClockTime(12, 0));
     expect(timeSettings.notificationMode, NotificationMode.perCard);
   });
@@ -49,12 +49,12 @@ void main() {
   test('the onboarding time becomes the fixed time of the app', () async {
     await service.saveNotificationTimeSettings(
       NotificationTimeSettings.defaults.copyWith(
-        scheduleKind: NotificationTimeKind.timeRange,
+        kind: NotificationTimeKind.timeRange,
       ),
     );
     await service.setFixedTime(const ClockTime(8, 30));
     final timeSettings = await settings.loadNotificationTimeSettings();
-    expect(timeSettings.scheduleKind, NotificationTimeKind.fixedTime);
+    expect(timeSettings.kind, NotificationTimeKind.fixedTime);
     expect(timeSettings.fixedTime, const ClockTime(8, 30));
   });
 
@@ -86,7 +86,7 @@ void main() {
     await samples.introduceAll(capitals);
     await service.saveNotificationTimeSettings(
       NotificationTimeSettings.defaults.copyWith(
-        scheduleKind: NotificationTimeKind.timeRange,
+        kind: NotificationTimeKind.timeRange,
         rangeStart: const ClockTime(10, 0),
         rangeEnd: const ClockTime(20, 0),
       ),
@@ -102,7 +102,7 @@ void main() {
     await expectLater(
       service.saveNotificationTimeSettings(
         before.copyWith(
-          scheduleKind: NotificationTimeKind.timeRange,
+          kind: NotificationTimeKind.timeRange,
           rangeStart: const ClockTime(18, 0),
           rangeEnd: const ClockTime(9, 0),
         ),

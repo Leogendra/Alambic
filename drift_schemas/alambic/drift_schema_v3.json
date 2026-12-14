@@ -12,7 +12,7 @@
       "references": [],
       "type": "table",
       "data": {
-        "name": "presets",
+        "name": "review_schedules",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -51,8 +51,8 @@
             "default_client_dart": null,
             "dsl_features": [],
             "type_converter": {
-              "dart_expr": "const EnumNameConverter<BuiltInPresetKey>(BuiltInPresetKey.values)",
-              "dart_type_name": "BuiltInPresetKey"
+              "dart_expr": "const EnumNameConverter<BuiltInReviewScheduleKey>(BuiltInReviewScheduleKey.values)",
+              "dart_type_name": "BuiltInReviewScheduleKey"
             }
           },
           {
@@ -65,8 +65,8 @@
             "default_client_dart": null,
             "dsl_features": [],
             "type_converter": {
-              "dart_expr": "const PresetIntervalListConverter()",
-              "dart_type_name": "List<PresetInterval>"
+              "dart_expr": "const ReviewScheduleIntervalListConverter()",
+              "dart_type_name": "List<ReviewScheduleInterval>"
             }
           },
           {
@@ -110,14 +110,14 @@
             "dsl_features": []
           },
           {
-            "name": "global_preset_id",
-            "getter_name": "globalPresetId",
+            "name": "global_review_schedule_id",
+            "getter_name": "globalReviewScheduleId",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES presets (id)",
+            "defaultConstraints": "REFERENCES review_schedules (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES presets (id)"
+              "sqlite": "REFERENCES review_schedules (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -125,7 +125,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "presets",
+                    "table": "review_schedules",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -136,8 +136,8 @@
             ]
           },
           {
-            "name": "schedule_kind",
-            "getter_name": "scheduleKind",
+            "name": "notification_time_kind",
+            "getter_name": "notificationTimeKind",
             "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
@@ -145,8 +145,8 @@
             "default_client_dart": null,
             "dsl_features": [],
             "type_converter": {
-              "dart_expr": "const EnumNameConverter<ScheduleKind>(ScheduleKind.values)",
-              "dart_type_name": "ScheduleKind"
+              "dart_expr": "const EnumNameConverter<NotificationTimeKind>(NotificationTimeKind.values)",
+              "dart_type_name": "NotificationTimeKind"
             }
           },
           {
@@ -375,14 +375,14 @@
             "dsl_features": []
           },
           {
-            "name": "preset_id",
-            "getter_name": "presetId",
+            "name": "review_schedule_id",
+            "getter_name": "reviewScheduleId",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES presets (id)",
+            "defaultConstraints": "REFERENCES review_schedules (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES presets (id)"
+              "sqlite": "REFERENCES review_schedules (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -390,7 +390,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "presets",
+                    "table": "review_schedules",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -972,11 +972,11 @@
   ],
   "fixed_sql": [
     {
-      "name": "presets",
+      "name": "review_schedules",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"presets\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"built_in_key\" TEXT NULL, \"intervals\" TEXT NOT NULL, \"failure_behavior\" TEXT NOT NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"review_schedules\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"built_in_key\" TEXT NULL, \"intervals\" TEXT NOT NULL, \"failure_behavior\" TEXT NOT NULL);"
         }
       ]
     },
@@ -985,7 +985,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"app_settings\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"global_preset_id\" INTEGER NOT NULL REFERENCES presets (id), \"schedule_kind\" TEXT NOT NULL DEFAULT 'fixedTime', \"fixed_time\" INTEGER NOT NULL DEFAULT 720, \"range_start\" INTEGER NOT NULL DEFAULT 540, \"range_end\" INTEGER NOT NULL DEFAULT 1080, \"notification_mode\" TEXT NOT NULL DEFAULT 'perCard', \"mix_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"mix_groups\" IN (0, 1)), \"swipe_reminder_minutes\" INTEGER NULL, \"smooth_due_dates\" INTEGER NOT NULL DEFAULT 0 CHECK (\"smooth_due_dates\" IN (0, 1)), \"quiet_hours_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"quiet_hours_enabled\" IN (0, 1)), \"quiet_start\" INTEGER NOT NULL DEFAULT 1320, \"quiet_end\" INTEGER NOT NULL DEFAULT 480, \"auto_group_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_group_enabled\" IN (0, 1)), \"auto_group_threshold\" INTEGER NOT NULL DEFAULT 10, \"paused_at\" INTEGER NULL, \"pause_shifted_day\" INTEGER NULL, PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"app_settings\" (\"id\" INTEGER NOT NULL DEFAULT 1, \"global_review_schedule_id\" INTEGER NOT NULL REFERENCES review_schedules (id), \"notification_time_kind\" TEXT NOT NULL DEFAULT 'fixedTime', \"fixed_time\" INTEGER NOT NULL DEFAULT 720, \"range_start\" INTEGER NOT NULL DEFAULT 540, \"range_end\" INTEGER NOT NULL DEFAULT 1080, \"notification_mode\" TEXT NOT NULL DEFAULT 'perCard', \"mix_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"mix_groups\" IN (0, 1)), \"swipe_reminder_minutes\" INTEGER NULL, \"smooth_due_dates\" INTEGER NOT NULL DEFAULT 0 CHECK (\"smooth_due_dates\" IN (0, 1)), \"quiet_hours_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"quiet_hours_enabled\" IN (0, 1)), \"quiet_start\" INTEGER NOT NULL DEFAULT 1320, \"quiet_end\" INTEGER NOT NULL DEFAULT 480, \"auto_group_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"auto_group_enabled\" IN (0, 1)), \"auto_group_threshold\" INTEGER NOT NULL DEFAULT 10, \"paused_at\" INTEGER NULL, \"pause_shifted_day\" INTEGER NULL, PRIMARY KEY (\"id\"));"
         }
       ]
     },
@@ -994,7 +994,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"card_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"preset_id\" INTEGER NOT NULL REFERENCES presets (id), \"created_at\" INTEGER NOT NULL, \"asked_sides\" TEXT NOT NULL DEFAULT 'front', \"after_last_step\" TEXT NOT NULL DEFAULT 'acquired', \"remanence_interval\" TEXT NOT NULL DEFAULT 'sixMonths', \"typed_answer\" INTEGER NOT NULL DEFAULT 0 CHECK (\"typed_answer\" IN (0, 1)), \"back_hidden\" INTEGER NOT NULL DEFAULT 0 CHECK (\"back_hidden\" IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"card_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"review_schedule_id\" INTEGER NOT NULL REFERENCES review_schedules (id), \"created_at\" INTEGER NOT NULL, \"asked_sides\" TEXT NOT NULL DEFAULT 'front', \"after_last_step\" TEXT NOT NULL DEFAULT 'acquired', \"remanence_interval\" TEXT NOT NULL DEFAULT 'sixMonths', \"typed_answer\" INTEGER NOT NULL DEFAULT 0 CHECK (\"typed_answer\" IN (0, 1)), \"back_hidden\" INTEGER NOT NULL DEFAULT 0 CHECK (\"back_hidden\" IN (0, 1)));"
         }
       ]
     },

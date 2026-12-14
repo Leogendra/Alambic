@@ -10,9 +10,10 @@ import '../../drift/alambic/generated/schema.dart';
 import '../../support/test_database.dart';
 
 /// Rows of an install at [version], every column set to a value other than
-/// its default, so that a change of default cannot hide a lost value.
+/// its default, so that a change of default cannot hide a lost value. Schema 2
+/// and before name the schedules table "presets" and three columns after it.
 Map<String, List<Map<String, Object?>>> rowsAt(int version) => {
-  'presets': [
+  (version < 3 ? 'presets' : 'review_schedules'): [
     {
       'id': 1,
       'name': 'Standard',
@@ -24,8 +25,8 @@ Map<String, List<Map<String, Object?>>> rowsAt(int version) => {
   'app_settings': [
     {
       'id': 1,
-      'global_preset_id': 1,
-      'schedule_kind': 'timeRange',
+      (version < 3 ? 'global_preset_id' : 'global_review_schedule_id'): 1,
+      (version < 3 ? 'schedule_kind' : 'notification_time_kind'): 'timeRange',
       'fixed_time': 13 * 60,
       'range_start': 8 * 60,
       'range_end': 17 * 60,
@@ -46,7 +47,7 @@ Map<String, List<Map<String, Object?>>> rowsAt(int version) => {
     {
       'id': 1,
       'name': 'Capitals',
-      'preset_id': 1,
+      (version < 3 ? 'preset_id' : 'review_schedule_id'): 1,
       'created_at': 0,
       'asked_sides': 'random',
       'after_last_step': 'remanence',
@@ -110,9 +111,10 @@ void main() {
       final schema = await verifier.schemaAt(version);
       final old = rowsAt(version);
       for (final table in DatabaseSnapshot.insertionOrder) {
-        for (final row in old[table]!) {
+        final oldTable = table == 'review_schedules' ? 'presets' : table;
+        for (final row in old[oldTable]!) {
           schema.rawDatabase.execute(
-            'INSERT INTO "$table" (${row.keys.map((name) => '"$name"').join(', ')}) '
+            'INSERT INTO "$oldTable" (${row.keys.map((name) => '"$name"').join(', ')}) '
             'VALUES (${List.filled(row.length, '?').join(', ')})',
             row.values.toList(),
           );
@@ -135,6 +137,32 @@ void main() {
       await imported.close();
     });
   }
+
+  test('a backup of schema 2 gets the renamed table and columns, '
+      'with the same values', () {
+    final old = rowsAt(2);
+    final expected = rowsAt(3);
+
+    final upgraded = const BackupMigration().upgrade(
+      BackupContents(schemaVersion: 2, tables: old, images: const {}),
+      to: 3,
+    );
+
+    expect(upgraded.tables['review_schedules'], expected['review_schedules']);
+    expect(upgraded.tables['card_groups'], expected['card_groups']);
+    final settings = upgraded.tables['app_settings']!.single;
+    expect(settings['global_review_schedule_id'], 1);
+    expect(settings['notification_time_kind'], 'timeRange');
+    expect(settings['fixed_time'], 13 * 60);
+    expect(upgraded.tables.containsKey('presets'), isFalse);
+    final columns = {
+      for (final rows in upgraded.tables.values)
+        for (final row in rows) ...row.keys,
+    };
+    for (final oldName in ['preset_id', 'global_preset_id', 'schedule_kind']) {
+      expect(columns, isNot(contains(oldName)));
+    }
+  });
 
   test('a backup of a later schema is left as it is', () {
     final contents = BackupContents(

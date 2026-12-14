@@ -42,7 +42,7 @@ class GroupRepository {
             .insert(
               CardGroupsCompanion.insert(
                 name: name,
-                presetId: settings.globalPresetId,
+                reviewScheduleId: settings.globalReviewScheduleId,
                 createdAt: createdAt,
               ),
             );
@@ -55,9 +55,11 @@ class GroupRepository {
 
   /// A review schedule change keeps the step and the due date of every card.
   Future<void> setReviewSchedule(int groupId, int reviewScheduleId) =>
-      (_database.update(_database.cardGroups)
-            ..where((group) => group.id.equals(groupId)))
-          .write(CardGroupsCompanion(presetId: Value(reviewScheduleId)));
+      (_database.update(
+        _database.cardGroups,
+      )..where((group) => group.id.equals(groupId))).write(
+        CardGroupsCompanion(reviewScheduleId: Value(reviewScheduleId)),
+      );
 
   /// The groups that follow [fromReviewScheduleId] follow [toReviewScheduleId] instead. The
   /// steps and due dates of their cards stay as they are.
@@ -65,9 +67,12 @@ class GroupRepository {
     int fromReviewScheduleId,
     int toReviewScheduleId,
   ) =>
-      (_database.update(_database.cardGroups)
-            ..where((group) => group.presetId.equals(fromReviewScheduleId)))
-          .write(CardGroupsCompanion(presetId: Value(toReviewScheduleId)));
+      (_database.update(_database.cardGroups)..where(
+            (group) => group.reviewScheduleId.equals(fromReviewScheduleId),
+          ))
+          .write(
+            CardGroupsCompanion(reviewScheduleId: Value(toReviewScheduleId)),
+          );
 
   /// The face each display of its cards asks. Changes nothing to their
   /// progression.

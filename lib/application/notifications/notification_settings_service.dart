@@ -50,7 +50,7 @@ class NotificationSettingsService {
     final timeSettings = await _settings.loadNotificationTimeSettings();
     await saveNotificationTimeSettings(
       timeSettings.copyWith(
-        scheduleKind: NotificationTimeKind.fixedTime,
+        kind: NotificationTimeKind.fixedTime,
         fixedTime: time,
       ),
     );

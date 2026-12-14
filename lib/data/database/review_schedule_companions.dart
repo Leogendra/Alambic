@@ -6,14 +6,14 @@ import 'alambic_database.dart';
 /// Writes a domain [ReviewSchedule] into the review schedules table.
 abstract final class ReviewScheduleCompanions {
   /// Companion for an insert: the stored id is assigned by the database.
-  static PresetsCompanion forInsert(ReviewSchedule reviewSchedule) =>
+  static ReviewSchedulesCompanion forInsert(ReviewSchedule reviewSchedule) =>
       _fields(reviewSchedule).copyWith(id: const Value.absent());
 
-  static PresetsCompanion forUpdate(ReviewSchedule reviewSchedule) =>
+  static ReviewSchedulesCompanion forUpdate(ReviewSchedule reviewSchedule) =>
       _fields(reviewSchedule);
 
-  static PresetsCompanion _fields(ReviewSchedule reviewSchedule) =>
-      PresetsCompanion(
+  static ReviewSchedulesCompanion _fields(ReviewSchedule reviewSchedule) =>
+      ReviewSchedulesCompanion(
         id: Value(reviewSchedule.id),
         name: Value(reviewSchedule.name),
         builtInKey: Value(reviewSchedule.builtInKey),

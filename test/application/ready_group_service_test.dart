@@ -216,7 +216,7 @@ void main() {
     final group = await GroupRepository(database).watchById(groupId).first;
     expect(group!.name, 'Capitals · World');
     expect(
-      group.presetId,
+      group.reviewScheduleId,
       (await ReviewScheduleRepository(
         database,
       ).loadCatalog()).globalReviewScheduleId,

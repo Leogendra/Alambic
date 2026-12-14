@@ -3,12 +3,12 @@
 part of 'alambic_database.dart';
 
 // ignore_for_file: type=lint
-class $PresetsTable extends Presets
-    with TableInfo<$PresetsTable, ReviewSchedule> {
+class $ReviewSchedulesTable extends ReviewSchedules
+    with TableInfo<$ReviewSchedulesTable, ReviewSchedule> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PresetsTable(this.attachedDatabase, [this._alias]);
+  $ReviewSchedulesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -41,7 +41,7 @@ class $PresetsTable extends Presets
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<BuiltInReviewScheduleKey?>(
-        $PresetsTable.$converterbuiltInKeyn,
+        $ReviewSchedulesTable.$converterbuiltInKeyn,
       );
   @override
   late final GeneratedColumnWithTypeConverter<
@@ -56,17 +56,20 @@ class $PresetsTable extends Presets
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<List<ReviewScheduleInterval>>(
-        $PresetsTable.$converterintervals,
+        $ReviewSchedulesTable.$converterintervals,
       );
   @override
   late final GeneratedColumnWithTypeConverter<FailureBehavior, String>
-  failureBehavior = GeneratedColumn<String>(
-    'failure_behavior',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  ).withConverter<FailureBehavior>($PresetsTable.$converterfailureBehavior);
+  failureBehavior =
+      GeneratedColumn<String>(
+        'failure_behavior',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<FailureBehavior>(
+        $ReviewSchedulesTable.$converterfailureBehavior,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -79,7 +82,7 @@ class $PresetsTable extends Presets
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'presets';
+  static const String $name = 'review_schedules';
   @override
   VerificationContext validateIntegrity(
     Insertable<ReviewSchedule> instance, {
@@ -115,19 +118,19 @@ class $PresetsTable extends Presets
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      builtInKey: $PresetsTable.$converterbuiltInKeyn.fromSql(
+      builtInKey: $ReviewSchedulesTable.$converterbuiltInKeyn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}built_in_key'],
         ),
       ),
-      intervals: $PresetsTable.$converterintervals.fromSql(
+      intervals: $ReviewSchedulesTable.$converterintervals.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}intervals'],
         )!,
       ),
-      failureBehavior: $PresetsTable.$converterfailureBehavior.fromSql(
+      failureBehavior: $ReviewSchedulesTable.$converterfailureBehavior.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}failure_behavior'],
@@ -137,8 +140,8 @@ class $PresetsTable extends Presets
   }
 
   @override
-  $PresetsTable createAlias(String alias) {
-    return $PresetsTable(attachedDatabase, alias);
+  $ReviewSchedulesTable createAlias(String alias) {
+    return $ReviewSchedulesTable(attachedDatabase, alias);
   }
 
   static JsonTypeConverter2<BuiltInReviewScheduleKey, String, String>
@@ -155,20 +158,20 @@ class $PresetsTable extends Presets
   );
 }
 
-class PresetsCompanion extends UpdateCompanion<ReviewSchedule> {
+class ReviewSchedulesCompanion extends UpdateCompanion<ReviewSchedule> {
   final Value<int> id;
   final Value<String> name;
   final Value<BuiltInReviewScheduleKey?> builtInKey;
   final Value<List<ReviewScheduleInterval>> intervals;
   final Value<FailureBehavior> failureBehavior;
-  const PresetsCompanion({
+  const ReviewSchedulesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.builtInKey = const Value.absent(),
     this.intervals = const Value.absent(),
     this.failureBehavior = const Value.absent(),
   });
-  PresetsCompanion.insert({
+  ReviewSchedulesCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.builtInKey = const Value.absent(),
@@ -193,14 +196,14 @@ class PresetsCompanion extends UpdateCompanion<ReviewSchedule> {
     });
   }
 
-  PresetsCompanion copyWith({
+  ReviewSchedulesCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
     Value<BuiltInReviewScheduleKey?>? builtInKey,
     Value<List<ReviewScheduleInterval>>? intervals,
     Value<FailureBehavior>? failureBehavior,
   }) {
-    return PresetsCompanion(
+    return ReviewSchedulesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       builtInKey: builtInKey ?? this.builtInKey,
@@ -220,17 +223,19 @@ class PresetsCompanion extends UpdateCompanion<ReviewSchedule> {
     }
     if (builtInKey.present) {
       map['built_in_key'] = Variable<String>(
-        $PresetsTable.$converterbuiltInKeyn.toSql(builtInKey.value),
+        $ReviewSchedulesTable.$converterbuiltInKeyn.toSql(builtInKey.value),
       );
     }
     if (intervals.present) {
       map['intervals'] = Variable<String>(
-        $PresetsTable.$converterintervals.toSql(intervals.value),
+        $ReviewSchedulesTable.$converterintervals.toSql(intervals.value),
       );
     }
     if (failureBehavior.present) {
       map['failure_behavior'] = Variable<String>(
-        $PresetsTable.$converterfailureBehavior.toSql(failureBehavior.value),
+        $ReviewSchedulesTable.$converterfailureBehavior.toSql(
+          failureBehavior.value,
+        ),
       );
     }
     return map;
@@ -238,7 +243,7 @@ class PresetsCompanion extends UpdateCompanion<ReviewSchedule> {
 
   @override
   String toString() {
-    return (StringBuffer('PresetsCompanion(')
+    return (StringBuffer('ReviewSchedulesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('builtInKey: $builtInKey, ')
@@ -265,32 +270,31 @@ class $AppSettingsTable extends AppSettings
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _globalPresetIdMeta = const VerificationMeta(
-    'globalPresetId',
-  );
+  static const VerificationMeta _globalReviewScheduleIdMeta =
+      const VerificationMeta('globalReviewScheduleId');
   @override
-  late final GeneratedColumn<int> globalPresetId = GeneratedColumn<int>(
-    'global_preset_id',
+  late final GeneratedColumn<int> globalReviewScheduleId = GeneratedColumn<int>(
+    'global_review_schedule_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES presets (id)',
+      'REFERENCES review_schedules (id)',
     ),
   );
   @override
   late final GeneratedColumnWithTypeConverter<NotificationTimeKind, String>
-  scheduleKind =
+  notificationTimeKind =
       GeneratedColumn<String>(
-        'schedule_kind',
+        'notification_time_kind',
         aliasedName,
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
         defaultValue: Constant(NotificationTimeKind.fixedTime.name),
       ).withConverter<NotificationTimeKind>(
-        $AppSettingsTable.$converterscheduleKind,
+        $AppSettingsTable.$converternotificationTimeKind,
       );
   @override
   late final GeneratedColumnWithTypeConverter<ClockTime, int> fixedTime =
@@ -462,8 +466,8 @@ class $AppSettingsTable extends AppSettings
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    globalPresetId,
-    scheduleKind,
+    globalReviewScheduleId,
+    notificationTimeKind,
     fixedTime,
     rangeStart,
     rangeEnd,
@@ -494,16 +498,16 @@ class $AppSettingsTable extends AppSettings
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('global_preset_id')) {
+    if (data.containsKey('global_review_schedule_id')) {
       context.handle(
-        _globalPresetIdMeta,
-        globalPresetId.isAcceptableOrUnknown(
-          data['global_preset_id']!,
-          _globalPresetIdMeta,
+        _globalReviewScheduleIdMeta,
+        globalReviewScheduleId.isAcceptableOrUnknown(
+          data['global_review_schedule_id']!,
+          _globalReviewScheduleIdMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_globalPresetIdMeta);
+      context.missing(_globalReviewScheduleIdMeta);
     }
     if (data.containsKey('mix_groups')) {
       context.handle(
@@ -584,16 +588,17 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      globalPresetId: attachedDatabase.typeMapping.read(
+      globalReviewScheduleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}global_preset_id'],
+        data['${effectivePrefix}global_review_schedule_id'],
       )!,
-      scheduleKind: $AppSettingsTable.$converterscheduleKind.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}schedule_kind'],
-        )!,
-      ),
+      notificationTimeKind: $AppSettingsTable.$converternotificationTimeKind
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}notification_time_kind'],
+            )!,
+          ),
       fixedTime: $AppSettingsTable.$converterfixedTime.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -671,9 +676,10 @@ class $AppSettingsTable extends AppSettings
   }
 
   static JsonTypeConverter2<NotificationTimeKind, String, String>
-  $converterscheduleKind = const EnumNameConverter<NotificationTimeKind>(
-    NotificationTimeKind.values,
-  );
+  $converternotificationTimeKind =
+      const EnumNameConverter<NotificationTimeKind>(
+        NotificationTimeKind.values,
+      );
   static TypeConverter<ClockTime, int> $converterfixedTime =
       const ClockTimeConverter();
   static TypeConverter<ClockTime, int> $converterrangeStart =
@@ -693,11 +699,11 @@ class $AppSettingsTable extends AppSettings
 class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   /// Always 1: the table holds a single row.
   final int id;
-  final int globalPresetId;
+  final int globalReviewScheduleId;
 
   /// Notification time and notification mode of the whole app, see
   /// `NotificationTimeSettings`.
-  final NotificationTimeKind scheduleKind;
+  final NotificationTimeKind notificationTimeKind;
   final ClockTime fixedTime;
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
@@ -725,8 +731,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final DateTime? pauseShiftedDay;
   const AppSettingsRow({
     required this.id,
-    required this.globalPresetId,
-    required this.scheduleKind,
+    required this.globalReviewScheduleId,
+    required this.notificationTimeKind,
     required this.fixedTime,
     required this.rangeStart,
     required this.rangeEnd,
@@ -746,10 +752,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['global_preset_id'] = Variable<int>(globalPresetId);
+    map['global_review_schedule_id'] = Variable<int>(globalReviewScheduleId);
     {
-      map['schedule_kind'] = Variable<String>(
-        $AppSettingsTable.$converterscheduleKind.toSql(scheduleKind),
+      map['notification_time_kind'] = Variable<String>(
+        $AppSettingsTable.$converternotificationTimeKind.toSql(
+          notificationTimeKind,
+        ),
       );
     }
     {
@@ -802,8 +810,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   AppSettingsCompanion toCompanion(bool nullToAbsent) {
     return AppSettingsCompanion(
       id: Value(id),
-      globalPresetId: Value(globalPresetId),
-      scheduleKind: Value(scheduleKind),
+      globalReviewScheduleId: Value(globalReviewScheduleId),
+      notificationTimeKind: Value(notificationTimeKind),
       fixedTime: Value(fixedTime),
       rangeStart: Value(rangeStart),
       rangeEnd: Value(rangeEnd),
@@ -834,10 +842,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AppSettingsRow(
       id: serializer.fromJson<int>(json['id']),
-      globalPresetId: serializer.fromJson<int>(json['globalPresetId']),
-      scheduleKind: $AppSettingsTable.$converterscheduleKind.fromJson(
-        serializer.fromJson<String>(json['scheduleKind']),
+      globalReviewScheduleId: serializer.fromJson<int>(
+        json['globalReviewScheduleId'],
       ),
+      notificationTimeKind: $AppSettingsTable.$converternotificationTimeKind
+          .fromJson(serializer.fromJson<String>(json['notificationTimeKind'])),
       fixedTime: serializer.fromJson<ClockTime>(json['fixedTime']),
       rangeStart: serializer.fromJson<ClockTime>(json['rangeStart']),
       rangeEnd: serializer.fromJson<ClockTime>(json['rangeEnd']),
@@ -863,9 +872,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'globalPresetId': serializer.toJson<int>(globalPresetId),
-      'scheduleKind': serializer.toJson<String>(
-        $AppSettingsTable.$converterscheduleKind.toJson(scheduleKind),
+      'globalReviewScheduleId': serializer.toJson<int>(globalReviewScheduleId),
+      'notificationTimeKind': serializer.toJson<String>(
+        $AppSettingsTable.$converternotificationTimeKind.toJson(
+          notificationTimeKind,
+        ),
       ),
       'fixedTime': serializer.toJson<ClockTime>(fixedTime),
       'rangeStart': serializer.toJson<ClockTime>(rangeStart),
@@ -888,8 +899,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
   AppSettingsRow copyWith({
     int? id,
-    int? globalPresetId,
-    NotificationTimeKind? scheduleKind,
+    int? globalReviewScheduleId,
+    NotificationTimeKind? notificationTimeKind,
     ClockTime? fixedTime,
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
@@ -906,8 +917,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     Value<DateTime?> pauseShiftedDay = const Value.absent(),
   }) => AppSettingsRow(
     id: id ?? this.id,
-    globalPresetId: globalPresetId ?? this.globalPresetId,
-    scheduleKind: scheduleKind ?? this.scheduleKind,
+    globalReviewScheduleId:
+        globalReviewScheduleId ?? this.globalReviewScheduleId,
+    notificationTimeKind: notificationTimeKind ?? this.notificationTimeKind,
     fixedTime: fixedTime ?? this.fixedTime,
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
@@ -930,12 +942,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
       id: data.id.present ? data.id.value : this.id,
-      globalPresetId: data.globalPresetId.present
-          ? data.globalPresetId.value
-          : this.globalPresetId,
-      scheduleKind: data.scheduleKind.present
-          ? data.scheduleKind.value
-          : this.scheduleKind,
+      globalReviewScheduleId: data.globalReviewScheduleId.present
+          ? data.globalReviewScheduleId.value
+          : this.globalReviewScheduleId,
+      notificationTimeKind: data.notificationTimeKind.present
+          ? data.notificationTimeKind.value
+          : this.notificationTimeKind,
       fixedTime: data.fixedTime.present ? data.fixedTime.value : this.fixedTime,
       rangeStart: data.rangeStart.present
           ? data.rangeStart.value
@@ -975,8 +987,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   String toString() {
     return (StringBuffer('AppSettingsRow(')
           ..write('id: $id, ')
-          ..write('globalPresetId: $globalPresetId, ')
-          ..write('scheduleKind: $scheduleKind, ')
+          ..write('globalReviewScheduleId: $globalReviewScheduleId, ')
+          ..write('notificationTimeKind: $notificationTimeKind, ')
           ..write('fixedTime: $fixedTime, ')
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
@@ -998,8 +1010,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   @override
   int get hashCode => Object.hash(
     id,
-    globalPresetId,
-    scheduleKind,
+    globalReviewScheduleId,
+    notificationTimeKind,
     fixedTime,
     rangeStart,
     rangeEnd,
@@ -1020,8 +1032,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       identical(this, other) ||
       (other is AppSettingsRow &&
           other.id == this.id &&
-          other.globalPresetId == this.globalPresetId &&
-          other.scheduleKind == this.scheduleKind &&
+          other.globalReviewScheduleId == this.globalReviewScheduleId &&
+          other.notificationTimeKind == this.notificationTimeKind &&
           other.fixedTime == this.fixedTime &&
           other.rangeStart == this.rangeStart &&
           other.rangeEnd == this.rangeEnd &&
@@ -1040,8 +1052,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<int> id;
-  final Value<int> globalPresetId;
-  final Value<NotificationTimeKind> scheduleKind;
+  final Value<int> globalReviewScheduleId;
+  final Value<NotificationTimeKind> notificationTimeKind;
   final Value<ClockTime> fixedTime;
   final Value<ClockTime> rangeStart;
   final Value<ClockTime> rangeEnd;
@@ -1058,8 +1070,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<DateTime?> pauseShiftedDay;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
-    this.globalPresetId = const Value.absent(),
-    this.scheduleKind = const Value.absent(),
+    this.globalReviewScheduleId = const Value.absent(),
+    this.notificationTimeKind = const Value.absent(),
     this.fixedTime = const Value.absent(),
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
@@ -1077,8 +1089,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
-    required int globalPresetId,
-    this.scheduleKind = const Value.absent(),
+    required int globalReviewScheduleId,
+    this.notificationTimeKind = const Value.absent(),
     this.fixedTime = const Value.absent(),
     this.rangeStart = const Value.absent(),
     this.rangeEnd = const Value.absent(),
@@ -1093,11 +1105,11 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.autoGroupThreshold = const Value.absent(),
     this.pausedAt = const Value.absent(),
     this.pauseShiftedDay = const Value.absent(),
-  }) : globalPresetId = Value(globalPresetId);
+  }) : globalReviewScheduleId = Value(globalReviewScheduleId);
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
-    Expression<int>? globalPresetId,
-    Expression<String>? scheduleKind,
+    Expression<int>? globalReviewScheduleId,
+    Expression<String>? notificationTimeKind,
     Expression<int>? fixedTime,
     Expression<int>? rangeStart,
     Expression<int>? rangeEnd,
@@ -1115,8 +1127,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (globalPresetId != null) 'global_preset_id': globalPresetId,
-      if (scheduleKind != null) 'schedule_kind': scheduleKind,
+      if (globalReviewScheduleId != null)
+        'global_review_schedule_id': globalReviewScheduleId,
+      if (notificationTimeKind != null)
+        'notification_time_kind': notificationTimeKind,
       if (fixedTime != null) 'fixed_time': fixedTime,
       if (rangeStart != null) 'range_start': rangeStart,
       if (rangeEnd != null) 'range_end': rangeEnd,
@@ -1138,8 +1152,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
 
   AppSettingsCompanion copyWith({
     Value<int>? id,
-    Value<int>? globalPresetId,
-    Value<NotificationTimeKind>? scheduleKind,
+    Value<int>? globalReviewScheduleId,
+    Value<NotificationTimeKind>? notificationTimeKind,
     Value<ClockTime>? fixedTime,
     Value<ClockTime>? rangeStart,
     Value<ClockTime>? rangeEnd,
@@ -1157,8 +1171,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
-      globalPresetId: globalPresetId ?? this.globalPresetId,
-      scheduleKind: scheduleKind ?? this.scheduleKind,
+      globalReviewScheduleId:
+          globalReviewScheduleId ?? this.globalReviewScheduleId,
+      notificationTimeKind: notificationTimeKind ?? this.notificationTimeKind,
       fixedTime: fixedTime ?? this.fixedTime,
       rangeStart: rangeStart ?? this.rangeStart,
       rangeEnd: rangeEnd ?? this.rangeEnd,
@@ -1182,12 +1197,16 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (globalPresetId.present) {
-      map['global_preset_id'] = Variable<int>(globalPresetId.value);
+    if (globalReviewScheduleId.present) {
+      map['global_review_schedule_id'] = Variable<int>(
+        globalReviewScheduleId.value,
+      );
     }
-    if (scheduleKind.present) {
-      map['schedule_kind'] = Variable<String>(
-        $AppSettingsTable.$converterscheduleKind.toSql(scheduleKind.value),
+    if (notificationTimeKind.present) {
+      map['notification_time_kind'] = Variable<String>(
+        $AppSettingsTable.$converternotificationTimeKind.toSql(
+          notificationTimeKind.value,
+        ),
       );
     }
     if (fixedTime.present) {
@@ -1253,8 +1272,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   String toString() {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
-          ..write('globalPresetId: $globalPresetId, ')
-          ..write('scheduleKind: $scheduleKind, ')
+          ..write('globalReviewScheduleId: $globalReviewScheduleId, ')
+          ..write('notificationTimeKind: $notificationTimeKind, ')
           ..write('fixedTime: $fixedTime, ')
           ..write('rangeStart: $rangeStart, ')
           ..write('rangeEnd: $rangeEnd, ')
@@ -1302,18 +1321,18 @@ class $CardGroupsTable extends CardGroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _presetIdMeta = const VerificationMeta(
-    'presetId',
+  static const VerificationMeta _reviewScheduleIdMeta = const VerificationMeta(
+    'reviewScheduleId',
   );
   @override
-  late final GeneratedColumn<int> presetId = GeneratedColumn<int>(
-    'preset_id',
+  late final GeneratedColumn<int> reviewScheduleId = GeneratedColumn<int>(
+    'review_schedule_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES presets (id)',
+      'REFERENCES review_schedules (id)',
     ),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
@@ -1394,7 +1413,7 @@ class $CardGroupsTable extends CardGroups
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    presetId,
+    reviewScheduleId,
     createdAt,
     askedSides,
     afterLastStep,
@@ -1425,13 +1444,16 @@ class $CardGroupsTable extends CardGroups
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (data.containsKey('preset_id')) {
+    if (data.containsKey('review_schedule_id')) {
       context.handle(
-        _presetIdMeta,
-        presetId.isAcceptableOrUnknown(data['preset_id']!, _presetIdMeta),
+        _reviewScheduleIdMeta,
+        reviewScheduleId.isAcceptableOrUnknown(
+          data['review_schedule_id']!,
+          _reviewScheduleIdMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_presetIdMeta);
+      context.missing(_reviewScheduleIdMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -1473,9 +1495,9 @@ class $CardGroupsTable extends CardGroups
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      presetId: attachedDatabase.typeMapping.read(
+      reviewScheduleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}preset_id'],
+        data['${effectivePrefix}review_schedule_id'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1530,7 +1552,7 @@ class $CardGroupsTable extends CardGroups
 class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
   final Value<int> id;
   final Value<String> name;
-  final Value<int> presetId;
+  final Value<int> reviewScheduleId;
   final Value<DateTime> createdAt;
   final Value<AskedSides> askedSides;
   final Value<AfterLastStep> afterLastStep;
@@ -1540,7 +1562,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
   const CardGroupsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.presetId = const Value.absent(),
+    this.reviewScheduleId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.askedSides = const Value.absent(),
     this.afterLastStep = const Value.absent(),
@@ -1551,7 +1573,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
   CardGroupsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
-    required int presetId,
+    required int reviewScheduleId,
     required DateTime createdAt,
     this.askedSides = const Value.absent(),
     this.afterLastStep = const Value.absent(),
@@ -1559,12 +1581,12 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
     this.typedAnswer = const Value.absent(),
     this.backHidden = const Value.absent(),
   }) : name = Value(name),
-       presetId = Value(presetId),
+       reviewScheduleId = Value(reviewScheduleId),
        createdAt = Value(createdAt);
   static Insertable<CardGroup> custom({
     Expression<int>? id,
     Expression<String>? name,
-    Expression<int>? presetId,
+    Expression<int>? reviewScheduleId,
     Expression<DateTime>? createdAt,
     Expression<String>? askedSides,
     Expression<String>? afterLastStep,
@@ -1575,7 +1597,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (presetId != null) 'preset_id': presetId,
+      if (reviewScheduleId != null) 'review_schedule_id': reviewScheduleId,
       if (createdAt != null) 'created_at': createdAt,
       if (askedSides != null) 'asked_sides': askedSides,
       if (afterLastStep != null) 'after_last_step': afterLastStep,
@@ -1588,7 +1610,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
   CardGroupsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<int>? presetId,
+    Value<int>? reviewScheduleId,
     Value<DateTime>? createdAt,
     Value<AskedSides>? askedSides,
     Value<AfterLastStep>? afterLastStep,
@@ -1599,7 +1621,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
     return CardGroupsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      presetId: presetId ?? this.presetId,
+      reviewScheduleId: reviewScheduleId ?? this.reviewScheduleId,
       createdAt: createdAt ?? this.createdAt,
       askedSides: askedSides ?? this.askedSides,
       afterLastStep: afterLastStep ?? this.afterLastStep,
@@ -1618,8 +1640,8 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (presetId.present) {
-      map['preset_id'] = Variable<int>(presetId.value);
+    if (reviewScheduleId.present) {
+      map['review_schedule_id'] = Variable<int>(reviewScheduleId.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -1655,7 +1677,7 @@ class CardGroupsCompanion extends UpdateCompanion<CardGroup> {
     return (StringBuffer('CardGroupsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('presetId: $presetId, ')
+          ..write('reviewScheduleId: $reviewScheduleId, ')
           ..write('createdAt: $createdAt, ')
           ..write('askedSides: $askedSides, ')
           ..write('afterLastStep: $afterLastStep, ')
@@ -2959,7 +2981,9 @@ class ReviewRecordsCompanion extends UpdateCompanion<ReviewRecord> {
 abstract class _$AlambicDatabase extends GeneratedDatabase {
   _$AlambicDatabase(QueryExecutor e) : super(e);
   $AlambicDatabaseManager get managers => $AlambicDatabaseManager(this);
-  late final $PresetsTable presets = $PresetsTable(this);
+  late final $ReviewSchedulesTable reviewSchedules = $ReviewSchedulesTable(
+    this,
+  );
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $CardGroupsTable cardGroups = $CardGroupsTable(this);
   late final $DistillationsTable distillations = $DistillationsTable(this);
@@ -2978,7 +3002,7 @@ abstract class _$AlambicDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    presets,
+    reviewSchedules,
     appSettings,
     cardGroups,
     distillations,
@@ -3013,36 +3037,48 @@ abstract class _$AlambicDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$PresetsTableCreateCompanionBuilder = PresetsCompanion Function({
-  Value<int> id,
-  required String name,
-  Value<BuiltInReviewScheduleKey?> builtInKey,
-  required List<ReviewScheduleInterval> intervals,
-  required FailureBehavior failureBehavior,
-});
-typedef $$PresetsTableUpdateCompanionBuilder = PresetsCompanion Function({
-  Value<int> id,
-  Value<String> name,
-  Value<BuiltInReviewScheduleKey?> builtInKey,
-  Value<List<ReviewScheduleInterval>> intervals,
-  Value<FailureBehavior> failureBehavior,
-});
+typedef $$ReviewSchedulesTableCreateCompanionBuilder =
+    ReviewSchedulesCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<BuiltInReviewScheduleKey?> builtInKey,
+      required List<ReviewScheduleInterval> intervals,
+      required FailureBehavior failureBehavior,
+    });
+typedef $$ReviewSchedulesTableUpdateCompanionBuilder =
+    ReviewSchedulesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<BuiltInReviewScheduleKey?> builtInKey,
+      Value<List<ReviewScheduleInterval>> intervals,
+      Value<FailureBehavior> failureBehavior,
+    });
 
-final class $$PresetsTableReferences
-    extends BaseReferences<_$AlambicDatabase, $PresetsTable, ReviewSchedule> {
-  $$PresetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$ReviewSchedulesTableReferences
+    extends
+        BaseReferences<
+          _$AlambicDatabase,
+          $ReviewSchedulesTable,
+          ReviewSchedule
+        > {
+  $$ReviewSchedulesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
   static MultiTypedResultKey<$AppSettingsTable, List<AppSettingsRow>>
   _appSettingsRefsTable(_$AlambicDatabase db) => MultiTypedResultKey.fromTable(
     db.appSettings,
-    aliasName: 'presets__id__app_settings__global_preset_id',
+    aliasName: 'review_schedules__id__app_settings__global_review_schedule_id',
   );
 
   $$AppSettingsTableProcessedTableManager get appSettingsRefs {
-    final manager = $$AppSettingsTableTableManager(
-      $_db,
-      $_db.appSettings,
-    ).filter((f) => f.globalPresetId.id.sqlEquals($_itemColumn<int>('id')!));
+    final manager = $$AppSettingsTableTableManager($_db, $_db.appSettings)
+        .filter(
+          (f) =>
+              f.globalReviewScheduleId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
 
     final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
     return ProcessedTableManager(
@@ -3053,14 +3089,14 @@ final class $$PresetsTableReferences
   static MultiTypedResultKey<$CardGroupsTable, List<CardGroup>>
   _cardGroupsRefsTable(_$AlambicDatabase db) => MultiTypedResultKey.fromTable(
     db.cardGroups,
-    aliasName: 'presets__id__card_groups__preset_id',
+    aliasName: 'review_schedules__id__card_groups__review_schedule_id',
   );
 
   $$CardGroupsTableProcessedTableManager get cardGroupsRefs {
     final manager = $$CardGroupsTableTableManager(
       $_db,
       $_db.cardGroups,
-    ).filter((f) => f.presetId.id.sqlEquals($_itemColumn<int>('id')!));
+    ).filter((f) => f.reviewScheduleId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_cardGroupsRefsTable($_db));
     return ProcessedTableManager(
@@ -3069,9 +3105,9 @@ final class $$PresetsTableReferences
   }
 }
 
-class $$PresetsTableFilterComposer
-    extends Composer<_$AlambicDatabase, $PresetsTable> {
-  $$PresetsTableFilterComposer({
+class $$ReviewSchedulesTableFilterComposer
+    extends Composer<_$AlambicDatabase, $ReviewSchedulesTable> {
+  $$ReviewSchedulesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3121,7 +3157,7 @@ class $$PresetsTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.appSettings,
-      getReferencedColumn: (t) => t.globalPresetId,
+      getReferencedColumn: (t) => t.globalReviewScheduleId,
       builder:
           (
             joinBuilder, {
@@ -3146,7 +3182,7 @@ class $$PresetsTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.cardGroups,
-      getReferencedColumn: (t) => t.presetId,
+      getReferencedColumn: (t) => t.reviewScheduleId,
       builder:
           (
             joinBuilder, {
@@ -3165,9 +3201,9 @@ class $$PresetsTableFilterComposer
   }
 }
 
-class $$PresetsTableOrderingComposer
-    extends Composer<_$AlambicDatabase, $PresetsTable> {
-  $$PresetsTableOrderingComposer({
+class $$ReviewSchedulesTableOrderingComposer
+    extends Composer<_$AlambicDatabase, $ReviewSchedulesTable> {
+  $$ReviewSchedulesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3200,9 +3236,9 @@ class $$PresetsTableOrderingComposer
   );
 }
 
-class $$PresetsTableAnnotationComposer
-    extends Composer<_$AlambicDatabase, $PresetsTable> {
-  $$PresetsTableAnnotationComposer({
+class $$ReviewSchedulesTableAnnotationComposer
+    extends Composer<_$AlambicDatabase, $ReviewSchedulesTable> {
+  $$ReviewSchedulesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3238,7 +3274,7 @@ class $$PresetsTableAnnotationComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.appSettings,
-      getReferencedColumn: (t) => t.globalPresetId,
+      getReferencedColumn: (t) => t.globalReviewScheduleId,
       builder:
           (
             joinBuilder, {
@@ -3263,7 +3299,7 @@ class $$PresetsTableAnnotationComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.cardGroups,
-      getReferencedColumn: (t) => t.presetId,
+      getReferencedColumn: (t) => t.reviewScheduleId,
       builder:
           (
             joinBuilder, {
@@ -3282,32 +3318,34 @@ class $$PresetsTableAnnotationComposer
   }
 }
 
-class $$PresetsTableTableManager
+class $$ReviewSchedulesTableTableManager
     extends
         RootTableManager<
           _$AlambicDatabase,
-          $PresetsTable,
+          $ReviewSchedulesTable,
           ReviewSchedule,
-          $$PresetsTableFilterComposer,
-          $$PresetsTableOrderingComposer,
-          $$PresetsTableAnnotationComposer,
-          $$PresetsTableCreateCompanionBuilder,
-          $$PresetsTableUpdateCompanionBuilder,
-          (ReviewSchedule, $$PresetsTableReferences),
+          $$ReviewSchedulesTableFilterComposer,
+          $$ReviewSchedulesTableOrderingComposer,
+          $$ReviewSchedulesTableAnnotationComposer,
+          $$ReviewSchedulesTableCreateCompanionBuilder,
+          $$ReviewSchedulesTableUpdateCompanionBuilder,
+          (ReviewSchedule, $$ReviewSchedulesTableReferences),
           ReviewSchedule,
           PrefetchHooks Function({bool appSettingsRefs, bool cardGroupsRefs})
         > {
-  $$PresetsTableTableManager(_$AlambicDatabase db, $PresetsTable table)
-    : super(
+  $$ReviewSchedulesTableTableManager(
+    _$AlambicDatabase db,
+    $ReviewSchedulesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$PresetsTableFilterComposer($db: db, $table: table),
+              $$ReviewSchedulesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$PresetsTableOrderingComposer($db: db, $table: table),
+              $$ReviewSchedulesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$PresetsTableAnnotationComposer($db: db, $table: table),
+              $$ReviewSchedulesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -3317,7 +3355,7 @@ class $$PresetsTableTableManager
                 Value<List<ReviewScheduleInterval>> intervals =
                     const Value.absent(),
                 Value<FailureBehavior> failureBehavior = const Value.absent(),
-              }) => PresetsCompanion(
+              }) => ReviewSchedulesCompanion(
                 id: id,
                 name: name,
                 builtInKey: builtInKey,
@@ -3332,7 +3370,7 @@ class $$PresetsTableTableManager
                     const Value.absent(),
                 required List<ReviewScheduleInterval> intervals,
                 required FailureBehavior failureBehavior,
-              }) => PresetsCompanion.insert(
+              }) => ReviewSchedulesCompanion.insert(
                 id: id,
                 name: name,
                 builtInKey: builtInKey,
@@ -3342,8 +3380,8 @@ class $$PresetsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$PresetsTable, ReviewSchedule>(table),
-                  $$PresetsTableReferences(db, table, e),
+                  e.readTable<$ReviewSchedulesTable, ReviewSchedule>(table),
+                  $$ReviewSchedulesTableReferences(db, table, e),
                 ),
               )
               .toList(),
@@ -3361,41 +3399,41 @@ class $$PresetsTableTableManager
                       if (appSettingsRefs)
                         await $_getPrefetchedDataByColumns<
                           ReviewSchedule,
-                          $PresetsTable,
+                          $ReviewSchedulesTable,
                           AppSettingsRow,
                           $AppSettingsTable
                         >(
                           currentTable: table,
-                          referencedTable: $$PresetsTableReferences
+                          referencedTable: $$ReviewSchedulesTableReferences
                               ._appSettingsRefsTable(db),
                           managerFromTypedResult: (p0) =>
-                              $$PresetsTableReferences(
+                              $$ReviewSchedulesTableReferences(
                                 db,
                                 table,
                                 p0,
                               ).appSettingsRefs,
                           currentColumn: 'id',
-                          referencedColumn: 'global_preset_id',
+                          referencedColumn: 'global_review_schedule_id',
                           typedResults: items,
                         ),
                       if (cardGroupsRefs)
                         await $_getPrefetchedDataByColumns<
                           ReviewSchedule,
-                          $PresetsTable,
+                          $ReviewSchedulesTable,
                           CardGroup,
                           $CardGroupsTable
                         >(
                           currentTable: table,
-                          referencedTable: $$PresetsTableReferences
+                          referencedTable: $$ReviewSchedulesTableReferences
                               ._cardGroupsRefsTable(db),
                           managerFromTypedResult: (p0) =>
-                              $$PresetsTableReferences(
+                              $$ReviewSchedulesTableReferences(
                                 db,
                                 table,
                                 p0,
                               ).cardGroupsRefs,
                           currentColumn: 'id',
-                          referencedColumn: 'preset_id',
+                          referencedColumn: 'review_schedule_id',
                           typedResults: items,
                         ),
                     ];
@@ -3406,25 +3444,25 @@ class $$PresetsTableTableManager
       );
 }
 
-typedef $$PresetsTableProcessedTableManager =
+typedef $$ReviewSchedulesTableProcessedTableManager =
     ProcessedTableManager<
       _$AlambicDatabase,
-      $PresetsTable,
+      $ReviewSchedulesTable,
       ReviewSchedule,
-      $$PresetsTableFilterComposer,
-      $$PresetsTableOrderingComposer,
-      $$PresetsTableAnnotationComposer,
-      $$PresetsTableCreateCompanionBuilder,
-      $$PresetsTableUpdateCompanionBuilder,
-      (ReviewSchedule, $$PresetsTableReferences),
+      $$ReviewSchedulesTableFilterComposer,
+      $$ReviewSchedulesTableOrderingComposer,
+      $$ReviewSchedulesTableAnnotationComposer,
+      $$ReviewSchedulesTableCreateCompanionBuilder,
+      $$ReviewSchedulesTableUpdateCompanionBuilder,
+      (ReviewSchedule, $$ReviewSchedulesTableReferences),
       ReviewSchedule,
       PrefetchHooks Function({bool appSettingsRefs, bool cardGroupsRefs})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
-      required int globalPresetId,
-      Value<NotificationTimeKind> scheduleKind,
+      required int globalReviewScheduleId,
+      Value<NotificationTimeKind> notificationTimeKind,
       Value<ClockTime> fixedTime,
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
@@ -3443,8 +3481,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
-      Value<int> globalPresetId,
-      Value<NotificationTimeKind> scheduleKind,
+      Value<int> globalReviewScheduleId,
+      Value<NotificationTimeKind> notificationTimeKind,
       Value<ClockTime> fixedTime,
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
@@ -3466,17 +3504,22 @@ final class $$AppSettingsTableReferences
         BaseReferences<_$AlambicDatabase, $AppSettingsTable, AppSettingsRow> {
   $$AppSettingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $PresetsTable _globalPresetIdTable(_$AlambicDatabase db) =>
-      db.presets.createAlias('app_settings__global_preset_id__presets__id');
+  static $ReviewSchedulesTable _globalReviewScheduleIdTable(
+    _$AlambicDatabase db,
+  ) => db.reviewSchedules.createAlias(
+    'app_settings__global_review_schedule_id__review_schedules__id',
+  );
 
-  $$PresetsTableProcessedTableManager get globalPresetId {
-    final $_column = $_itemColumn<int>('global_preset_id')!;
+  $$ReviewSchedulesTableProcessedTableManager get globalReviewScheduleId {
+    final $_column = $_itemColumn<int>('global_review_schedule_id')!;
 
-    final manager = $$PresetsTableTableManager(
+    final manager = $$ReviewSchedulesTableTableManager(
       $_db,
-      $_db.presets,
+      $_db.reviewSchedules,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_globalPresetIdTable($_db));
+    final item = $_typedResult.readTableOrNull(
+      _globalReviewScheduleIdTable($_db),
+    );
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -3503,8 +3546,8 @@ class $$AppSettingsTableFilterComposer
     NotificationTimeKind,
     String
   >
-  get scheduleKind => $composableBuilder(
-    column: $table.scheduleKind,
+  get notificationTimeKind => $composableBuilder(
+    column: $table.notificationTimeKind,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -3584,20 +3627,20 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$PresetsTableFilterComposer get globalPresetId {
-    final $$PresetsTableFilterComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableFilterComposer get globalReviewScheduleId {
+    final $$ReviewSchedulesTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.globalPresetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.globalReviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableFilterComposer(
+          }) => $$ReviewSchedulesTableFilterComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3622,8 +3665,8 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get scheduleKind => $composableBuilder(
-    column: $table.scheduleKind,
+  ColumnOrderings<String> get notificationTimeKind => $composableBuilder(
+    column: $table.notificationTimeKind,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3697,20 +3740,20 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$PresetsTableOrderingComposer get globalPresetId {
-    final $$PresetsTableOrderingComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableOrderingComposer get globalReviewScheduleId {
+    final $$ReviewSchedulesTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.globalPresetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.globalReviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableOrderingComposer(
+          }) => $$ReviewSchedulesTableOrderingComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3734,8 +3777,8 @@ class $$AppSettingsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<NotificationTimeKind, String>
-  get scheduleKind => $composableBuilder(
-    column: $table.scheduleKind,
+  get notificationTimeKind => $composableBuilder(
+    column: $table.notificationTimeKind,
     builder: (column) => column,
   );
 
@@ -3802,20 +3845,20 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  $$PresetsTableAnnotationComposer get globalPresetId {
-    final $$PresetsTableAnnotationComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableAnnotationComposer get globalReviewScheduleId {
+    final $$ReviewSchedulesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.globalPresetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.globalReviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableAnnotationComposer(
+          }) => $$ReviewSchedulesTableAnnotationComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3839,7 +3882,7 @@ class $$AppSettingsTableTableManager
           $$AppSettingsTableUpdateCompanionBuilder,
           (AppSettingsRow, $$AppSettingsTableReferences),
           AppSettingsRow,
-          PrefetchHooks Function({bool globalPresetId})
+          PrefetchHooks Function({bool globalReviewScheduleId})
         > {
   $$AppSettingsTableTableManager(_$AlambicDatabase db, $AppSettingsTable table)
     : super(
@@ -3855,8 +3898,9 @@ class $$AppSettingsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int> globalPresetId = const Value.absent(),
-                Value<NotificationTimeKind> scheduleKind = const Value.absent(),
+                Value<int> globalReviewScheduleId = const Value.absent(),
+                Value<NotificationTimeKind> notificationTimeKind =
+                    const Value.absent(),
                 Value<ClockTime> fixedTime = const Value.absent(),
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),
@@ -3873,8 +3917,8 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> pauseShiftedDay = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
-                globalPresetId: globalPresetId,
-                scheduleKind: scheduleKind,
+                globalReviewScheduleId: globalReviewScheduleId,
+                notificationTimeKind: notificationTimeKind,
                 fixedTime: fixedTime,
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
@@ -3893,8 +3937,9 @@ class $$AppSettingsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required int globalPresetId,
-                Value<NotificationTimeKind> scheduleKind = const Value.absent(),
+                required int globalReviewScheduleId,
+                Value<NotificationTimeKind> notificationTimeKind =
+                    const Value.absent(),
                 Value<ClockTime> fixedTime = const Value.absent(),
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),
@@ -3911,8 +3956,8 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> pauseShiftedDay = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
-                globalPresetId: globalPresetId,
-                scheduleKind: scheduleKind,
+                globalReviewScheduleId: globalReviewScheduleId,
+                notificationTimeKind: notificationTimeKind,
                 fixedTime: fixedTime,
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
@@ -3936,7 +3981,7 @@ class $$AppSettingsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({globalPresetId = false}) {
+          prefetchHooksCallback: ({globalReviewScheduleId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -3956,14 +4001,14 @@ class $$AppSettingsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (globalPresetId) {
+                    if (globalReviewScheduleId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.globalPresetId,
+                        currentColumn: table.globalReviewScheduleId,
                         referencedTable: $$AppSettingsTableReferences
-                            ._globalPresetIdTable(db),
+                            ._globalReviewScheduleIdTable(db),
                         referencedColumn: $$AppSettingsTableReferences
-                            ._globalPresetIdTable(db)
+                            ._globalReviewScheduleIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -3991,12 +4036,12 @@ typedef $$AppSettingsTableProcessedTableManager =
       $$AppSettingsTableUpdateCompanionBuilder,
       (AppSettingsRow, $$AppSettingsTableReferences),
       AppSettingsRow,
-      PrefetchHooks Function({bool globalPresetId})
+      PrefetchHooks Function({bool globalReviewScheduleId})
     >;
 typedef $$CardGroupsTableCreateCompanionBuilder = CardGroupsCompanion Function({
   Value<int> id,
   required String name,
-  required int presetId,
+  required int reviewScheduleId,
   required DateTime createdAt,
   Value<AskedSides> askedSides,
   Value<AfterLastStep> afterLastStep,
@@ -4007,7 +4052,7 @@ typedef $$CardGroupsTableCreateCompanionBuilder = CardGroupsCompanion Function({
 typedef $$CardGroupsTableUpdateCompanionBuilder = CardGroupsCompanion Function({
   Value<int> id,
   Value<String> name,
-  Value<int> presetId,
+  Value<int> reviewScheduleId,
   Value<DateTime> createdAt,
   Value<AskedSides> askedSides,
   Value<AfterLastStep> afterLastStep,
@@ -4020,17 +4065,19 @@ final class $$CardGroupsTableReferences
     extends BaseReferences<_$AlambicDatabase, $CardGroupsTable, CardGroup> {
   $$CardGroupsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $PresetsTable _presetIdTable(_$AlambicDatabase db) =>
-      db.presets.createAlias('card_groups__preset_id__presets__id');
+  static $ReviewSchedulesTable _reviewScheduleIdTable(_$AlambicDatabase db) =>
+      db.reviewSchedules.createAlias(
+        'card_groups__review_schedule_id__review_schedules__id',
+      );
 
-  $$PresetsTableProcessedTableManager get presetId {
-    final $_column = $_itemColumn<int>('preset_id')!;
+  $$ReviewSchedulesTableProcessedTableManager get reviewScheduleId {
+    final $_column = $_itemColumn<int>('review_schedule_id')!;
 
-    final manager = $$PresetsTableTableManager(
+    final manager = $$ReviewSchedulesTableTableManager(
       $_db,
-      $_db.presets,
+      $_db.reviewSchedules,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_presetIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_reviewScheduleIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -4127,20 +4174,20 @@ class $$CardGroupsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$PresetsTableFilterComposer get presetId {
-    final $$PresetsTableFilterComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableFilterComposer get reviewScheduleId {
+    final $$ReviewSchedulesTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.presetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.reviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableFilterComposer(
+          }) => $$ReviewSchedulesTableFilterComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4250,20 +4297,20 @@ class $$CardGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$PresetsTableOrderingComposer get presetId {
-    final $$PresetsTableOrderingComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableOrderingComposer get reviewScheduleId {
+    final $$ReviewSchedulesTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.presetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.reviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableOrderingComposer(
+          }) => $$ReviewSchedulesTableOrderingComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4320,20 +4367,20 @@ class $$CardGroupsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  $$PresetsTableAnnotationComposer get presetId {
-    final $$PresetsTableAnnotationComposer composer = $composerBuilder(
+  $$ReviewSchedulesTableAnnotationComposer get reviewScheduleId {
+    final $$ReviewSchedulesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.presetId,
-      referencedTable: $db.presets,
+      getCurrentColumn: (t) => t.reviewScheduleId,
+      referencedTable: $db.reviewSchedules,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$PresetsTableAnnotationComposer(
+          }) => $$ReviewSchedulesTableAnnotationComposer(
             $db: $db,
-            $table: $db.presets,
+            $table: $db.reviewSchedules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4408,7 +4455,7 @@ class $$CardGroupsTableTableManager
           (CardGroup, $$CardGroupsTableReferences),
           CardGroup,
           PrefetchHooks Function({
-            bool presetId,
+            bool reviewScheduleId,
             bool distillationsRefs,
             bool flashcardsRefs,
           })
@@ -4428,7 +4475,7 @@ class $$CardGroupsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<int> presetId = const Value.absent(),
+                Value<int> reviewScheduleId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<AskedSides> askedSides = const Value.absent(),
                 Value<AfterLastStep> afterLastStep = const Value.absent(),
@@ -4439,7 +4486,7 @@ class $$CardGroupsTableTableManager
               }) => CardGroupsCompanion(
                 id: id,
                 name: name,
-                presetId: presetId,
+                reviewScheduleId: reviewScheduleId,
                 createdAt: createdAt,
                 askedSides: askedSides,
                 afterLastStep: afterLastStep,
@@ -4451,7 +4498,7 @@ class $$CardGroupsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
-                required int presetId,
+                required int reviewScheduleId,
                 required DateTime createdAt,
                 Value<AskedSides> askedSides = const Value.absent(),
                 Value<AfterLastStep> afterLastStep = const Value.absent(),
@@ -4462,7 +4509,7 @@ class $$CardGroupsTableTableManager
               }) => CardGroupsCompanion.insert(
                 id: id,
                 name: name,
-                presetId: presetId,
+                reviewScheduleId: reviewScheduleId,
                 createdAt: createdAt,
                 askedSides: askedSides,
                 afterLastStep: afterLastStep,
@@ -4480,7 +4527,7 @@ class $$CardGroupsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
-                presetId = false,
+                reviewScheduleId = false,
                 distillationsRefs = false,
                 flashcardsRefs = false,
               }) {
@@ -4506,14 +4553,14 @@ class $$CardGroupsTableTableManager
                           dynamic
                         >
                       >(state) {
-                        if (presetId) {
+                        if (reviewScheduleId) {
                           state = state.withJoin(
                             currentTable: table,
-                            currentColumn: table.presetId,
+                            currentColumn: table.reviewScheduleId,
                             referencedTable: $$CardGroupsTableReferences
-                                ._presetIdTable(db),
+                                ._reviewScheduleIdTable(db),
                             referencedColumn: $$CardGroupsTableReferences
-                                ._presetIdTable(db)
+                                ._reviewScheduleIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -4583,7 +4630,7 @@ typedef $$CardGroupsTableProcessedTableManager =
       (CardGroup, $$CardGroupsTableReferences),
       CardGroup,
       PrefetchHooks Function({
-        bool presetId,
+        bool reviewScheduleId,
         bool distillationsRefs,
         bool flashcardsRefs,
       })
@@ -5959,8 +6006,8 @@ typedef $$ReviewRecordsTableProcessedTableManager =
 class $AlambicDatabaseManager {
   final _$AlambicDatabase _db;
   $AlambicDatabaseManager(this._db);
-  $$PresetsTableTableManager get presets =>
-      $$PresetsTableTableManager(_db, _db.presets);
+  $$ReviewSchedulesTableTableManager get reviewSchedules =>
+      $$ReviewSchedulesTableTableManager(_db, _db.reviewSchedules);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$CardGroupsTableTableManager get cardGroups =>

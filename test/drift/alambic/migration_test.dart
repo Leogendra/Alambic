@@ -188,15 +188,25 @@ void main() {
           const v2.PresetsData(
             id: 1,
             name: 'Standard',
+            builtInKey: 'standard',
             intervals: '[]',
             failureBehavior: 'stepBack',
+          ),
+        );
+        batch.insert(
+          oldDb.presets,
+          const v2.PresetsData(
+            id: 2,
+            name: 'My schedule',
+            intervals: '[1,3,7]',
+            failureBehavior: 'restart',
           ),
         );
         batch.insert(
           oldDb.appSettings,
           const v2.AppSettingsData(
             id: 1,
-            globalPresetId: 1,
+            globalPresetId: 2,
             scheduleKind: 'timeRange',
             fixedTime: 13 * 60,
             rangeStart: 8 * 60,
@@ -226,6 +236,20 @@ void main() {
           ),
         );
         batch.insert(
+          oldDb.cardGroups,
+          const v2.CardGroupsData(
+            id: 2,
+            name: 'Spanish',
+            presetId: 2,
+            createdAt: 0,
+            askedSides: 'front',
+            afterLastStep: 'acquired',
+            remanenceInterval: 'sixMonths',
+            typedAnswer: 0,
+            backHidden: 0,
+          ),
+        );
+        batch.insert(
           oldDb.flashcards,
           const v2.FlashcardsData(
             id: 1,
@@ -245,8 +269,8 @@ void main() {
           await newDb.select(newDb.appSettings).getSingle(),
           const v3.AppSettingsData(
             id: 1,
-            globalPresetId: 1,
-            scheduleKind: 'timeRange',
+            globalReviewScheduleId: 2,
+            notificationTimeKind: 'timeRange',
             fixedTime: 13 * 60,
             rangeStart: 8 * 60,
             rangeEnd: 17 * 60,
@@ -261,6 +285,34 @@ void main() {
             autoGroupThreshold: 5,
           ),
         );
+        // The presets are the review schedules, rows untouched.
+        expect(
+          await (newDb.select(
+            newDb.reviewSchedules,
+          )..orderBy([(row) => OrderingTerm.asc(row.id)])).get(),
+          const [
+            v3.ReviewSchedulesData(
+              id: 1,
+              name: 'Standard',
+              builtInKey: 'standard',
+              intervals: '[]',
+              failureBehavior: 'stepBack',
+            ),
+            v3.ReviewSchedulesData(
+              id: 2,
+              name: 'My schedule',
+              builtInKey: null,
+              intervals: '[1,3,7]',
+              failureBehavior: 'restart',
+            ),
+          ],
+        );
+        // Each group keeps its own schedule.
+        final groups = await (newDb.select(
+          newDb.cardGroups,
+        )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
+        expect(groups.map((group) => group.name), ['Capitals', 'Spanish']);
+        expect(groups.map((group) => group.reviewScheduleId), [1, 2]);
         expect(
           await newDb.select(newDb.flashcards).getSingle(),
           const v3.FlashcardsData(

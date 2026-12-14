@@ -16,7 +16,7 @@ void main() {
   const planner = DeliveryPlanner(SchedulingCalendar());
   const fixed = NotificationTimeSettings.defaults;
   final range = fixed.copyWith(
-    scheduleKind: NotificationTimeKind.timeRange,
+    kind: NotificationTimeKind.timeRange,
     rangeStart: const ClockTime(9, 0),
     rangeEnd: const ClockTime(17, 0),
   );

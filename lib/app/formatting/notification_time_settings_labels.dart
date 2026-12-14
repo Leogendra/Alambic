@@ -7,7 +7,7 @@ import '../../l10n/generated/app_localizations.dart';
 /// reminder, as in "12:00", "Grouped notification" or "1 h".
 extension NotificationTimeSettingsLabels on AppLocalizations {
   String notificationTimeLabel(NotificationTimeSettings timeSettings) =>
-      switch (timeSettings.scheduleKind) {
+      switch (timeSettings.kind) {
         NotificationTimeKind.fixedTime => timeSettings.fixedTime.toString(),
         NotificationTimeKind.timeRange => notificationTimeRangeValue(
           timeSettings.rangeStart.toString(),

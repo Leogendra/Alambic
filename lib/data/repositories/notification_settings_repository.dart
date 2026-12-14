@@ -24,7 +24,7 @@ class NotificationSettingsRepository {
       .update(_database.appSettings)
       .write(
         AppSettingsCompanion(
-          scheduleKind: Value(timeSettings.scheduleKind),
+          notificationTimeKind: Value(timeSettings.kind),
           fixedTime: Value(timeSettings.fixedTime),
           rangeStart: Value(timeSettings.rangeStart),
           rangeEnd: Value(timeSettings.rangeEnd),
@@ -88,7 +88,7 @@ class NotificationSettingsRepository {
   static NotificationTimeSettings _notificationTimeSettings(
     AppSettingsRow settings,
   ) => NotificationTimeSettings(
-    scheduleKind: settings.scheduleKind,
+    kind: settings.notificationTimeKind,
     fixedTime: settings.fixedTime,
     rangeStart: settings.rangeStart,
     rangeEnd: settings.rangeEnd,

@@ -16,27 +16,27 @@ class ReviewScheduleRepository {
 
   Stream<List<ReviewSchedule>> watchAll() =>
       (_database.select(
-            _database.presets,
+            _database.reviewSchedules,
           )..orderBy([(reviewSchedule) => OrderingTerm.asc(reviewSchedule.id)]))
           .watch();
 
   Future<ReviewSchedule> getById(int id) => (_database.select(
-    _database.presets,
+    _database.reviewSchedules,
   )..where((reviewSchedule) => reviewSchedule.id.equals(id))).getSingle();
 
   /// Stores a new review schedule and returns its id.
   Future<int> insert(ReviewSchedule reviewSchedule) => _database
-      .into(_database.presets)
+      .into(_database.reviewSchedules)
       .insert(ReviewScheduleCompanions.forInsert(reviewSchedule));
 
   Future<void> update(ReviewSchedule reviewSchedule) =>
-      (_database.update(_database.presets)
+      (_database.update(_database.reviewSchedules)
             ..where((row) => row.id.equals(reviewSchedule.id)))
           .write(ReviewScheduleCompanions.forUpdate(reviewSchedule));
 
   /// No group may still choose it: the foreign key refuses the deletion.
   Future<void> delete(int reviewScheduleId) =>
-      (_database.delete(_database.presets)..where(
+      (_database.delete(_database.reviewSchedules)..where(
             (reviewSchedule) => reviewSchedule.id.equals(reviewScheduleId),
           ))
           .go();
@@ -44,12 +44,14 @@ class ReviewScheduleRepository {
   Stream<int> watchGlobalReviewScheduleId() => _database
       .select(_database.appSettings)
       .watchSingle()
-      .map((settings) => settings.globalPresetId);
+      .map((settings) => settings.globalReviewScheduleId);
 
   /// Changing the global review schedule keeps every step and due date as they are.
   Future<void> setGlobalReviewScheduleId(int reviewScheduleId) => _database
       .update(_database.appSettings)
-      .write(AppSettingsCompanion(globalPresetId: Value(reviewScheduleId)));
+      .write(
+        AppSettingsCompanion(globalReviewScheduleId: Value(reviewScheduleId)),
+      );
 
   Future<ReviewScheduleCatalog> loadCatalog() => watchCatalog().first;
 
@@ -59,7 +61,7 @@ class ReviewScheduleRepository {
     final query = _database.customSelect(
       'SELECT 1',
       readsFrom: {
-        _database.presets,
+        _database.reviewSchedules,
         _database.appSettings,
         _database.cardGroups,
       },
@@ -69,7 +71,9 @@ class ReviewScheduleRepository {
 
   Future<ReviewScheduleCatalog> _readCatalog() =>
       _database.transaction(() async {
-        final reviewSchedules = await _database.select(_database.presets).get();
+        final reviewSchedules = await _database
+            .select(_database.reviewSchedules)
+            .get();
         final settings = await _database
             .select(_database.appSettings)
             .getSingle();
@@ -79,9 +83,9 @@ class ReviewScheduleRepository {
             for (final reviewSchedule in reviewSchedules)
               reviewSchedule.id: reviewSchedule,
           },
-          globalReviewScheduleId: settings.globalPresetId,
+          globalReviewScheduleId: settings.globalReviewScheduleId,
           groupReviewScheduleIds: {
-            for (final group in groups) group.id: group.presetId,
+            for (final group in groups) group.id: group.reviewScheduleId,
           },
           groupSequenceEnds: {
             for (final group in groups) group.id: group.sequenceEnd,

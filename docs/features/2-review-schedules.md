@@ -75,6 +75,4 @@ Changing the review schedule of a group or the steps of a review schedule rewrit
 
 ## Technical details
 
-The catalog stream observes three tables (`presets`, settings, groups) through a `SELECT 1` witness query declared on these tables, then rereads everything in a transaction. Drift cannot natively combine several queries into one stream; this keeps each emission a consistent snapshot.
-
-The drift table of the review schedules keeps its original name, `Presets` (SQL table `presets`, columns `preset_id` and `global_preset_id`): renaming it would take a migration for no change visible to the user.
+The catalog stream observes three tables (`review_schedules`, settings, groups) through a `SELECT 1` witness query declared on these tables, then rereads everything in a transaction. Drift cannot natively combine several queries into one stream; this keeps each emission a consistent snapshot.

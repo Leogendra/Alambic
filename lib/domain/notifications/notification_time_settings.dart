@@ -6,7 +6,7 @@ import 'notification_time_kind.dart';
 /// Settings: no group or review schedule has its own notification time or mode.
 class NotificationTimeSettings {
   const NotificationTimeSettings({
-    required this.scheduleKind,
+    required this.kind,
     required this.fixedTime,
     required this.rangeStart,
     required this.rangeEnd,
@@ -15,7 +15,7 @@ class NotificationTimeSettings {
   });
 
   static const NotificationTimeSettings defaults = NotificationTimeSettings(
-    scheduleKind: NotificationTimeKind.fixedTime,
+    kind: NotificationTimeKind.fixedTime,
     fixedTime: ClockTime(12, 0),
     rangeStart: ClockTime(9, 0),
     rangeEnd: ClockTime(18, 0),
@@ -23,7 +23,7 @@ class NotificationTimeSettings {
     mixGroups: false,
   );
 
-  final NotificationTimeKind scheduleKind;
+  final NotificationTimeKind kind;
   final ClockTime fixedTime;
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
@@ -38,7 +38,7 @@ class NotificationTimeSettings {
   ///
   /// With a range, dues are anchored at its start; spreading the notifications
   /// over the range is the job of the notification planning.
-  ClockTime get dailySlot => switch (scheduleKind) {
+  ClockTime get dailySlot => switch (kind) {
     NotificationTimeKind.fixedTime => fixedTime,
     NotificationTimeKind.timeRange => rangeStart,
   };
@@ -50,18 +50,18 @@ class NotificationTimeSettings {
   /// One notification per card spread over a time range; a grouped notification
   /// stays at the start of the range.
   bool get spreadsOverRange =>
-      scheduleKind == NotificationTimeKind.timeRange &&
+      kind == NotificationTimeKind.timeRange &&
       notificationMode == NotificationMode.perCard;
 
   NotificationTimeSettings copyWith({
-    NotificationTimeKind? scheduleKind,
+    NotificationTimeKind? kind,
     ClockTime? fixedTime,
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
     NotificationMode? notificationMode,
     bool? mixGroups,
   }) => NotificationTimeSettings(
-    scheduleKind: scheduleKind ?? this.scheduleKind,
+    kind: kind ?? this.kind,
     fixedTime: fixedTime ?? this.fixedTime,
     rangeStart: rangeStart ?? this.rangeStart,
     rangeEnd: rangeEnd ?? this.rangeEnd,
@@ -72,7 +72,7 @@ class NotificationTimeSettings {
   @override
   bool operator ==(Object other) =>
       other is NotificationTimeSettings &&
-      other.scheduleKind == scheduleKind &&
+      other.kind == kind &&
       other.fixedTime == fixedTime &&
       other.rangeStart == rangeStart &&
       other.rangeEnd == rangeEnd &&
@@ -81,7 +81,7 @@ class NotificationTimeSettings {
 
   @override
   int get hashCode => Object.hash(
-    scheduleKind,
+    kind,
     fixedTime,
     rangeStart,
     rangeEnd,

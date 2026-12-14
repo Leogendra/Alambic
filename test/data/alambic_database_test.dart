@@ -20,7 +20,9 @@ void main() {
   test(
     'a new database ships Standard and Intensive, Standard as global',
     () async {
-      final reviewSchedules = await database.select(database.presets).get();
+      final reviewSchedules = await database
+          .select(database.reviewSchedules)
+          .get();
       expect(
         reviewSchedules.map((reviewSchedule) => reviewSchedule.builtInKey),
         [BuiltInReviewScheduleKey.standard, BuiltInReviewScheduleKey.intensive],
@@ -30,7 +32,7 @@ void main() {
         BuiltInReviewSchedules.standard.intervals,
       );
       final settings = await database.select(database.appSettings).getSingle();
-      expect(settings.globalPresetId, reviewSchedules.first.id);
+      expect(settings.globalReviewScheduleId, reviewSchedules.first.id);
     },
   );
 
@@ -41,7 +43,7 @@ void main() {
         .insert(
           CardGroupsCompanion.insert(
             name: 'Capitals',
-            presetId: settings.globalPresetId,
+            reviewScheduleId: settings.globalReviewScheduleId,
             createdAt: DateTime(2026, 11, 10),
           ),
         );

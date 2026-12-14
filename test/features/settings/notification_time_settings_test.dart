@@ -58,10 +58,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(
-      (await stored(tester))!.scheduleKind,
-      NotificationTimeKind.timeRange,
-    );
+    expect((await stored(tester))!.kind, NotificationTimeKind.timeRange);
     await captureShot(
       tester,
       find.byType(NotificationTimeScreen),
@@ -75,7 +72,7 @@ void main() {
       () =>
           NotificationSettingsRepository(database).saveNotificationTimeSettings(
             NotificationTimeSettings.defaults.copyWith(
-              scheduleKind: NotificationTimeKind.timeRange,
+              kind: NotificationTimeKind.timeRange,
               rangeStart: const ClockTime(9, 0),
               rangeEnd: const ClockTime(10, 0),
             ),

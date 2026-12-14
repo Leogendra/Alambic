@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../domain/notifications/notification_mode.dart';
 import '../../../domain/notifications/notification_time_kind.dart';
 import '../converters/clock_time_converter.dart';
-import 'presets.dart';
+import 'review_schedules.dart';
 
 /// Single-row table of settings that belong to the data (and to the export),
 /// unlike interface preferences kept in shared_preferences.
@@ -11,13 +11,13 @@ import 'presets.dart';
 class AppSettings extends Table {
   /// Always 1: the table holds a single row.
   IntColumn get id => integer().withDefault(const Constant(1))();
-  IntColumn get globalPresetId => integer().references(Presets, #id)();
+  IntColumn get globalReviewScheduleId =>
+      integer().references(ReviewSchedules, #id)();
 
   /// Notification time and notification mode of the whole app, see
   /// `NotificationTimeSettings`.
-  TextColumn get scheduleKind => textEnum<NotificationTimeKind>().withDefault(
-    Constant(NotificationTimeKind.fixedTime.name),
-  )();
+  TextColumn get notificationTimeKind => textEnum<NotificationTimeKind>()
+      .withDefault(Constant(NotificationTimeKind.fixedTime.name))();
   IntColumn get fixedTime => integer()
       .map(const ClockTimeConverter())
       .withDefault(const Constant(12 * 60))();

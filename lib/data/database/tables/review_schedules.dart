@@ -6,7 +6,7 @@ import '../../../domain/review_schedules/review_schedule.dart';
 import '../converters/review_schedule_interval_list_converter.dart';
 
 @UseRowClass(ReviewSchedule)
-class Presets extends Table {
+class ReviewSchedules extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get builtInKey =>

@@ -130,7 +130,7 @@ void main() {
     await expectNoOverflow(tester);
   });
 
-  testScreen('pulling the timeline down uncovers the cards learned', (
+  testScreen('pulling the timeline down uncovers the cards seen', (
     tester,
   ) async {
     await seed(tester);
@@ -140,14 +140,14 @@ void main() {
       brightness: Brightness.dark,
       overrides: screenOverrides(database, renderAt),
     );
-    expect(find.text('cards learned'), findsNothing);
+    expect(find.text('cards seen'), findsNothing);
     final pull = await tester.startGesture(const Offset(200, 300));
     await pull.moveBy(const Offset(0, 200));
     await tester.pump();
-    expect(find.text('cards learned'), findsOneWidget);
-    await captureShot(tester, find.byType(HomeScreen), 'home_learned');
+    expect(find.text('cards seen'), findsOneWidget);
+    await captureShot(tester, find.byType(HomeScreen), 'home_seen');
     await pull.up();
     await tester.pumpAndSettle();
-    expect(find.text('cards learned'), findsNothing);
+    expect(find.text('cards seen'), findsNothing);
   });
 }

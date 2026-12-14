@@ -80,11 +80,8 @@ void main() {
       String face, {
       bool isRevealed = false,
       bool imageShown = true,
-    }) => texts.promptTitle(
-      face,
-      isRevealed: isRevealed,
-      imageShown: imageShown,
-    );
+    }) =>
+        texts.promptTitle(face, isRevealed: isRevealed, imageShown: imageShown);
     expect(title('Peru'), 'Peru');
     expect(title('Peru', isRevealed: true), 'Peru');
     expect(title(''), 'Expand to see the image');
@@ -132,7 +129,7 @@ void main() {
       texts.confirmation(
         confirmation(DateTime(2026, 11, 11, 12), outcome: ReviewOutcome.again),
       ),
-      'To review, next in 1\u00a0d',
+      'Missed, next in 1\u00a0d',
     );
     expect(
       texts.confirmation(
@@ -141,7 +138,7 @@ void main() {
           outcome: ReviewOutcome.again,
         ),
       ),
-      'To review, next in 10\u00a0min',
+      'Missed, next in 10\u00a0min',
     );
     expect(
       texts.confirmation(confirmation(DateTime(2026, 11, 10, 14, 35))),
@@ -157,7 +154,7 @@ void main() {
         dueAt: DateTime(2026, 11, 11, 0, 20),
         answeredAt: DateTime(2026, 11, 10, 23, 50),
       ),
-      'To review, next in 30\u00a0min',
+      'Missed, next in 30\u00a0min',
     );
   });
 
@@ -190,7 +187,7 @@ void main() {
     );
     expect(
       texts.verdict(verdict(isBonus: false, match: TypedAnswerMatch.wrong)),
-      'To review (Lima), next in 1\u00a0d',
+      'Missed (Lima), next in 1\u00a0d',
     );
     expect(
       texts.verdict(verdict(isBonus: true, match: TypedAnswerMatch.exact)),
@@ -205,7 +202,7 @@ void main() {
     );
     expect(
       french.verdict(verdict(isBonus: false, match: TypedAnswerMatch.wrong)),
-      'À\u00a0revoir (Lima), prochaine dans 1\u00a0j',
+      'Ratée (Lima), prochaine dans 1\u00a0j',
     );
     expect(
       french.groupReminderTitle(

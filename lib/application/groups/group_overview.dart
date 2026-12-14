@@ -1,7 +1,7 @@
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
 import '../../domain/groups/card_group.dart';
-import '../../domain/presets/preset_catalog.dart';
+import '../../domain/review_schedules/review_schedule_catalog.dart';
 import '../../domain/scheduling/due_policy.dart';
 import 'group_summary.dart';
 
@@ -16,7 +16,7 @@ class GroupOverview {
     required List<CardGroup> groups,
     required List<Flashcard> cards,
     required List<Distillation> distillations,
-    required PresetCatalog catalog,
+    required ReviewScheduleCatalog catalog,
     required DateTime now,
   }) {
     final distillationsByGroup = {
@@ -42,12 +42,12 @@ class GroupOverview {
   GroupSummary summarizeOne(
     CardGroup group,
     List<Flashcard> cards,
-    PresetCatalog catalog,
+    ReviewScheduleCatalog catalog,
     DateTime now, {
     required Distillation? distillation,
   }) => GroupSummary(
     group: group,
-    preset: catalog.presetForGroup(group.id),
+    reviewSchedule: catalog.reviewScheduleForGroup(group.id),
     cardCount: cards.length,
     dueCount: cards
         .where((card) => _duePolicy.isDueToday(card, now: now))

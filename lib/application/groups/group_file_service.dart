@@ -117,7 +117,7 @@ class GroupFileService {
   }
 
   /// Creates the group [name] with the cards of [file], pending in their
-  /// order; it follows the global preset, without the back nor a
+  /// order; it follows the global review schedule, without the back nor a
   /// distillation. Returns the id of the group. A failure leaves neither the
   /// group nor its images.
   Future<int> import(GroupFile file, {required String name}) async {

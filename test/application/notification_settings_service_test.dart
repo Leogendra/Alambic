@@ -5,8 +5,8 @@ import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
 import 'package:alambic/domain/notifications/notification_mode.dart';
-import 'package:alambic/domain/notifications/reminder_settings.dart';
-import 'package:alambic/domain/notifications/schedule_kind.dart';
+import 'package:alambic/domain/notifications/notification_time_kind.dart';
+import 'package:alambic/domain/notifications/notification_time_settings.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 import 'package:alambic/domain/scheduling/clock_time.dart';
@@ -39,21 +39,23 @@ void main() {
   tearDown(() => database.close());
 
   test('a fresh database notifies one card at a time at 12:00', () async {
-    final reminders = await settings.loadReminderSettings();
-    expect(reminders, ReminderSettings.defaults);
-    expect(reminders.scheduleKind, ScheduleKind.fixedTime);
-    expect(reminders.fixedTime, const ClockTime(12, 0));
-    expect(reminders.notificationMode, NotificationMode.perCard);
+    final timeSettings = await settings.loadNotificationTimeSettings();
+    expect(timeSettings, NotificationTimeSettings.defaults);
+    expect(timeSettings.scheduleKind, NotificationTimeKind.fixedTime);
+    expect(timeSettings.fixedTime, const ClockTime(12, 0));
+    expect(timeSettings.notificationMode, NotificationMode.perCard);
   });
 
   test('the onboarding time becomes the fixed time of the app', () async {
-    await service.saveReminderSettings(
-      ReminderSettings.defaults.copyWith(scheduleKind: ScheduleKind.timeRange),
+    await service.saveNotificationTimeSettings(
+      NotificationTimeSettings.defaults.copyWith(
+        scheduleKind: NotificationTimeKind.timeRange,
+      ),
     );
     await service.setFixedTime(const ClockTime(8, 30));
-    final reminders = await settings.loadReminderSettings();
-    expect(reminders.scheduleKind, ScheduleKind.fixedTime);
-    expect(reminders.fixedTime, const ClockTime(8, 30));
+    final timeSettings = await settings.loadNotificationTimeSettings();
+    expect(timeSettings.scheduleKind, NotificationTimeKind.fixedTime);
+    expect(timeSettings.fixedTime, const ClockTime(8, 30));
   });
 
   test('every group takes the schedule of the app', () async {
@@ -82,9 +84,9 @@ void main() {
     final capitals = await samples.groups.create('Capitals');
     final cardId = await samples.card('Peru', 'Lima', groupId: capitals);
     await samples.introduceAll(capitals);
-    await service.saveReminderSettings(
-      ReminderSettings.defaults.copyWith(
-        scheduleKind: ScheduleKind.timeRange,
+    await service.saveNotificationTimeSettings(
+      NotificationTimeSettings.defaults.copyWith(
+        scheduleKind: NotificationTimeKind.timeRange,
         rangeStart: const ClockTime(10, 0),
         rangeEnd: const ClockTime(20, 0),
       ),
@@ -96,17 +98,17 @@ void main() {
   });
 
   test('a range whose end precedes its start is refused', () async {
-    final before = await settings.loadReminderSettings();
+    final before = await settings.loadNotificationTimeSettings();
     await expectLater(
-      service.saveReminderSettings(
+      service.saveNotificationTimeSettings(
         before.copyWith(
-          scheduleKind: ScheduleKind.timeRange,
+          scheduleKind: NotificationTimeKind.timeRange,
           rangeStart: const ClockTime(18, 0),
           rangeEnd: const ClockTime(9, 0),
         ),
       ),
       throwsArgumentError,
     );
-    expect(await settings.loadReminderSettings(), before);
+    expect(await settings.loadNotificationTimeSettings(), before);
   });
 }

@@ -25,22 +25,22 @@ The order of the cards is the order of the [queue](../lexicon.md#queue) of the g
 
 The settings of a group end with two rows before its deletion ([Feature 4](4-groups.md#group-settings)):
 
-- "Save the group" opens the system save dialog, as the backup does ([Feature 9](9-backup.md#export)), and confirms once the file is saved;
+- "Export the group" opens the system save dialog, as the backup does ([Feature 9](9-backup.md#export)), and says "Group exported" once the file is saved;
 - "Share the group" opens the share sheet of the phone with the same file, so that it goes to a messaging app or a mail without being saved first.
 
 A face whose image file is gone from the phone is exported with its text alone; a card left with an empty face is not exported.
 
 ### Import
 
-"New", in the Groups tab, offers "Import a group" after "Empty group" and "Template" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete", "too large to import") and nothing is created.
+"New", in the Groups tab, offers "Import a group" after "Empty group" and "Ready-to-use group" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete", "too large to import") and nothing is created.
 
 The group is then created with the name of the file, and its page opens. When a group already bears that name, a dialog asks for another, already filled with the first free "name (1)", "name (2)", and asks again while the name is taken. Cancelling it creates nothing.
 
-The imported group is an ordinary group: its cards wait in its queue in the order of the file, it follows the global preset of the moment, its back is not hidden and it does not distill. Each image is scaled down as the gallery picker does ([Feature 3](3-cards.md)): one over 1600 px on its longest side is turned the way its EXIF says, scaled down to 1600 px and encoded again, in JPEG at quality 85, or in PNG when it has transparent pixels; an animated one keeps its first frame. An image within 1600 px is kept as it is. Each image is then copied into the image store under a new name, once per face, so that deleting a card never removes the image of another.
+The imported group is an ordinary group: its cards wait in its queue in the order of the file, it follows the global review schedule of the moment, its back is not hidden and it does not distill. Each image is scaled down as the gallery picker does ([Feature 3](3-cards.md)): one over 1600 px on its longest side is turned the way its EXIF says, scaled down to 1600 px and encoded again, in JPEG at quality 85, or in PNG when it has transparent pixels; an animated one keeps its first frame. An image within 1600 px is kept as it is. Each image is then copied into the image store under a new name, once per face, so that deleting a card never removes the image of another.
 
 ## Acceptance criteria
 
-- [x] "Save the group" saves a zip file named after the group, with its cards and their images in order.
+- [x] "Export the group" saves a zip file named after the group, with its cards and their images in order.
 - [x] "Share the group" opens the share sheet with the same file.
 - [x] The file lists the introduced cards by creation, then the waiting cards in queue order, acquired cards included.
 - [x] "New" offers "Import a group"; picking a group file creates the group with its cards waiting in the order of the file, and opens it.

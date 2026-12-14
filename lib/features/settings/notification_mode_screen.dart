@@ -8,10 +8,10 @@ import '../../app/widgets/settings_group.dart';
 import '../../application/notifications/guard_providers.dart';
 import '../../domain/notifications/notification_guards.dart';
 import '../../domain/notifications/notification_mode.dart';
-import '../../domain/notifications/reminder_settings.dart';
+import '../../domain/notifications/notification_time_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// "Mode de notification": one notification per card, or one grouped reminder
+/// "Mode de notification": one notification per card, or one grouped notification
 /// per group whose cards can be chained, then whether the groups are mixed,
 /// and the auto grouping, which only acts on the card notifications. Each
 /// change is saved at once.
@@ -21,10 +21,10 @@ class NotificationModeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final reminders = ref.watch(reminderSettingsProvider).value;
+    final timeSettings = ref.watch(notificationTimeSettingsProvider).value;
     return Scaffold(
       appBar: AppBar(title: Text(strings.notificationModeTitle)),
-      body: reminders == null
+      body: timeSettings == null
           ? const SizedBox.shrink()
           : SafeArea(
               top: false,
@@ -35,10 +35,11 @@ class NotificationModeScreen extends ConsumerWidget {
                     label: strings.notificationModePerCard,
                     detail: strings.notificationModePerCardHint,
                     isSelected:
-                        reminders.notificationMode == NotificationMode.perCard,
+                        timeSettings.notificationMode ==
+                        NotificationMode.perCard,
                     onTap: () => _save(
                       ref,
-                      reminders.copyWith(
+                      timeSettings.copyWith(
                         notificationMode: NotificationMode.perCard,
                       ),
                     ),
@@ -48,10 +49,11 @@ class NotificationModeScreen extends ConsumerWidget {
                     label: strings.notificationModeGrouped,
                     detail: strings.notificationModeGroupedHint,
                     isSelected:
-                        reminders.notificationMode == NotificationMode.grouped,
+                        timeSettings.notificationMode ==
+                        NotificationMode.grouped,
                     onTap: () => _save(
                       ref,
-                      reminders.copyWith(
+                      timeSettings.copyWith(
                         notificationMode: NotificationMode.grouped,
                       ),
                     ),
@@ -63,14 +65,16 @@ class NotificationModeScreen extends ConsumerWidget {
                         title: strings.notificationMixGroups,
                         subtitle: strings.notificationMixGroupsHint,
                         trailing: Switch(
-                          value: reminders.mixGroups,
-                          onChanged: (mixed) =>
-                              _save(ref, reminders.copyWith(mixGroups: mixed)),
+                          value: timeSettings.mixGroups,
+                          onChanged: (mixed) => _save(
+                            ref,
+                            timeSettings.copyWith(mixGroups: mixed),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  if (reminders.notificationMode ==
+                  if (timeSettings.notificationMode ==
                       NotificationMode.perCard) ...[
                     const SizedBox(height: 24),
                     const _AutoGroupSetting(),
@@ -81,9 +85,10 @@ class NotificationModeScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _save(WidgetRef ref, ReminderSettings reminders) => ref
-      .read(notificationSettingsServiceProvider)
-      .saveReminderSettings(reminders);
+  Future<void> _save(WidgetRef ref, NotificationTimeSettings timeSettings) =>
+      ref
+          .read(notificationSettingsServiceProvider)
+          .saveNotificationTimeSettings(timeSettings);
 }
 
 /// "Regroupement auto": beyond the threshold, the card notifications of a

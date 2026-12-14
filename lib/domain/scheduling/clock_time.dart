@@ -1,4 +1,4 @@
-/// A time of day, independent of any date (for example the 12:00 slot of a preset).
+/// A time of day, independent of any date (for example the 12:00 slot of a review schedule).
 class ClockTime implements Comparable<ClockTime> {
   const ClockTime(this.hour, this.minute)
     : assert(hour >= 0 && hour < 24),

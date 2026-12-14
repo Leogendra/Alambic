@@ -1,8 +1,8 @@
 import '../cards/card_state.dart';
 import '../cards/flashcard.dart';
 import '../groups/sequence_end.dart';
-import '../presets/preset.dart';
-import '../presets/preset_interval.dart';
+import '../review_schedules/review_schedule.dart';
+import '../review_schedules/review_schedule_interval.dart';
 import '../reviews/review_outcome.dart';
 import 'card_progress.dart';
 import 'card_schedule.dart';
@@ -15,7 +15,7 @@ import 'sequence_step.dart';
 /// Turns an answer into the next due date of a card.
 ///
 /// Rules owned here:
-/// - the sequence of the preset gives the interval of the step reached, and
+/// - the sequence of the review schedule gives the interval of the step reached, and
 ///   the group the interval of the remanence;
 /// - an interval of a day or more counts from the answer day and lands on the
 ///   daily slot of the app; a shorter one counts from the answer moment;
@@ -30,16 +30,16 @@ class ReviewScheduler {
   CardSchedule afterAnswer({
     required Flashcard card,
     required ReviewOutcome outcome,
-    required Preset preset,
+    required ReviewSchedule reviewSchedule,
     required SequenceEnd end,
     required DateTime answeredAt,
     required ClockTime dailySlot,
     DueSmoothing? smoothing,
   }) => _reached(
     SequenceEngine.answer(
-      progress: CardProgress.of(card, preset, end),
+      progress: CardProgress.of(card, reviewSchedule, end),
       outcome: outcome,
-      preset: preset,
+      reviewSchedule: reviewSchedule,
       end: end,
     ),
     answeredAt,
@@ -80,12 +80,12 @@ class ReviewScheduler {
   /// cards acquired long ago do not all become due at once.
   CardSchedule backToRemanence({
     required DateTime lastReviewedAt,
-    required Preset preset,
+    required ReviewSchedule reviewSchedule,
     required SequenceEnd end,
     required DateTime now,
     required ClockTime dailySlot,
   }) {
-    final interval = end.remanenceAfter(preset);
+    final interval = end.remanenceAfter(reviewSchedule);
     final afterLastReview = _dueAfter(
       interval,
       lastReviewedAt,
@@ -117,7 +117,7 @@ class ReviewScheduler {
   );
 
   DateTime _dueAfter(
-    PresetInterval interval,
+    ReviewScheduleInterval interval,
     DateTime answeredAt,
     ClockTime dailySlot,
     DueSmoothing? smoothing,

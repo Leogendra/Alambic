@@ -7,7 +7,7 @@ class HomeTimeline {
     required this.days,
     required this.comingMonth,
     required this.comingYear,
-    required this.learnedCount,
+    required this.seenCount,
   });
 
   final List<TimelineDay> days;
@@ -19,7 +19,7 @@ class HomeTimeline {
   final int comingYear;
 
   /// Cards whose first notification has been sent.
-  final int learnedCount;
+  final int seenCount;
 
   TimelineDay get today => days.first;
 }

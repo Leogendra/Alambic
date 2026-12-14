@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/widgets/choice_tile.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// What "New" creates: an empty group, named afterwards, a sample group,
-/// picked afterwards among the templates, or a group read from a file.
-enum NewGroupChoice { empty, sample, import }
+/// What "New" creates: an empty group, named afterwards, a ready-to-use group,
+/// picked afterwards among the ready-to-use groups, or a group read from a
+/// file.
+enum NewGroupChoice { empty, readyGroup, import }
 
-/// Asks what "New" creates: an empty group, a sample group from the
-/// templates, or a group imported from a file. Returns `null` when the dialog
-/// is dismissed.
+/// Asks what "New" creates: an empty group, a ready-to-use group, or a group
+/// imported from a file. Returns `null` when the dialog is dismissed.
 Future<NewGroupChoice?> showNewGroupDialog(BuildContext context) =>
     showDialog<NewGroupChoice>(
       context: context,
@@ -34,10 +34,10 @@ class _NewGroupDialog extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ChoiceTile(
-          label: strings.newGroupSample,
-          detail: strings.newGroupSampleHint,
+          label: strings.newGroupReady,
+          detail: strings.newGroupReadyHint,
           isSelected: false,
-          onTap: () => Navigator.of(context).pop(NewGroupChoice.sample),
+          onTap: () => Navigator.of(context).pop(NewGroupChoice.readyGroup),
         ),
         const SizedBox(height: 8),
         ChoiceTile(

@@ -20,7 +20,7 @@ import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
 import 'new_group_dialog.dart';
-import 'sample_groups_screen.dart';
+import 'ready_groups_screen.dart';
 
 /// Groups tab: card search on top, then the groups. Right after the
 /// onboarding, "New" is pointed out.
@@ -186,10 +186,10 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
         return;
       case NewGroupChoice.empty:
         await _createEmptyGroup();
-      case NewGroupChoice.sample:
+      case NewGroupChoice.readyGroup:
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (context) => const SampleGroupsScreen(),
+            builder: (context) => const ReadyGroupsScreen(),
           ),
         );
       case NewGroupChoice.import:

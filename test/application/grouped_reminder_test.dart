@@ -41,8 +41,8 @@ void main() {
   /// Switches the app to grouped reminders, the groups mixed or not.
   Future<void> groupReminders({bool mixGroups = false}) async {
     final settings = NotificationSettingsRepository(database);
-    await settings.saveReminderSettings(
-      (await settings.loadReminderSettings()).copyWith(
+    await settings.saveNotificationTimeSettings(
+      (await settings.loadNotificationTimeSettings()).copyWith(
         notificationMode: NotificationMode.grouped,
         mixGroups: mixGroups,
       ),
@@ -216,8 +216,10 @@ void main() {
       final settings = NotificationSettingsRepository(database);
       await harness
           .read(notificationSettingsServiceProvider)
-          .saveReminderSettings(
-            (await settings.loadReminderSettings()).copyWith(mixGroups: false),
+          .saveNotificationTimeSettings(
+            (await settings.loadNotificationTimeSettings()).copyWith(
+              mixGroups: false,
+            ),
           );
       expect(harness.presenter.groupReminders, isEmpty);
     });

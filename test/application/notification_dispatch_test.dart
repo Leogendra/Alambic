@@ -13,7 +13,7 @@ import 'package:alambic/domain/cards/card_side.dart';
 import 'package:alambic/domain/groups/asked_sides.dart';
 import 'package:alambic/domain/notifications/notification_order.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
-import 'package:alambic/domain/notifications/schedule_kind.dart';
+import 'package:alambic/domain/notifications/notification_time_kind.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_record.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
@@ -64,8 +64,8 @@ void main() {
       test('shows the cards in the order of the day, the groups '
           '${mixGroups ? 'mixed' : 'one after the other'}', () async {
         final settings = NotificationSettingsRepository(database);
-        await settings.saveReminderSettings(
-          (await settings.loadReminderSettings()).copyWith(
+        await settings.saveNotificationTimeSettings(
+          (await settings.loadNotificationTimeSettings()).copyWith(
             mixGroups: mixGroups,
           ),
         );
@@ -387,9 +387,9 @@ void main() {
     final services = SampleServices(database, harness.clock);
     // The cards of the sample, due at 12:00, stay outside the range start.
     final settings = NotificationSettingsRepository(database);
-    await settings.saveReminderSettings(
-      (await settings.loadReminderSettings()).copyWith(
-        scheduleKind: ScheduleKind.timeRange,
+    await settings.saveNotificationTimeSettings(
+      (await settings.loadNotificationTimeSettings()).copyWith(
+        scheduleKind: NotificationTimeKind.timeRange,
         rangeStart: const ClockTime(9, 0),
         rangeEnd: const ClockTime(17, 0),
       ),
@@ -433,8 +433,10 @@ void main() {
 
     Future<void> mixGroups() async {
       final settings = NotificationSettingsRepository(database);
-      await settings.saveReminderSettings(
-        (await settings.loadReminderSettings()).copyWith(mixGroups: true),
+      await settings.saveNotificationTimeSettings(
+        (await settings.loadNotificationTimeSettings()).copyWith(
+          mixGroups: true,
+        ),
       );
     }
 

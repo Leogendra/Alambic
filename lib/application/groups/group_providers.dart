@@ -5,7 +5,7 @@ import '../../domain/groups/card_group.dart';
 import '../cards/card_providers.dart';
 import '../clock.dart';
 import '../distillation/distillation_providers.dart';
-import '../presets/preset_providers.dart';
+import '../review_schedules/review_schedule_providers.dart';
 import '../scheduling/scheduling_providers.dart';
 import '../time/minute_ticker.dart';
 import 'group_overview.dart';
@@ -29,7 +29,7 @@ final groupSummariesProvider = Provider<List<GroupSummary>>((ref) {
   final groups = ref.watch(groupsProvider).value;
   final cards = ref.watch(allCardsProvider).value;
   final distillations = ref.watch(distillationsProvider).value;
-  final catalog = ref.watch(presetCatalogProvider).value;
+  final catalog = ref.watch(reviewScheduleCatalogProvider).value;
   final now = ref.watch(currentMomentProvider).value;
   if (groups == null ||
       cards == null ||
@@ -62,7 +62,7 @@ final groupServiceProvider = Provider(
   (ref) => GroupService(
     groups: ref.watch(groupRepositoryProvider),
     cards: ref.watch(cardRepositoryProvider),
-    presets: ref.watch(presetRepositoryProvider),
+    reviewSchedules: ref.watch(reviewScheduleRepositoryProvider),
     settings: ref.watch(notificationSettingsRepositoryProvider),
     images: ref.watch(imageStoreProvider),
     scheduler: ref.watch(reviewSchedulerProvider),

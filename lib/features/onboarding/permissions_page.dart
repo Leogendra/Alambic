@@ -5,20 +5,20 @@ import '../../app/theme/alambic_colors.dart';
 import '../../application/notifications/guard_providers.dart';
 import '../../application/notifications/notification_presenter.dart';
 import '../../application/notifications/notification_providers.dart';
-import '../../domain/notifications/reminder_settings.dart';
+import '../../domain/notifications/notification_time_settings.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/quiet_hours_notice.dart';
 import 'onboarding_page.dart';
 
-/// Third screen: a card notification as it arrives, the time of the
-/// reminders, a button showing such a notification at once, and the button
+/// Third screen: a card notification as it arrives, the notification
+/// time, a button showing such a notification at once, and the button
 /// asking for the right to post notifications, then for exact alarms.
 ///
 /// Exact alarms are allowed from a system settings page, opened only while
 /// they are refused; the screen moves on without waiting for the user to
-/// come back from it. A time picked is written at once into the schedule of
-/// the app, so that "Skip" keeps it. The time shown is the one saved, and a
+/// come back from it. A time picked is written at once into the notification
+/// time of the app, so that "Skip" keeps it. The time shown is the one saved, and a
 /// notice says when it falls in the quiet hours.
 class PermissionsPage extends ConsumerStatefulWidget {
   const PermissionsPage({required this.onNext, super.key});
@@ -60,8 +60,9 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final reminders =
-        ref.watch(reminderSettingsProvider).value ?? ReminderSettings.defaults;
+    final timeSettings =
+        ref.watch(notificationTimeSettingsProvider).value ??
+        NotificationTimeSettings.defaults;
     return OnboardingPage(
       step: 2,
       title: strings.onboardingPermissionsTitle,
@@ -82,10 +83,10 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
                 icon: Icons.schedule,
                 title: strings.onboardingTime,
                 hint: strings.onboardingTimeHint,
-                value: '${reminders.dailySlot}',
-                onTap: () => _pickTime(reminders.dailySlot),
+                value: '${timeSettings.dailySlot}',
+                onTap: () => _pickTime(timeSettings.dailySlot),
               ),
-              QuietHoursNotice(reminders),
+              QuietHoursNotice(timeSettings),
             ],
           ),
           _ActionRow(

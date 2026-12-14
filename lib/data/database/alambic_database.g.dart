@@ -3,7 +3,8 @@
 part of 'alambic_database.dart';
 
 // ignore_for_file: type=lint
-class $PresetsTable extends Presets with TableInfo<$PresetsTable, Preset> {
+class $PresetsTable extends Presets
+    with TableInfo<$PresetsTable, ReviewSchedule> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -31,23 +32,32 @@ class $PresetsTable extends Presets with TableInfo<$PresetsTable, Preset> {
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<BuiltInPresetKey?, String>
-  builtInKey = GeneratedColumn<String>(
-    'built_in_key',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  ).withConverter<BuiltInPresetKey?>($PresetsTable.$converterbuiltInKeyn);
+  late final GeneratedColumnWithTypeConverter<BuiltInReviewScheduleKey?, String>
+  builtInKey =
+      GeneratedColumn<String>(
+        'built_in_key',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<BuiltInReviewScheduleKey?>(
+        $PresetsTable.$converterbuiltInKeyn,
+      );
   @override
-  late final GeneratedColumnWithTypeConverter<List<PresetInterval>, String>
-  intervals = GeneratedColumn<String>(
-    'intervals',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  ).withConverter<List<PresetInterval>>($PresetsTable.$converterintervals);
+  late final GeneratedColumnWithTypeConverter<
+    List<ReviewScheduleInterval>,
+    String
+  >
+  intervals =
+      GeneratedColumn<String>(
+        'intervals',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<ReviewScheduleInterval>>(
+        $PresetsTable.$converterintervals,
+      );
   @override
   late final GeneratedColumnWithTypeConverter<FailureBehavior, String>
   failureBehavior = GeneratedColumn<String>(
@@ -72,7 +82,7 @@ class $PresetsTable extends Presets with TableInfo<$PresetsTable, Preset> {
   static const String $name = 'presets';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Preset> instance, {
+    Insertable<ReviewSchedule> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -94,9 +104,9 @@ class $PresetsTable extends Presets with TableInfo<$PresetsTable, Preset> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Preset map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ReviewSchedule map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Preset(
+    return ReviewSchedule(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -131,25 +141,25 @@ class $PresetsTable extends Presets with TableInfo<$PresetsTable, Preset> {
     return $PresetsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<BuiltInPresetKey, String, String>
-  $converterbuiltInKey = const EnumNameConverter<BuiltInPresetKey>(
-    BuiltInPresetKey.values,
+  static JsonTypeConverter2<BuiltInReviewScheduleKey, String, String>
+  $converterbuiltInKey = const EnumNameConverter<BuiltInReviewScheduleKey>(
+    BuiltInReviewScheduleKey.values,
   );
-  static JsonTypeConverter2<BuiltInPresetKey?, String?, String?>
+  static JsonTypeConverter2<BuiltInReviewScheduleKey?, String?, String?>
   $converterbuiltInKeyn = JsonTypeConverter2.asNullable($converterbuiltInKey);
-  static TypeConverter<List<PresetInterval>, String> $converterintervals =
-      const PresetIntervalListConverter();
+  static TypeConverter<List<ReviewScheduleInterval>, String>
+  $converterintervals = const ReviewScheduleIntervalListConverter();
   static JsonTypeConverter2<FailureBehavior, String, String>
   $converterfailureBehavior = const EnumNameConverter<FailureBehavior>(
     FailureBehavior.values,
   );
 }
 
-class PresetsCompanion extends UpdateCompanion<Preset> {
+class PresetsCompanion extends UpdateCompanion<ReviewSchedule> {
   final Value<int> id;
   final Value<String> name;
-  final Value<BuiltInPresetKey?> builtInKey;
-  final Value<List<PresetInterval>> intervals;
+  final Value<BuiltInReviewScheduleKey?> builtInKey;
+  final Value<List<ReviewScheduleInterval>> intervals;
   final Value<FailureBehavior> failureBehavior;
   const PresetsCompanion({
     this.id = const Value.absent(),
@@ -162,12 +172,12 @@ class PresetsCompanion extends UpdateCompanion<Preset> {
     this.id = const Value.absent(),
     required String name,
     this.builtInKey = const Value.absent(),
-    required List<PresetInterval> intervals,
+    required List<ReviewScheduleInterval> intervals,
     required FailureBehavior failureBehavior,
   }) : name = Value(name),
        intervals = Value(intervals),
        failureBehavior = Value(failureBehavior);
-  static Insertable<Preset> custom({
+  static Insertable<ReviewSchedule> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? builtInKey,
@@ -186,8 +196,8 @@ class PresetsCompanion extends UpdateCompanion<Preset> {
   PresetsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<BuiltInPresetKey?>? builtInKey,
-    Value<List<PresetInterval>>? intervals,
+    Value<BuiltInReviewScheduleKey?>? builtInKey,
+    Value<List<ReviewScheduleInterval>>? intervals,
     Value<FailureBehavior>? failureBehavior,
   }) {
     return PresetsCompanion(
@@ -270,15 +280,18 @@ class $AppSettingsTable extends AppSettings
     ),
   );
   @override
-  late final GeneratedColumnWithTypeConverter<ScheduleKind, String>
-  scheduleKind = GeneratedColumn<String>(
-    'schedule_kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: Constant(ScheduleKind.fixedTime.name),
-  ).withConverter<ScheduleKind>($AppSettingsTable.$converterscheduleKind);
+  late final GeneratedColumnWithTypeConverter<NotificationTimeKind, String>
+  scheduleKind =
+      GeneratedColumn<String>(
+        'schedule_kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(NotificationTimeKind.fixedTime.name),
+      ).withConverter<NotificationTimeKind>(
+        $AppSettingsTable.$converterscheduleKind,
+      );
   @override
   late final GeneratedColumnWithTypeConverter<ClockTime, int> fixedTime =
       GeneratedColumn<int>(
@@ -657,9 +670,9 @@ class $AppSettingsTable extends AppSettings
     return $AppSettingsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<ScheduleKind, String, String>
-  $converterscheduleKind = const EnumNameConverter<ScheduleKind>(
-    ScheduleKind.values,
+  static JsonTypeConverter2<NotificationTimeKind, String, String>
+  $converterscheduleKind = const EnumNameConverter<NotificationTimeKind>(
+    NotificationTimeKind.values,
   );
   static TypeConverter<ClockTime, int> $converterfixedTime =
       const ClockTimeConverter();
@@ -682,8 +695,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final int id;
   final int globalPresetId;
 
-  /// Schedule and notification mode of the whole app, see `ReminderSettings`.
-  final ScheduleKind scheduleKind;
+  /// Notification time and notification mode of the whole app, see
+  /// `NotificationTimeSettings`.
+  final NotificationTimeKind scheduleKind;
   final ClockTime fixedTime;
   final ClockTime rangeStart;
   final ClockTime rangeEnd;
@@ -875,7 +889,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   AppSettingsRow copyWith({
     int? id,
     int? globalPresetId,
-    ScheduleKind? scheduleKind,
+    NotificationTimeKind? scheduleKind,
     ClockTime? fixedTime,
     ClockTime? rangeStart,
     ClockTime? rangeEnd,
@@ -1027,7 +1041,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<int> id;
   final Value<int> globalPresetId;
-  final Value<ScheduleKind> scheduleKind;
+  final Value<NotificationTimeKind> scheduleKind;
   final Value<ClockTime> fixedTime;
   final Value<ClockTime> rangeStart;
   final Value<ClockTime> rangeEnd;
@@ -1125,7 +1139,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   AppSettingsCompanion copyWith({
     Value<int>? id,
     Value<int>? globalPresetId,
-    Value<ScheduleKind>? scheduleKind,
+    Value<NotificationTimeKind>? scheduleKind,
     Value<ClockTime>? fixedTime,
     Value<ClockTime>? rangeStart,
     Value<ClockTime>? rangeEnd,
@@ -3002,20 +3016,20 @@ abstract class _$AlambicDatabase extends GeneratedDatabase {
 typedef $$PresetsTableCreateCompanionBuilder = PresetsCompanion Function({
   Value<int> id,
   required String name,
-  Value<BuiltInPresetKey?> builtInKey,
-  required List<PresetInterval> intervals,
+  Value<BuiltInReviewScheduleKey?> builtInKey,
+  required List<ReviewScheduleInterval> intervals,
   required FailureBehavior failureBehavior,
 });
 typedef $$PresetsTableUpdateCompanionBuilder = PresetsCompanion Function({
   Value<int> id,
   Value<String> name,
-  Value<BuiltInPresetKey?> builtInKey,
-  Value<List<PresetInterval>> intervals,
+  Value<BuiltInReviewScheduleKey?> builtInKey,
+  Value<List<ReviewScheduleInterval>> intervals,
   Value<FailureBehavior> failureBehavior,
 });
 
 final class $$PresetsTableReferences
-    extends BaseReferences<_$AlambicDatabase, $PresetsTable, Preset> {
+    extends BaseReferences<_$AlambicDatabase, $PresetsTable, ReviewSchedule> {
   $$PresetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$AppSettingsTable, List<AppSettingsRow>>
@@ -3074,15 +3088,19 @@ class $$PresetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<BuiltInPresetKey?, BuiltInPresetKey, String>
+  ColumnWithTypeConverterFilters<
+    BuiltInReviewScheduleKey?,
+    BuiltInReviewScheduleKey,
+    String
+  >
   get builtInKey => $composableBuilder(
     column: $table.builtInKey,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnWithTypeConverterFilters<
-    List<PresetInterval>,
-    List<PresetInterval>,
+    List<ReviewScheduleInterval>,
+    List<ReviewScheduleInterval>,
     String
   >
   get intervals => $composableBuilder(
@@ -3197,13 +3215,13 @@ class $$PresetsTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<BuiltInPresetKey?, String> get builtInKey =>
-      $composableBuilder(
-        column: $table.builtInKey,
-        builder: (column) => column,
-      );
+  GeneratedColumnWithTypeConverter<BuiltInReviewScheduleKey?, String>
+  get builtInKey => $composableBuilder(
+    column: $table.builtInKey,
+    builder: (column) => column,
+  );
 
-  GeneratedColumnWithTypeConverter<List<PresetInterval>, String>
+  GeneratedColumnWithTypeConverter<List<ReviewScheduleInterval>, String>
   get intervals =>
       $composableBuilder(column: $table.intervals, builder: (column) => column);
 
@@ -3269,14 +3287,14 @@ class $$PresetsTableTableManager
         RootTableManager<
           _$AlambicDatabase,
           $PresetsTable,
-          Preset,
+          ReviewSchedule,
           $$PresetsTableFilterComposer,
           $$PresetsTableOrderingComposer,
           $$PresetsTableAnnotationComposer,
           $$PresetsTableCreateCompanionBuilder,
           $$PresetsTableUpdateCompanionBuilder,
-          (Preset, $$PresetsTableReferences),
-          Preset,
+          (ReviewSchedule, $$PresetsTableReferences),
+          ReviewSchedule,
           PrefetchHooks Function({bool appSettingsRefs, bool cardGroupsRefs})
         > {
   $$PresetsTableTableManager(_$AlambicDatabase db, $PresetsTable table)
@@ -3294,8 +3312,10 @@ class $$PresetsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<BuiltInPresetKey?> builtInKey = const Value.absent(),
-                Value<List<PresetInterval>> intervals = const Value.absent(),
+                Value<BuiltInReviewScheduleKey?> builtInKey =
+                    const Value.absent(),
+                Value<List<ReviewScheduleInterval>> intervals =
+                    const Value.absent(),
                 Value<FailureBehavior> failureBehavior = const Value.absent(),
               }) => PresetsCompanion(
                 id: id,
@@ -3308,8 +3328,9 @@ class $$PresetsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
-                Value<BuiltInPresetKey?> builtInKey = const Value.absent(),
-                required List<PresetInterval> intervals,
+                Value<BuiltInReviewScheduleKey?> builtInKey =
+                    const Value.absent(),
+                required List<ReviewScheduleInterval> intervals,
                 required FailureBehavior failureBehavior,
               }) => PresetsCompanion.insert(
                 id: id,
@@ -3321,7 +3342,7 @@ class $$PresetsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$PresetsTable, Preset>(table),
+                  e.readTable<$PresetsTable, ReviewSchedule>(table),
                   $$PresetsTableReferences(db, table, e),
                 ),
               )
@@ -3339,7 +3360,7 @@ class $$PresetsTableTableManager
                     return [
                       if (appSettingsRefs)
                         await $_getPrefetchedDataByColumns<
-                          Preset,
+                          ReviewSchedule,
                           $PresetsTable,
                           AppSettingsRow,
                           $AppSettingsTable
@@ -3359,7 +3380,7 @@ class $$PresetsTableTableManager
                         ),
                       if (cardGroupsRefs)
                         await $_getPrefetchedDataByColumns<
-                          Preset,
+                          ReviewSchedule,
                           $PresetsTable,
                           CardGroup,
                           $CardGroupsTable
@@ -3389,21 +3410,21 @@ typedef $$PresetsTableProcessedTableManager =
     ProcessedTableManager<
       _$AlambicDatabase,
       $PresetsTable,
-      Preset,
+      ReviewSchedule,
       $$PresetsTableFilterComposer,
       $$PresetsTableOrderingComposer,
       $$PresetsTableAnnotationComposer,
       $$PresetsTableCreateCompanionBuilder,
       $$PresetsTableUpdateCompanionBuilder,
-      (Preset, $$PresetsTableReferences),
-      Preset,
+      (ReviewSchedule, $$PresetsTableReferences),
+      ReviewSchedule,
       PrefetchHooks Function({bool appSettingsRefs, bool cardGroupsRefs})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       required int globalPresetId,
-      Value<ScheduleKind> scheduleKind,
+      Value<NotificationTimeKind> scheduleKind,
       Value<ClockTime> fixedTime,
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
@@ -3423,7 +3444,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<int> globalPresetId,
-      Value<ScheduleKind> scheduleKind,
+      Value<NotificationTimeKind> scheduleKind,
       Value<ClockTime> fixedTime,
       Value<ClockTime> rangeStart,
       Value<ClockTime> rangeEnd,
@@ -3477,7 +3498,11 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<ScheduleKind, ScheduleKind, String>
+  ColumnWithTypeConverterFilters<
+    NotificationTimeKind,
+    NotificationTimeKind,
+    String
+  >
   get scheduleKind => $composableBuilder(
     column: $table.scheduleKind,
     builder: (column) => ColumnWithTypeConverterFilters(column),
@@ -3708,11 +3733,11 @@ class $$AppSettingsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<ScheduleKind, String> get scheduleKind =>
-      $composableBuilder(
-        column: $table.scheduleKind,
-        builder: (column) => column,
-      );
+  GeneratedColumnWithTypeConverter<NotificationTimeKind, String>
+  get scheduleKind => $composableBuilder(
+    column: $table.scheduleKind,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<ClockTime, int> get fixedTime =>
       $composableBuilder(column: $table.fixedTime, builder: (column) => column);
@@ -3831,7 +3856,7 @@ class $$AppSettingsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> globalPresetId = const Value.absent(),
-                Value<ScheduleKind> scheduleKind = const Value.absent(),
+                Value<NotificationTimeKind> scheduleKind = const Value.absent(),
                 Value<ClockTime> fixedTime = const Value.absent(),
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),
@@ -3869,7 +3894,7 @@ class $$AppSettingsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int globalPresetId,
-                Value<ScheduleKind> scheduleKind = const Value.absent(),
+                Value<NotificationTimeKind> scheduleKind = const Value.absent(),
                 Value<ClockTime> fixedTime = const Value.absent(),
                 Value<ClockTime> rangeStart = const Value.absent(),
                 Value<ClockTime> rangeEnd = const Value.absent(),

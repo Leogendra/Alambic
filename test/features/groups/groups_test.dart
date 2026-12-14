@@ -21,7 +21,7 @@ import 'package:alambic/features/distillation/distill_screen.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/groups/group_settings_screen.dart';
 import 'package:alambic/features/groups/groups_screen.dart';
-import 'package:alambic/features/groups/sample_groups_screen.dart';
+import 'package:alambic/features/groups/ready_groups_screen.dart';
 import 'package:alambic/features/session/session_screen.dart';
 
 import '../../support/fixed_clock.dart';
@@ -168,39 +168,39 @@ void main() {
       matching: find.text(text, findRichText: true),
     );
 
-    /// The sample cards are read from the assets.
-    Future<void> waitForSampleCards(WidgetTester tester) async {
+    /// The ready-to-use group cards are read from the assets.
+    Future<void> waitForReadyGroupCards(WidgetTester tester) async {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pumpAndSettle();
     }
 
-    Finder onTemplates(String text) => find.descendant(
-      of: find.byType(SampleGroupsScreen),
+    Finder onReadyGroups(String text) => find.descendant(
+      of: find.byType(ReadyGroupsScreen),
       matching: find.text(text),
     );
 
-    /// Opens "Templates", from "New".
-    Future<void> openTemplates(WidgetTester tester) async {
+    /// Opens "Ready-to-use groups", from "New".
+    Future<void> openReadyGroups(WidgetTester tester) async {
       await openNew(tester);
-      await tester.tap(inDialog(l10n.newGroupSample));
+      await tester.tap(inDialog(l10n.newGroupReady));
       await tester.pumpAndSettle();
     }
 
-    /// Picks the language of the cards from the title bar of "Templates".
+    /// Picks the language of the cards from the title bar of "Ready-to-use groups".
     Future<void> pickLanguage(WidgetTester tester, String language) async {
-      await tester.tap(onTemplates('English'));
+      await tester.tap(onReadyGroups('English'));
       await tester.pumpAndSettle();
       await tester.tap(inSheet(language));
       await tester.pumpAndSettle();
     }
 
-    /// Opens the sheet of the capitals, from "Templates".
+    /// Opens the sheet of the capitals, from "Ready-to-use groups".
     Future<void> openCapitals(WidgetTester tester) async {
-      await tester.tap(onTemplates('Capitals'));
+      await tester.tap(onReadyGroups('Capitals'));
       await tester.pumpAndSettle();
-      await waitForSampleCards(tester);
+      await waitForReadyGroupCards(tester);
     }
 
     /// Touches [text] in the sheet.
@@ -212,7 +212,7 @@ void main() {
 
     /// Touches "Create the group" and waits for the group page it opens.
     Future<void> createFromSheet(WidgetTester tester) async {
-      await tapInSheet(tester, l10n.sampleSheetCreate);
+      await tapInSheet(tester, l10n.readyGroupSheetCreate);
       for (
         var wait = 0;
         wait < 100 && find.byType(GroupDetailScreen).evaluate().isEmpty;
@@ -233,11 +233,13 @@ void main() {
       return {for (final group in groups!) group.name: group.id};
     }
 
-    testScreen('offers an empty group, a template or a file', (tester) async {
+    testScreen('offers an empty group, a ready-to-use group or a file', (
+      tester,
+    ) async {
       await openNew(tester);
       expect(inDialog(l10n.newGroupEmpty), findsOneWidget);
-      expect(inDialog(l10n.newGroupSample), findsOneWidget);
-      expect(inDialog(l10n.newGroupSampleHint), findsOneWidget);
+      expect(inDialog(l10n.newGroupReady), findsOneWidget);
+      expect(inDialog(l10n.newGroupReadyHint), findsOneWidget);
       expect(inDialog(l10n.newGroupImport), findsOneWidget);
       expect(inDialog(l10n.newGroupImportHint), findsOneWidget);
       expect(inDialog('Capitals'), findsNothing);
@@ -245,43 +247,46 @@ void main() {
       await expectNoOverflow(tester);
     });
 
-    testScreen('"Templates" lists the themes, its cards in the language of '
-        'the app', (tester) async {
-      await openTemplates(tester);
-      expect(onTemplates(l10n.sampleGroupsTitle), findsOneWidget);
-      expect(onTemplates('English'), findsOneWidget);
-      expect(onTemplates('Capitals'), findsOneWidget);
-      expect(onTemplates('GEOGRAPHY'), findsOneWidget);
-      expect(onTemplates('World or by continent'), findsNWidgets(2));
-      await captureShot(
-        tester,
-        find.byType(SampleGroupsScreen),
-        'groups_templates',
-      );
-      await expectNoOverflow(tester);
-    });
+    testScreen(
+      '"Ready-to-use groups" lists the themes, its cards in the language of '
+      'the app',
+      (tester) async {
+        await openReadyGroups(tester);
+        expect(onReadyGroups(l10n.readyGroupsTitle), findsOneWidget);
+        expect(onReadyGroups('English'), findsOneWidget);
+        expect(onReadyGroups('Capitals'), findsOneWidget);
+        expect(onReadyGroups('GEOGRAPHY'), findsOneWidget);
+        expect(onReadyGroups('World or by continent'), findsNWidgets(2));
+        await captureShot(
+          tester,
+          find.byType(ReadyGroupsScreen),
+          'groups_ready_groups',
+        );
+        await expectNoOverflow(tester);
+      },
+    );
 
     testScreen('the language of the cards is picked from the title bar, the '
         'app\'s first', (tester) async {
-      await openTemplates(tester);
-      await tester.tap(onTemplates('English'));
+      await openReadyGroups(tester);
+      await tester.tap(onReadyGroups('English'));
       await tester.pumpAndSettle();
-      expect(inSheet(l10n.sampleGroupsLanguage), findsOneWidget);
+      expect(inSheet(l10n.readyGroupsLanguage), findsOneWidget);
       expect(
         tester.getTopLeft(inSheet('English')).dy,
         lessThan(tester.getTopLeft(inSheet('Français')).dy),
       );
-      expect(inSheet('11 templates'), findsOneWidget);
-      expect(inSheet('15 templates'), findsOneWidget);
+      expect(inSheet('11 groups'), findsOneWidget);
+      expect(inSheet('15 groups'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(BottomSheet),
-        'groups_templates_language',
+        'groups_ready_groups_language',
       );
       await tester.tap(inSheet('Français'));
       await tester.pumpAndSettle();
-      expect(onTemplates('Français'), findsOneWidget);
-      expect(onTemplates('English'), findsNothing);
+      expect(onReadyGroups('Français'), findsOneWidget);
+      expect(onReadyGroups('English'), findsNothing);
     });
 
     testScreen('"Empty group" asks for its name, then creates it', (
@@ -298,7 +303,7 @@ void main() {
 
     testScreen('a theme opens on the whole world, in the language of the '
         'app', (tester) async {
-      await openTemplates(tester);
+      await openReadyGroups(tester);
       await openCapitals(tester);
       expect(inSheet('Capitals · World'), findsOneWidget);
       expect(inSheet('196 cards'), findsOneWidget);
@@ -314,16 +319,20 @@ void main() {
         expect(inSheet(region), findsOneWidget);
       }
       expect(inSheet('Français'), findsNothing);
-      await captureShot(tester, find.byType(BottomSheet), 'groups_new_sample');
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_new_ready_group',
+      );
       await expectNoOverflow(tester);
     });
 
     testScreen('the preview of a theme with images shows a thumbnail in place '
         'of an icon', (tester) async {
-      await openTemplates(tester);
-      await tester.tap(onTemplates('Flags'));
+      await openReadyGroups(tester);
+      await tester.tap(onReadyGroups('Flags'));
       await tester.pumpAndSettle();
-      await waitForSampleCards(tester);
+      await waitForReadyGroupCards(tester);
       expect(inSheet('Flags · World'), findsOneWidget);
       expect(inSheet('196 cards'), findsOneWidget);
       expect(
@@ -346,7 +355,7 @@ void main() {
 
     testScreen('the sheet keeps its height while the cards of a new choice '
         'are read', (tester) async {
-      await openTemplates(tester);
+      await openReadyGroups(tester);
       await openCapitals(tester);
       final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
       // One frame: the cards of Europe are not read yet.
@@ -354,25 +363,27 @@ void main() {
       await tester.tap(inSheet('Europe'));
       await tester.pump();
       expect(tester.getSize(find.byType(BottomSheet)).height, sheetHeight);
-      await waitForSampleCards(tester);
+      await waitForReadyGroupCards(tester);
       expect(inSheet('46 cards'), findsOneWidget);
       expect(inSheet('Albania  →  Tirana'), findsOneWidget);
     });
 
     testScreen('a region in another language than the app is created in its '
-        'language, then opened in place of "Templates"', (tester) async {
-      await openTemplates(tester);
+        'language, then opened in place of "Ready-to-use groups"', (
+      tester,
+    ) async {
+      await openReadyGroups(tester);
       await pickLanguage(tester, 'Français');
       await openCapitals(tester);
       await tapInSheet(tester, 'Europe');
-      await waitForSampleCards(tester);
+      await waitForReadyGroupCards(tester);
       expect(inSheet('Capitales · Europe'), findsOneWidget);
       expect(inSheet('46 cards'), findsOneWidget);
       expect(inSheet('Albanie  →  Tirana'), findsOneWidget);
       await captureShot(
         tester,
         find.byType(BottomSheet),
-        'groups_new_sample_region',
+        'groups_new_ready_group_region',
       );
       await createFromSheet(tester);
 
@@ -390,12 +401,12 @@ void main() {
             .groupId,
         groupId,
       );
-      expect(find.byType(SampleGroupsScreen), findsNothing);
+      expect(find.byType(ReadyGroupsScreen), findsNothing);
     });
 
-    testScreen('a sample group already named so is opened, not created '
+    testScreen('a ready-to-use group already named so is opened, not created '
         'again', (tester) async {
-      await openTemplates(tester);
+      await openReadyGroups(tester);
       await openCapitals(tester);
       final existingId = await tester.runAsync(
         () => samples.groups.create('Capitals · World'),
@@ -616,7 +627,7 @@ void main() {
         brightness: brightness,
         overrides: screenOverrides(database, sampleNow),
       );
-      expect(find.text(l10n.cardPreset), findsNothing);
+      expect(find.text(l10n.cardReviewSchedule), findsNothing);
       expect(find.text(l10n.groupAfterLastStep), findsNothing);
       await captureShot(
         tester,

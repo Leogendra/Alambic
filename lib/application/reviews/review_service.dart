@@ -1,6 +1,6 @@
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/notification_settings_repository.dart';
-import '../../data/repositories/preset_repository.dart';
+import '../../data/repositories/review_schedule_repository.dart';
 import '../../data/repositories/review_repository.dart';
 import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
@@ -23,7 +23,7 @@ import 'typed_answer_result.dart';
 class ReviewService {
   const ReviewService({
     required this._cards,
-    required this._presets,
+    required this._reviewSchedules,
     required this._settings,
     required this._reviews,
     required this._scheduler,
@@ -33,7 +33,7 @@ class ReviewService {
   });
 
   final CardRepository _cards;
-  final PresetRepository _presets;
+  final ReviewScheduleRepository _reviewSchedules;
   final NotificationSettingsRepository _settings;
   final ReviewRepository _reviews;
   final ReviewScheduler _scheduler;
@@ -82,7 +82,7 @@ class ReviewService {
     final result = await _cards.transaction(() async {
       final now = _clock();
       final card = await _cards.getCard(cardId);
-      final catalog = await _presets.loadCatalog();
+      final catalog = await _reviewSchedules.loadCatalog();
       if (forceBonus || !_duePolicy.isDueToday(card, now: now)) {
         await _recordBonus(card, outcome, source, now);
         if (raisesMissedPending &&
@@ -96,7 +96,7 @@ class ReviewService {
         final schedule = _scheduler.afterAnswer(
           card: card,
           outcome: outcome,
-          preset: catalog.presetForGroup(card.groupId),
+          reviewSchedule: catalog.reviewScheduleForGroup(card.groupId),
           end: catalog.sequenceEndForGroup(card.groupId),
           answeredAt: now,
           dailySlot: await _dailySlot(),
@@ -131,13 +131,13 @@ class ReviewService {
     if (asBonus || !_duePolicy.isDueToday(card, now: now)) {
       return const AnswerPreview.noEffect();
     } else {
-      final catalog = await _presets.loadCatalog();
+      final catalog = await _reviewSchedules.loadCatalog();
       final dailySlot = await _dailySlot();
       final smoothing = await _smoothing(card);
       CardSchedule after(ReviewOutcome outcome) => _scheduler.afterAnswer(
         card: card,
         outcome: outcome,
-        preset: catalog.presetForGroup(card.groupId),
+        reviewSchedule: catalog.reviewScheduleForGroup(card.groupId),
         end: catalog.sequenceEndForGroup(card.groupId),
         answeredAt: now,
         dailySlot: dailySlot,
@@ -175,7 +175,7 @@ class ReviewService {
   );
 
   Future<ClockTime> _dailySlot() async =>
-      (await _settings.loadReminderSettings()).dailySlot;
+      (await _settings.loadNotificationTimeSettings()).dailySlot;
 
   /// The days [card] may move to after an answer, against every other card
   /// due; `null` when the smoothing is turned off in Settings.

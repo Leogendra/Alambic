@@ -1,12 +1,12 @@
 import '../../domain/distillation/distillation.dart';
 import '../../domain/groups/card_group.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 
 /// One line of the groups tab, and the header of a group page.
 class GroupSummary {
   const GroupSummary({
     required this.group,
-    required this.preset,
+    required this.reviewSchedule,
     required this.cardCount,
     required this.dueCount,
     required this.distillation,
@@ -14,8 +14,8 @@ class GroupSummary {
 
   final CardGroup group;
 
-  /// Preset inherited by the cards that have no choice of their own.
-  final Preset preset;
+  /// Review schedule inherited by the cards that have no choice of their own.
+  final ReviewSchedule reviewSchedule;
   final int cardCount;
   final int dueCount;
 

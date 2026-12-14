@@ -23,11 +23,12 @@ import 'review_prompt.dart';
 /// Runs when the app wakes up: runs the daily pass of the distillations,
 /// shows a notification for every card whose moment has come, in the
 /// `NotificationOrder` of the day, then plans the next wake-ups. In the
-/// grouped reminder mode, a card is announced by the reminder of its group,
-/// or of every group when they are mixed, instead. With one notification per
-/// card, that reminder replaces the notifications of its cards beyond the
-/// auto grouping threshold, counted per group or over every group once they
-/// are mixed, and a card whose reminder is on screen joins it.
+/// grouped notification mode, a card is announced by the grouped notification
+/// of its group, or of every group when they are mixed, instead. With one
+/// notification per card, that grouped notification replaces the notifications
+/// of its cards beyond the auto grouping threshold, counted per group or over
+/// every group once they are mixed, and a card whose grouped notification is
+/// on screen joins it.
 /// The content is read from the database at that moment, never fixed when
 /// the wake-up was planned, and the asked face is drawn for each
 /// notification. Nothing is shown during the global pause.
@@ -72,11 +73,12 @@ class NotificationDispatcher {
     };
     final cards = await _cards.getAll();
     final guards = await _settings.loadGuards();
-    final reminderSettings = await _settings.loadReminderSettings();
+    final notificationTimeSettings = await _settings
+        .loadNotificationTimeSettings();
     final deliveries = _deliveryPlanner.plan(
       cards,
       now: now,
-      reminders: reminderSettings,
+      timeSettings: notificationTimeSettings,
       guards: guards,
     );
     final notified = <Flashcard>[];
@@ -96,7 +98,7 @@ class NotificationDispatcher {
     final ordered = NotificationOrder.sort(
       notified,
       day: _deliveryPlanner.calendar.dayOf(now),
-      mixGroups: reminderSettings.mixGroups,
+      mixGroups: notificationTimeSettings.mixGroups,
     );
     // In the order of their first card, so that the groups come in the
     // order of the day.
@@ -104,7 +106,7 @@ class NotificationDispatcher {
     for (final card in ordered) {
       byReminder
           .putIfAbsent(
-            reminderSettings.mixGroups
+            notificationTimeSettings.mixGroups
                 ? const GroupReminderKey.all()
                 : GroupReminderKey(card.groupId),
             () => [],
@@ -112,7 +114,7 @@ class NotificationDispatcher {
           .add(card);
     }
     final grouped =
-        reminderSettings.notificationMode == NotificationMode.grouped;
+        notificationTimeSettings.notificationMode == NotificationMode.grouped;
     final shown = await _groupedReminders.shown();
     for (final MapEntry(:key, value: reminderCards) in byReminder.entries) {
       if (grouped ||

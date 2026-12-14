@@ -7,7 +7,7 @@ import '../../application/distillation/distillation_providers.dart';
 import '../../application/distillation/queue_standing.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/groups/sequence_end.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 import '../../domain/scheduling/step_target.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'card_status_formatter.dart';
@@ -20,7 +20,7 @@ import 'step_track.dart';
 class CardProgressPanel extends ConsumerWidget {
   const CardProgressPanel({
     required this.card,
-    required this.preset,
+    required this.reviewSchedule,
     required this.end,
     required this.formatter,
     required this.onChangeStep,
@@ -28,7 +28,7 @@ class CardProgressPanel extends ConsumerWidget {
   });
 
   final Flashcard card;
-  final Preset preset;
+  final ReviewSchedule reviewSchedule;
   final SequenceEnd end;
   final CardStatusFormatter formatter;
   final VoidCallback onChangeStep;
@@ -73,9 +73,9 @@ class CardProgressPanel extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
                 child: StepTrack(
-                  preset: preset,
+                  reviewSchedule: reviewSchedule,
                   end: end,
-                  current: StepTarget.of(card, preset),
+                  current: StepTarget.of(card, reviewSchedule),
                 ),
               ),
             ),

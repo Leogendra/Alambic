@@ -10,7 +10,7 @@ import '../../app/widgets/settings_group.dart';
 import '../../application/about/about_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../presets/presets_screen.dart';
+import '../review_schedules/review_schedules_screen.dart';
 import 'backup_screen.dart';
 import 'display_settings_screen.dart';
 import 'notification_settings_screen.dart';
@@ -45,8 +45,8 @@ class SettingsScreen extends ConsumerWidget {
             _category(
               context,
               Icons.tune,
-              strings.settingsPresets,
-              const PresetsScreen(),
+              strings.settingsReviewSchedules,
+              const ReviewSchedulesScreen(),
             ),
             _category(
               context,

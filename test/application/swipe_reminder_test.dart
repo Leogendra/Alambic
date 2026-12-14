@@ -162,8 +162,8 @@ void main() {
   group('in grouped reminder mode', () {
     setUp(() async {
       final settings = NotificationSettingsRepository(database);
-      await settings.saveReminderSettings(
-        (await settings.loadReminderSettings()).copyWith(
+      await settings.saveNotificationTimeSettings(
+        (await settings.loadNotificationTimeSettings()).copyWith(
           notificationMode: NotificationMode.grouped,
         ),
       );

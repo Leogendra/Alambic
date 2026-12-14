@@ -8,7 +8,7 @@ import 'package:alambic/domain/groups/sequence_end.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
 import '../domain/test_cards.dart';
-import '../domain/test_presets.dart';
+import '../domain/test_review_schedules.dart';
 
 void main() {
   final now = DateTime(2026, 11, 10, 9);
@@ -42,7 +42,7 @@ void main() {
     [...queue, ...others],
     distillation: of,
     globallyPaused: globallyPaused,
-    preset: standardPreset,
+    reviewSchedule: standardReviewSchedule,
     end: SequenceEnd.standard,
     rhythm: const DistillationRhythm(SchedulingCalendar()),
     now: now,
@@ -116,7 +116,7 @@ void main() {
         long,
         distillation: distillation(),
         globallyPaused: false,
-        preset: standardPreset,
+        reviewSchedule: standardReviewSchedule,
         end: SequenceEnd.standard,
         rhythm: const DistillationRhythm(SchedulingCalendar()),
         now: now,

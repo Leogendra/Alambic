@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/alambic_colors.dart';
 
-/// One option of a list where a single option is active (preset picker,
+/// One option of a list where a single option is active (review schedule picker,
 /// group picker, day of a reminder). The active tile is outlined in accent
 /// on an accent tint; the others are plain surfaces with a 1 px border.
 class ChoiceTile extends StatelessWidget {
@@ -16,7 +16,7 @@ class ChoiceTile extends StatelessWidget {
 
   final String label;
 
-  /// A second line under the label (summary of a preset, a date).
+  /// A second line under the label (summary of a review schedule, a date).
   final String? detail;
   final bool isSelected;
   final VoidCallback onTap;

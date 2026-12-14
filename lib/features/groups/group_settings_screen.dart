@@ -13,7 +13,7 @@ import '../../domain/groups/asked_sides.dart';
 import '../../domain/groups/card_group.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Name, asked side, typed answer and deletion of a group. The preset and what
+/// Name, asked side, typed answer and deletion of a group. The review schedule and what
 /// comes after its last step are set from the "Distill" screen.
 class GroupSettingsScreen extends ConsumerWidget {
   const GroupSettingsScreen({required this.groupId, super.key});
@@ -135,14 +135,14 @@ class GroupSettingsScreen extends ConsumerWidget {
   Widget _saveRow(BuildContext context, WidgetRef ref, CardGroup group) {
     final strings = AppLocalizations.of(context);
     return PanelRow(
-      title: strings.groupExportSave,
-      subtitle: strings.groupExportSaveHint,
+      title: strings.groupExport,
+      subtitle: strings.groupExportHint,
       trailing: const Icon(Icons.download_outlined),
       onTap: () => _export(context, () async {
         final saved = await ref.read(groupFileServiceProvider).save(group.id);
         if (saved && context.mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(strings.groupExportSaved)));
+              .showSnackBar(SnackBar(content: Text(strings.groupExported)));
         }
       }),
     );

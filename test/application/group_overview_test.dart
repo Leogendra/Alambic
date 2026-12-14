@@ -4,7 +4,7 @@ import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/domain/scheduling/due_policy.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
@@ -30,7 +30,7 @@ void main() {
       groups: await GroupRepository(database).watchAll().first,
       cards: await CardRepository(database).getAll(),
       distillations: const [],
-      catalog: await PresetRepository(database).loadCatalog(),
+      catalog: await ReviewScheduleRepository(database).loadCatalog(),
       now: now,
     );
     return summaries.map((summary) => summary.dueCount).toList();
@@ -42,7 +42,7 @@ void main() {
       groups: await GroupRepository(database).watchAll().first,
       cards: await CardRepository(database).getAll(),
       distillations: const [],
-      catalog: await PresetRepository(database).loadCatalog(),
+      catalog: await ReviewScheduleRepository(database).loadCatalog(),
       now: sampleNow,
     );
     expect(summaries.map((summary) => summary.group.name), [
@@ -63,7 +63,7 @@ void main() {
       groups: await GroupRepository(database).watchAll().first,
       cards: await CardRepository(database).getAll(),
       distillations: await DistillationRepository(database).getAll(),
-      catalog: await PresetRepository(database).loadCatalog(),
+      catalog: await ReviewScheduleRepository(database).loadCatalog(),
       now: sampleNow,
     );
     expect(
@@ -81,7 +81,7 @@ void main() {
     final summary = overview.summarizeOne(
       (await GroupRepository(database).find(groupId))!,
       await CardRepository(database).getAll(),
-      await PresetRepository(database).loadCatalog(),
+      await ReviewScheduleRepository(database).loadCatalog(),
       sampleNow,
       distillation: null,
     );

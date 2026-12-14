@@ -7,7 +7,7 @@ import 'repositories/distillation_repository.dart';
 import 'repositories/group_repository.dart';
 import 'repositories/notification_settings_repository.dart';
 import 'repositories/pause_repository.dart';
-import 'repositories/preset_repository.dart';
+import 'repositories/review_schedule_repository.dart';
 
 /// The open database. Always overridden: by the app entry point with the
 /// database file, by tests with an in-memory database.
@@ -20,8 +20,8 @@ final imageStoreProvider = Provider<ImageStore>(
   (ref) => throw UnimplementedError('imageStoreProvider must be overridden'),
 );
 
-final presetRepositoryProvider = Provider(
-  (ref) => PresetRepository(ref.watch(databaseProvider)),
+final reviewScheduleRepositoryProvider = Provider(
+  (ref) => ReviewScheduleRepository(ref.watch(databaseProvider)),
 );
 
 final groupRepositoryProvider = Provider(

@@ -4,7 +4,7 @@ import '../scheduling/scheduling_calendar.dart';
 import 'notification_guards.dart';
 import 'notification_order.dart';
 import 'notification_timing.dart';
-import 'reminder_settings.dart';
+import 'notification_time_settings.dart';
 
 /// Decides when each due card is notified, which is not always its due
 /// date.
@@ -18,7 +18,7 @@ import 'reminder_settings.dart';
 ///   its swipe reminder, if one is set;
 /// - with a time range and one notification per card, the cards due at
 ///   the start of the range on a day are spread evenly over the range, in
-///   the `NotificationOrder` of that day; a grouped reminder stays at the
+///   the `NotificationOrder` of that day; a grouped notification stays at the
 ///   start;
 /// - a notification falling in the quiet hours is moved to their end.
 class DeliveryPlanner {
@@ -31,14 +31,14 @@ class DeliveryPlanner {
   Map<int, DateTime> plan(
     Iterable<Flashcard> cards, {
     required DateTime now,
-    required ReminderSettings reminders,
+    required NotificationTimeSettings timeSettings,
     NotificationGuards? guards,
   }) {
     final scheduled = {
       for (final card in cards)
         if (card.isScheduled) card.id: card,
     };
-    return _moments(scheduled.values, now, reminders, guards)..updateAll(
+    return _moments(scheduled.values, now, timeSettings, guards)..updateAll(
       (id, moment) =>
           _outOfQuietHours(_late(scheduled[id]!, moment, now), guards),
     );
@@ -49,12 +49,12 @@ class DeliveryPlanner {
   /// up by then, so this moment is planned too.
   DateTime nextDayRetry({
     required DateTime now,
-    required ReminderSettings reminders,
+    required NotificationTimeSettings timeSettings,
     NotificationGuards? guards,
   }) => _outOfQuietHours(
     calendar.momentAt(
       calendar.addDays(calendar.dayOf(now), 1),
-      reminders.dailySlot,
+      timeSettings.dailySlot,
     ),
     guards,
   );
@@ -79,7 +79,7 @@ class DeliveryPlanner {
   Map<int, DateTime> _moments(
     Iterable<Flashcard> cards,
     DateTime now,
-    ReminderSettings reminders,
+    NotificationTimeSettings timeSettings,
     NotificationGuards? guards,
   ) {
     final today = calendar.dayOf(now);
@@ -98,18 +98,18 @@ class DeliveryPlanner {
           .dayOf(_outOfQuietHours(dueAt, guards))
           .isBefore(today);
       final moment = missed
-          ? calendar.momentAt(today, reminders.dailySlot)
+          ? calendar.momentAt(today, timeSettings.dailySlot)
           : dueAt;
       final day = calendar.dayOf(moment);
-      if (reminders.spreadsOverRange &&
-          moment == calendar.momentAt(day, reminders.rangeStart)) {
+      if (timeSettings.spreadsOverRange &&
+          moment == calendar.momentAt(day, timeSettings.rangeStart)) {
         ranges.putIfAbsent(day, () => []).add(card);
       } else {
         moments[card.id] = moment;
       }
     }
     for (final MapEntry(key: day, value: sharing) in ranges.entries) {
-      moments.addAll(_spread(sharing, day, reminders));
+      moments.addAll(_spread(sharing, day, timeSettings));
     }
     return moments;
   }
@@ -119,15 +119,15 @@ class DeliveryPlanner {
   Map<int, DateTime> _spread(
     List<Flashcard> sharing,
     DateTime day,
-    ReminderSettings reminders,
+    NotificationTimeSettings timeSettings,
   ) {
-    final start = calendar.momentAt(day, reminders.rangeStart);
-    final end = calendar.momentAt(day, reminders.rangeEnd);
+    final start = calendar.momentAt(day, timeSettings.rangeStart);
+    final end = calendar.momentAt(day, timeSettings.rangeEnd);
     final range = end.isAfter(start) ? end.difference(start) : Duration.zero;
     final ordered = NotificationOrder.sort(
       sharing,
       day: day,
-      mixGroups: reminders.mixGroups,
+      mixGroups: timeSettings.mixGroups,
     );
     return {
       for (final (index, card) in ordered.indexed)

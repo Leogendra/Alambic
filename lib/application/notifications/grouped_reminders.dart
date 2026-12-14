@@ -7,7 +7,7 @@ import '../../domain/cards/asked_side_draw.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/notifications/delivery_planner.dart';
 import '../../domain/notifications/notification_order.dart';
-import '../../domain/notifications/reminder_settings.dart';
+import '../../domain/notifications/notification_time_settings.dart';
 import '../clock.dart';
 import 'group_reminder.dart';
 import 'group_reminder_key.dart';
@@ -15,17 +15,17 @@ import 'notification_presenter.dart';
 import 'review_notification_key.dart';
 import 'review_prompt.dart';
 
-/// The grouped reminders: a single notification for the due cards of a
+/// The grouped notifications: a single notification for the due cards of a
 /// group ("Capitals: 5 cards to review"), or of every group ("12 cards to
 /// review"). It opens the app on its cards, or "Start here" chains them
 /// inside the notification, each answer replacing the card with the next
 /// one, in the `NotificationOrder` of the day.
 ///
-/// Each group has its reminder, or a single one gathers every group when
-/// they are mixed. In the grouped reminder mode, the reminders announce
+/// Each group has its grouped notification, or a single one gathers every
+/// group when they are mixed. In the grouped notification mode, they announce
 /// every card; with one notification per card, they gather the cards beyond
-/// the auto grouping threshold. A reminder takes over the notifications of
-/// its cards.
+/// the auto grouping threshold. A grouped notification takes over the
+/// notifications of its cards.
 class GroupedReminders {
   const GroupedReminders({
     required this._cards,
@@ -45,7 +45,7 @@ class GroupedReminders {
   final Clock _clock;
   final Random _random;
 
-  /// Shows the reminder of [key] with its current count, or closes it when
+  /// Shows the grouped notification of [key] with its current count, or closes it when
   /// no card is left. [alert] is `false` when only the count is refreshed.
   Future<void> show(GroupReminderKey key, {required bool alert}) async {
     final waiting = await cardsOf(key);
@@ -69,13 +69,13 @@ class GroupedReminders {
     }
   }
 
-  /// The reminders on screen, shown as such or chaining their cards.
+  /// The grouped notifications on screen, shown as such or chaining their cards.
   Future<Set<GroupReminderKey>> shown() async => {
     ...(await _presenter.shownGroupReminders()).keys,
     for (final prompt in await _presenter.shownPrompts()) ?prompt.chain,
   };
 
-  /// Updates, without alerting, the reminder of [key] showing [shownCount]
+  /// Updates, without alerting, the grouped notification of [key] showing [shownCount]
   /// cards when the count changed, or closes it when no card is left.
   Future<void> refresh(GroupReminderKey key, int shownCount) async {
     final count = (await cardsOf(key)).length;
@@ -107,15 +107,17 @@ class GroupedReminders {
     }
   }
 
-  /// Cards left in the reminder of [key], the card currently asked included.
+  /// Cards left in the grouped notification of [key], the card currently asked included.
   Future<int> remaining(GroupReminderKey key) async =>
       (await cardsOf(key)).length;
 
-  /// Cards of the reminder whose notification moment has come, in the order
-  /// of the day; none for a reminder the settings no longer offer.
+  /// Cards of the grouped notification whose moment has come, in the order
+  /// of the day; none for a grouped notification the settings no longer
+  /// offer.
   Future<List<Flashcard>> cardsOf(GroupReminderKey key) async {
-    final reminderSettings = await _settings.loadReminderSettings();
-    if (!_offers(reminderSettings, key)) {
+    final notificationTimeSettings = await _settings
+        .loadNotificationTimeSettings();
+    if (!_offers(notificationTimeSettings, key)) {
       return const [];
     }
     final now = _clock();
@@ -126,7 +128,7 @@ class GroupedReminders {
     final deliveries = _deliveryPlanner.plan(
       cards,
       now: now,
-      reminders: reminderSettings,
+      timeSettings: notificationTimeSettings,
       guards: await _settings.loadGuards(),
     );
     return NotificationOrder.sort(
@@ -137,14 +139,16 @@ class GroupedReminders {
             card,
       ],
       day: _deliveryPlanner.calendar.dayOf(now),
-      mixGroups: reminderSettings.mixGroups,
+      mixGroups: notificationTimeSettings.mixGroups,
     );
   }
 
-  /// A reminder per group while the groups are kept apart, one for every
+  /// A grouped notification per group while the groups are kept apart, one for every
   /// group once they are mixed.
-  static bool _offers(ReminderSettings settings, GroupReminderKey key) =>
-      key.isAll == settings.mixGroups;
+  static bool _offers(
+    NotificationTimeSettings settings,
+    GroupReminderKey key,
+  ) => key.isAll == settings.mixGroups;
 
   Future<Map<int, String>> _groupNames() async => {
     for (final group in await _groups.watchAll().first) group.id: group.name,

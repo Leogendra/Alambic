@@ -6,13 +6,13 @@ import '../../app/theme/alambic_colors.dart';
 import '../../application/cards/card_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/notifications/guard_providers.dart';
-import '../../application/presets/preset_providers.dart';
+import '../../application/review_schedules/review_schedule_providers.dart';
 import '../../application/scheduling/scheduling_providers.dart';
 import '../../domain/cards/card_face.dart';
 import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/groups/sequence_end.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../domain/scheduling/step_target.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -45,9 +45,12 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final card = ref.watch(cardProvider(widget.cardId)).value;
-    final catalog = ref.watch(presetCatalogProvider).value;
+    final catalog = ref.watch(reviewScheduleCatalogProvider).value;
     final formatter = watchCardStatusFormatter(context, ref);
-    final dailySlot = ref.watch(reminderSettingsProvider).value?.dailySlot;
+    final dailySlot = ref
+        .watch(notificationTimeSettingsProvider)
+        .value
+        ?.dailySlot;
     if (card == null ||
         catalog == null ||
         formatter == null ||
@@ -56,7 +59,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
     }
     final group = ref.watch(groupProvider(card.groupId)).value;
     final groupName = group?.name ?? '';
-    final preset = catalog.presetForGroup(card.groupId);
+    final reviewSchedule = catalog.reviewScheduleForGroup(card.groupId);
     final end = catalog.sequenceEndForGroup(card.groupId);
     return Scaffold(
       appBar: AppBar(
@@ -102,11 +105,11 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
             const SizedBox(height: 14),
             CardProgressPanel(
               card: card,
-              preset: preset,
+              reviewSchedule: reviewSchedule,
               end: end,
               formatter: formatter,
               onChangeStep: () =>
-                  _changeStep(card, preset, end, formatter, dailySlot),
+                  _changeStep(card, reviewSchedule, end, formatter, dailySlot),
             ),
             const SizedBox(height: 28),
             LastAnswers(cardId: card.id, formatter: formatter),
@@ -142,7 +145,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
   /// applies at once and tells its date.
   Future<void> _changeStep(
     Flashcard card,
-    Preset preset,
+    ReviewSchedule reviewSchedule,
     SequenceEnd end,
     CardStatusFormatter formatter,
     ClockTime dailySlot,
@@ -150,14 +153,14 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final scheduler = ref.read(reviewSchedulerProvider);
-    final current = StepTarget.of(card, preset);
+    final current = StepTarget.of(card, reviewSchedule);
     final target = await showStepSheet(
       context,
-      preset: preset,
+      reviewSchedule: reviewSchedule,
       end: end,
       current: current,
       offersQueue: !card.isPending,
-      dueAtOf: (target) => switch (target.reachedIn(preset, end)) {
+      dueAtOf: (target) => switch (target.reachedIn(reviewSchedule, end)) {
         null => null,
         final reached =>
           scheduler
@@ -228,7 +231,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
 }
 
 /// The face the group asks ([side]), then the other one under a divider,
-/// hidden behind "Show the answer" until [backRevealed].
+/// hidden behind "Reveal" until [backRevealed].
 class _FacesPanel extends StatelessWidget {
   const _FacesPanel({
     required this.card,
@@ -287,7 +290,7 @@ class _FacesPanel extends StatelessWidget {
                         ),
                         Flexible(
                           child: Text(
-                            strings.sessionShowAnswer,
+                            strings.sessionReveal,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,

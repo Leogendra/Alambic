@@ -1,15 +1,15 @@
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/notification_settings_repository.dart';
 import '../../domain/notifications/notification_guards.dart';
-import '../../domain/notifications/reminder_settings.dart';
-import '../../domain/notifications/schedule_kind.dart';
+import '../../domain/notifications/notification_time_kind.dart';
+import '../../domain/notifications/notification_time_settings.dart';
 import '../../domain/scheduling/card_schedule.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../domain/scheduling/daily_slot_move.dart';
 import '../clock.dart';
 import '../scheduling/schedule_change_listener.dart';
 
-/// Changes to the schedule, the mode and the safeguards of the notifications,
+/// Changes to the notification time, the mode and the safeguards of the notifications,
 /// which move the next notifications.
 class NotificationSettingsService {
   const NotificationSettingsService({
@@ -26,29 +26,33 @@ class NotificationSettingsService {
   final Clock _clock;
   final ScheduleChangeListener _scheduleChangeListener;
 
-  /// Saves the schedule and the mode. When the daily slot changes, the due
+  /// Saves the notification time and the mode. When the daily slot changes, the due
   /// dates set at the old slot move to the new one. A range whose end
   /// precedes its start is refused.
-  Future<void> saveReminderSettings(ReminderSettings reminders) async {
-    if (!reminders.hasOrderedRange) {
+  Future<void> saveNotificationTimeSettings(
+    NotificationTimeSettings timeSettings,
+  ) async {
+    if (!timeSettings.hasOrderedRange) {
       throw ArgumentError('The end of a time range cannot precede its start');
     }
     await _cards.transaction(() async {
-      final previous = await _settings.loadReminderSettings();
-      await _settings.saveReminderSettings(reminders);
-      if (previous.dailySlot != reminders.dailySlot) {
-        await _moveDueDates(previous.dailySlot, reminders.dailySlot);
+      final previous = await _settings.loadNotificationTimeSettings();
+      await _settings.saveNotificationTimeSettings(timeSettings);
+      if (previous.dailySlot != timeSettings.dailySlot) {
+        await _moveDueDates(previous.dailySlot, timeSettings.dailySlot);
       }
     });
     await _scheduleChangeListener.onSchedulesChanged();
   }
 
-  /// The reminder time chosen at onboarding: the schedule becomes this fixed
-  /// time.
+  /// The notification time chosen at onboarding: it becomes this fixed time.
   Future<void> setFixedTime(ClockTime time) async {
-    final reminders = await _settings.loadReminderSettings();
-    await saveReminderSettings(
-      reminders.copyWith(scheduleKind: ScheduleKind.fixedTime, fixedTime: time),
+    final timeSettings = await _settings.loadNotificationTimeSettings();
+    await saveNotificationTimeSettings(
+      timeSettings.copyWith(
+        scheduleKind: NotificationTimeKind.fixedTime,
+        fixedTime: time,
+      ),
     );
   }
 
@@ -61,7 +65,7 @@ class NotificationSettingsService {
   }
 
   /// Sets the delay after which a swiped notification comes back. Turned
-  /// off, the reminders already set are dropped: their cards come back at
+  /// off, the swipe reminders already set are dropped: their cards come back at
   /// the daily slot of the next day.
   Future<void> setSwipeReminderDelay(Duration? delay) async {
     if (delay != null && delay <= Duration.zero) {

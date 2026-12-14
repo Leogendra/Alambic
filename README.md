@@ -14,14 +14,14 @@ A notification-first spaced repetition app for Android: distill your knowledge b
 
 ## Usage
 
-1. You can either use the default onboarding group, or create the group yourself: in the Groups tab, tap "New" and name the group "Capitals".
+1. In the Groups tab, tap "New", then either pick a ready-to-use group (such as the capitals), or create the group yourself and name it "Capitals".
 2. In any view, tap the "+" button and select "Add several cards". You can paste one card per line, with front and back separated by `;`
    ```text
    Capital of Chile;Santiago
    Capital of Kenya;Nairobi
    ```
 
-3. New cards wait in the queue of the group until it distills them: tap "Distill", then each card arrives at the reminder time. With the Standard preset, it then comes back after 1 day, 2 days, 1 week, 1 month, 3 months and 6 months as long as it is answered correctly.
+3. New cards wait in the queue of the group until it distills them: tap "Distill", then each card arrives at the notification time. With the Standard review schedule, it then comes back after 1 day, 2 days, 1 week, 1 month, 3 months and 6 months as long as it is answered correctly.
 
 ## Development
 

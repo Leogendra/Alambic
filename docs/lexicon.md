@@ -30,31 +30,31 @@ Option of a group (`CardGroup.askedSides`; "Asked side") that decides the [asked
 
 ### Group
 
-A flat list of cards sharing a [preset](#preset) (`CardGroup`), with its [distillation](#distillation), its [asked sides](#asked-sides), its end of sequence ([remanence](#remanence) or [acquired](#acquired)) and its [typed answer](#typed-answer) option. Every card is in a group.
+A flat list of cards sharing a [review schedule](#review-schedule) (`CardGroup`), with its [distillation](#distillation), its [asked sides](#asked-sides), its end of sequence ([remanence](#remanence) or [acquired](#acquired)) and its [typed answer](#typed-answer) option. Every card is in a group.
 
-### Sample theme
+### Ready-to-use theme
 
-A set of example cards shipped with the app, such as the capitals (`SampleTheme`), described with the others in a catalog file (`SampleCatalog`). It can be split into parts, such as the continents, each written once per language, and its whole gathers every part. Whole or part, it is offered as a variant (`SamplePart`).
+A set of cards shipped with the app, such as the capitals (`ReadyGroupTheme`), described with the others in a catalog file (`ReadyGroupCatalog`). It can be split into parts, such as the continents, each written once per language, and its whole gathers every part. Whole or part, it is offered as a variant (`ReadyGroupPart`).
 
-### Sample group
+### Ready-to-use group
 
-A group created from the cards of a [sample theme](#sample-theme) rather than typed by the user ("Template"), from three choices: its theme, its variant and the language of its cards (`SampleEdition`). Once created, it is an ordinary group.
+A group created from the cards of a [ready-to-use theme](#ready-to-use-theme) rather than typed by the user ("Ready-to-use group"; `ReadyGroupService`), from three choices: its theme, its variant and the language of its cards (`ReadyGroupEdition`). Once created, it is an ordinary group.
 
 ### Group file
 
 A zip file that holds one [group](#group): its name and its cards in order, with their images, and nothing of their progression nor of its settings (`GroupFile`). It is how a group is given to someone else, saved or shared, and imported as a new group.
 
-### Preset
+### Review schedule
 
-The rhythm of the reviews (`Preset`): interval sequence and behaviour on failure. It says nothing of when in the day nor how a card is notified: that is the [schedule](#schedule) of the app. A group follows a whole preset, the global one at its creation; a card follows its group.
+The intervals between the reviews (`ReviewSchedule`): interval sequence and behaviour when missed. The interface says "Review schedule", or "Schedule" in short. It says nothing of when in the day nor how a card is notified: that is the [notification time](#notification-time) of the app. A group follows a whole review schedule, the global one at its creation; a card follows its group.
 
 ### Step
 
-Position of a card in its preset's sequence (`step`): the index of the interval currently waited. A card never answered has no step. The user can put a card at any step from its sheet (`StepTarget`): it is then scheduled as if an answer had brought it there.
+Position of a card in the sequence of its review schedule (`step`): the index of the interval currently waited. A card never answered has no step. The user can put a card at any step from its sheet (`StepTarget`): it is then scheduled as if an answer had brought it there.
 
 ### Remanence
 
-End of sequence of a group (`AfterLastStep.remanence`): past the last [step](#step) of its preset, a card comes back forever at a fixed interval of the group (`RemanenceInterval`: 3 months, 6 months or 1 year), or at its last step when that is longer. It counts as one more step after the last one.
+End of sequence of a group (`AfterLastStep.remanence`): past the last [step](#step) of its review schedule, a card comes back forever at a fixed interval of the group (`RemanenceInterval`: 3 months, 6 months or 1 year), or at its last step when that is longer. It counts as one more step after the last one.
 
 ### Acquired
 
@@ -68,13 +68,13 @@ Option of a group (`CardGroup.typedAnswer`): its cards whose answer face has tex
 
 Moment when a card becomes [due](#due) again (`dueAt`). For an interval of a day or more, it is the [daily slot](#daily-slot) on the target day; for a shorter interval, the answer moment plus the interval.
 
-### Schedule
+### Notification time
 
-When the reviews are notified (`ReminderSettings`): a fixed time (12:00 by default) or a time range. One for the whole app, set in Settings with the notification mode (one notification per card, or one grouped reminder per group).
+When the reviews are notified (`NotificationTimeSettings`; kind `NotificationTimeKind`, screen `NotificationTimeScreen`): a fixed time (12:00 by default) or a time range. One for the whole app, set in Settings with the notification mode (one notification per card, or one grouped notification per group).
 
 ### Daily slot
 
-Time of day at which the due dates of a day or more fall (`ReminderSettings.dailySlot`): the fixed time of the [schedule](#schedule), or the start of its time range.
+Time of day at which the due dates of a day or more fall (`NotificationTimeSettings.dailySlot`): the fixed time of the [notification time](#notification-time), or the start of its time range.
 
 ### Day
 

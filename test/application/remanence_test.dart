@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/data/repositories/review_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/cards/flashcard.dart';
 import 'package:alambic/domain/groups/after_last_step.dart';
 import 'package:alambic/domain/groups/remanence_interval.dart';
-import 'package:alambic/domain/presets/failure_behavior.dart';
+import 'package:alambic/domain/review_schedules/failure_behavior.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 import 'package:alambic/domain/scheduling/card_schedule.dart';
@@ -18,7 +18,7 @@ import '../support/sample_data.dart';
 import '../support/test_database.dart';
 
 /// The end of sequence of a group, through the services on stored cards,
-/// with the Standard sequence (1 d … 6 mo, last step 5) as global preset.
+/// with the Standard sequence (1 d … 6 mo, last step 5) as global review schedule.
 void main() {
   late AlambicDatabase database;
   late FixedClock clock;
@@ -63,9 +63,9 @@ void main() {
   }
 
   Future<void> setFailureBehavior(FailureBehavior behavior) async {
-    final presets = PresetRepository(database);
-    final global = (await presets.loadCatalog()).globalPreset;
-    await presets.update(global.copyWith(failureBehavior: behavior));
+    final reviewSchedules = ReviewScheduleRepository(database);
+    final global = (await reviewSchedules.loadCatalog()).globalReviewSchedule;
+    await reviewSchedules.update(global.copyWith(failureBehavior: behavior));
   }
 
   test('a new group is learned after its last step, with a remanence of 6 '

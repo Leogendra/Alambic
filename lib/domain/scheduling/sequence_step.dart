@@ -1,4 +1,4 @@
-import '../presets/preset_interval.dart';
+import '../review_schedules/review_schedule_interval.dart';
 
 /// Position reached in a sequence after an answer.
 sealed class SequenceStep {
@@ -10,14 +10,14 @@ final class StepReached extends SequenceStep {
   const StepReached(this.step, this.interval);
 
   final int step;
-  final PresetInterval interval;
+  final ReviewScheduleInterval interval;
 }
 
 /// Past the last step, coming back every [interval].
 final class RemanenceReached extends SequenceStep {
   const RemanenceReached(this.interval);
 
-  final PresetInterval interval;
+  final ReviewScheduleInterval interval;
 }
 
 /// Past the last step, with no more reminder.

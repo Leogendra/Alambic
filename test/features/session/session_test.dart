@@ -137,7 +137,7 @@ void main() {
   });
 
   Future<void> answer(WidgetTester tester, String button) async {
-    await tester.tap(find.text(l10n.sessionShowAnswer));
+    await tester.tap(find.text(l10n.sessionReveal));
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.text(button));
@@ -164,7 +164,7 @@ void main() {
         tester.getRect(prompt),
         tester.widget<Text>(prompt).style,
       );
-      await tester.tap(find.text(l10n.sessionShowAnswer));
+      await tester.tap(find.text(l10n.sessionReveal));
       await tester.pumpAndSettle();
       expect(find.text('Ulaanbaatar'), findsOneWidget);
       expect((
@@ -215,14 +215,14 @@ void main() {
       final card = tester.getRect(find.byType(SessionCardView));
       expect(find.text('Tap to flip'), findsNothing);
       expect(find.text('Ulaanbaatar'), findsNothing);
-      await tester.tap(find.text(l10n.sessionShowAnswer));
+      await tester.tap(find.text(l10n.sessionReveal));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(answerOpacity(tester), inExclusiveRange(0, 1));
-      expect(find.text(l10n.sessionShowAnswer), findsOneWidget);
+      expect(find.text(l10n.sessionReveal), findsOneWidget);
       await tester.pumpAndSettle();
       expect(answerOpacity(tester), 1);
-      expect(find.text(l10n.sessionShowAnswer), findsNothing);
+      expect(find.text(l10n.sessionReveal), findsNothing);
       expect(tester.getRect(find.byType(SessionCardView)), card);
       expect(haptics, ['HapticFeedbackType.lightImpact']);
     });
@@ -236,10 +236,10 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       await pumpSession(tester);
-      await tester.tap(find.text(l10n.sessionShowAnswer));
+      await tester.tap(find.text(l10n.sessionReveal));
       await tester.pump();
       expect(answerOpacity(tester), 1);
-      expect(find.text(l10n.sessionShowAnswer), findsNothing);
+      expect(find.text(l10n.sessionReveal), findsNothing);
     });
 
     testScreen('a tap on the card reveals too; the next card shows '
@@ -256,7 +256,7 @@ void main() {
       expect(find.text('Peru'), findsOneWidget);
       expect(find.text('Lima'), findsNothing);
       final show = find.ancestor(
-        of: find.text(l10n.sessionShowAnswer),
+        of: find.text(l10n.sessionReveal),
         matching: find.byType(Opacity),
       );
       expect(tester.widget<Opacity>(show).opacity, 1);
@@ -278,7 +278,7 @@ void main() {
         SessionScreen(items: items, isBonus: true),
         overrides: screenOverrides(database, sampleNow),
       );
-      await tester.tap(find.text(l10n.sessionShowAnswer));
+      await tester.tap(find.text(l10n.sessionReveal));
       await tester.pumpAndSettle();
       expect(find.text('Correct'), findsOneWidget);
       expect(find.text('no effect'), findsNothing);
@@ -324,10 +324,10 @@ void main() {
       return [for (final record in records!) (record.outcome, record.isBonus)];
     }
 
-    testScreen('a field takes the place of "Show answer", then the answer '
+    testScreen('a field takes the place of "Reveal", then the answer '
         'shows with its verdict, recorded at once', (tester) async {
       await pumpTyped(tester);
-      expect(find.text(l10n.sessionShowAnswer), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
       expect(find.text(l10n.sessionReveal), findsOneWidget);
       await captureShot(tester, find.byType(SessionScreen), 'session_typed');
       await expectNoOverflow(tester);
@@ -357,7 +357,7 @@ void main() {
     testScreen('a refused answer counts as Again', (tester) async {
       await pumpTyped(tester);
       await submit(tester, 'Beijing');
-      expect(find.text('"Beijing" refused'), findsOneWidget);
+      expect(find.text('"Beijing" not accepted'), findsOneWidget);
       expect(find.textContaining('Next tomorrow'), findsOneWidget);
       expect(await history(tester), [(ReviewOutcome.again, false)]);
       await tester.tap(find.text(l10n.sessionNext));
@@ -428,7 +428,7 @@ void main() {
     );
     expect(find.text('Ulaanbaatar'), findsOneWidget);
     expect(find.textContaining('back → front'), findsNothing);
-    await tester.tap(find.text(l10n.sessionShowAnswer));
+    await tester.tap(find.text(l10n.sessionReveal));
     await tester.pumpAndSettle();
     expect(find.text('Mongolia'), findsOneWidget);
   });

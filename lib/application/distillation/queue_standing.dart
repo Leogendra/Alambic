@@ -3,7 +3,7 @@ import '../../domain/distillation/distillation.dart';
 import '../../domain/distillation/distillation_queue.dart';
 import '../../domain/distillation/distillation_rhythm.dart';
 import '../../domain/groups/sequence_end.dart';
-import '../../domain/presets/preset.dart';
+import '../../domain/review_schedules/review_schedule.dart';
 
 /// Where a pending card stands in the queue of its group: its [rank] (1 for
 /// the head) among [size] cards, and when it should come out.
@@ -23,7 +23,7 @@ class QueueStanding {
     Iterable<Flashcard> groupCards, {
     required Distillation? distillation,
     required bool globallyPaused,
-    required Preset preset,
+    required ReviewSchedule reviewSchedule,
     required SequenceEnd end,
     required DistillationRhythm rhythm,
     required DateTime now,
@@ -46,7 +46,7 @@ class QueueStanding {
             rhythm.forecast(
               distillation.settings,
               groupCards,
-              preset: preset,
+              reviewSchedule: reviewSchedule,
               end: end,
               firstDay: rhythm.nextIntroductionDay(
                 distillation,
@@ -91,7 +91,7 @@ final class DistillationPaused extends QueueArrival {
   const DistillationPaused();
 }
 
-/// The group does not distill: nothing comes out of its queue.
+/// The group does not distill: nothing leaves its queue.
 final class NoDistillation extends QueueArrival {
   const NoDistillation();
 }

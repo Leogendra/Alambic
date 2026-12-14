@@ -1,10 +1,10 @@
-import '../presets/preset.dart';
-import '../presets/preset_interval.dart';
+import '../review_schedules/review_schedule.dart';
+import '../review_schedules/review_schedule_interval.dart';
 import 'after_last_step.dart';
 import 'remanence_interval.dart';
 
-/// How a group ends the sequence of its preset. It belongs to the group, not
-/// to the preset, so that two groups can share a rhythm and end it
+/// How a group ends the sequence of its review schedule. It belongs to the group, not
+/// to the review schedule, so that two groups can share a rhythm and end it
 /// differently.
 class SequenceEnd {
   const SequenceEnd({
@@ -22,13 +22,13 @@ class SequenceEnd {
   final AfterLastStep afterLastStep;
   final RemanenceInterval remanenceInterval;
 
-  /// Interval waited in remanence after the sequence of [preset]: the
+  /// Interval waited in remanence after the sequence of [reviewSchedule]: the
   /// interval of the group, or the last step when it is longer, so that a
-  /// short preset does not come back more often in remanence than in its
+  /// short review schedule does not come back more often in remanence than in its
   /// sequence.
-  PresetInterval remanenceAfter(Preset preset) {
+  ReviewScheduleInterval remanenceAfter(ReviewSchedule reviewSchedule) {
     final groupInterval = remanenceInterval.interval;
-    final lastStep = preset.intervals.last;
+    final lastStep = reviewSchedule.intervals.last;
     return lastStep.length > groupInterval.length ? lastStep : groupInterval;
   }
 

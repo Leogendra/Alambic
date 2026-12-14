@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/alambic_colors.dart';
 import '../../application/groups/group_providers.dart';
-import '../../application/presets/preset_providers.dart';
+import '../../application/review_schedules/review_schedule_providers.dart';
 import '../../domain/cards/card_face.dart';
 import '../../domain/cards/card_side.dart';
 import '../../domain/cards/flashcard.dart';
@@ -106,15 +106,15 @@ class SessionCardView extends ConsumerWidget {
   ) {
     final colors = AlambicColors.of(context);
     final groupName = ref.watch(groupProvider(card.groupId)).value?.name ?? '';
-    final presetName =
+    final reviewScheduleName =
         ref
-            .watch(presetCatalogProvider)
+            .watch(reviewScheduleCatalogProvider)
             .value
-            ?.presetForGroup(card.groupId)
+            ?.reviewScheduleForGroup(card.groupId)
             .name ??
         '';
     final labels = [
-      '$groupName · $presetName',
+      '$groupName · $reviewScheduleName',
       if (isBonus) strings.sessionBonusBadge,
     ];
     return Text(

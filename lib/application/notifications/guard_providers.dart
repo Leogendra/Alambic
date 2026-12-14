@@ -2,17 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/data_providers.dart';
 import '../../domain/notifications/notification_guards.dart';
-import '../../domain/notifications/reminder_settings.dart';
+import '../../domain/notifications/notification_time_settings.dart';
 import '../../domain/scheduling/daily_slot_move.dart';
 import '../clock.dart';
 import '../scheduling/scheduling_providers.dart';
 import 'notification_settings_service.dart';
 
 /// The schedule and mode of the notifications set in Settings.
-final reminderSettingsProvider = StreamProvider<ReminderSettings>(
-  (ref) =>
-      ref.watch(notificationSettingsRepositoryProvider).watchReminderSettings(),
-);
+final notificationTimeSettingsProvider =
+    StreamProvider<NotificationTimeSettings>(
+      (ref) => ref
+          .watch(notificationSettingsRepositoryProvider)
+          .watchNotificationTimeSettings(),
+    );
 
 /// The notification safeguards set in Settings.
 final notificationGuardsProvider = StreamProvider<NotificationGuards>(

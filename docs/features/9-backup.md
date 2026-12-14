@@ -19,7 +19,7 @@ Export writes a zip file named after the day (`alambic-2026-11-16.zip`) and open
 - `alambic.json`: every row of every table of the database, as SQLite stores them, with the version of the file layout and the version of the database schema;
 - `images/`: every card image, under the file name the cards refer to.
 
-The rows are copied as they are stored rather than through the domain classes, because a backup is a copy of the data, not an interpretation of it: a new column or table needs no code in the export, only in the list of tables (see Constraints). Everything in the database travels with the file, including the presets, the global preset, the notification safeguards and the pauses, since these settings belong to the data. Interface preferences (language, theme) stay on the phone.
+The rows are copied as they are stored rather than through the domain classes, because a backup is a copy of the data, not an interpretation of it: a new column or table needs no code in the export, only in the list of tables (see Constraints). Everything in the database travels with the file, including the review schedules, the global review schedule, the notification safeguards and the pauses, since these settings belong to the data. Interface preferences (language, theme) stay on the phone.
 
 ### Import
 

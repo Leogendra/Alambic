@@ -4,7 +4,7 @@ import 'card_state.dart';
 
 /// A front / back card of a group, with its single progression: whichever
 /// face is asked, the card has one step, one due date and one history. It
-/// has no preset of its own: it follows the preset of its group.
+/// has no review schedule of its own: it follows the review schedule of its group.
 class Flashcard {
   const Flashcard({
     required this.id,
@@ -32,7 +32,7 @@ class Flashcard {
   final DateTime createdAt;
   final CardState state;
 
-  /// Index, in the preset sequence, of the interval currently waited.
+  /// Index, in the review schedule sequence, of the interval currently waited.
   /// `null` while the card has never been answered, and once
   /// [CardState.completed].
   final int? step;

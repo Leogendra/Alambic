@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../domain/notifications/notification_mode.dart';
-import '../../../domain/notifications/schedule_kind.dart';
+import '../../../domain/notifications/notification_time_kind.dart';
 import '../converters/clock_time_converter.dart';
 import 'presets.dart';
 
@@ -13,9 +13,10 @@ class AppSettings extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   IntColumn get globalPresetId => integer().references(Presets, #id)();
 
-  /// Schedule and notification mode of the whole app, see `ReminderSettings`.
-  TextColumn get scheduleKind => textEnum<ScheduleKind>().withDefault(
-    Constant(ScheduleKind.fixedTime.name),
+  /// Notification time and notification mode of the whole app, see
+  /// `NotificationTimeSettings`.
+  TextColumn get scheduleKind => textEnum<NotificationTimeKind>().withDefault(
+    Constant(NotificationTimeKind.fixedTime.name),
   )();
   IntColumn get fixedTime => integer()
       .map(const ClockTimeConverter())

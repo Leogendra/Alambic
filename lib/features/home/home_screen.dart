@@ -7,11 +7,11 @@ import '../../application/home/home_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../pauses/paused_banner.dart';
 import 'home_timeline_view.dart';
-import 'learned_counter.dart';
+import 'seen_counter.dart';
 
 /// Home tab: the timeline of the cards coming, from today on, and the banner
 /// of the global pause, which is started from Settings. Pulling the timeline
-/// down uncovers the number of cards learned so far.
+/// down uncovers the number of cards seen so far.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -23,9 +23,9 @@ class HomeScreen extends ConsumerWidget {
     }
     final pausedAt = ref.watch(globalPauseProvider).value;
     return PullToReveal(
-      revealed: LearnedCounter(count: timeline.learnedCount),
+      revealed: SeenCounter(count: timeline.seenCount),
       revealedHeight: MediaQuery.textScalerOf(context)
-          .scale(LearnedCounter.height),
+          .scale(SeenCounter.height),
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 96),
       children: [
         Text(

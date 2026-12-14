@@ -11,7 +11,7 @@ import 'package:alambic/data/preferences/interface_settings.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/data/repositories/notification_settings_repository.dart';
 import 'package:alambic/domain/notifications/notification_guards.dart';
-import 'package:alambic/domain/notifications/reminder_settings.dart';
+import 'package:alambic/domain/notifications/notification_time_settings.dart';
 import 'package:alambic/domain/scheduling/clock_time.dart';
 import 'package:alambic/features/onboarding/onboarding_screen.dart';
 
@@ -82,8 +82,8 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
   });
 
-  /// The sample cards are read from the assets.
-  Future<void> waitForSampleCards(WidgetTester tester) async {
+  /// The ready-to-use group cards are read from the assets.
+  Future<void> waitForReadyGroupCards(WidgetTester tester) async {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
@@ -92,7 +92,7 @@ void main() {
 
   Future<void> reachPermissions(WidgetTester tester) async {
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
-    await waitForSampleCards(tester);
+    await waitForReadyGroupCards(tester);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
   }
 
@@ -123,7 +123,7 @@ void main() {
       'no group, then points out "New" in the Groups tab', (tester) async {
     await pumpApp(tester);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
-    await waitForSampleCards(tester);
+    await waitForReadyGroupCards(tester);
     expect(find.text(l10n.onboardingDistillTitle), findsOneWidget);
     expect(find.text('196 CARDS, ONE A DAY'), findsOneWidget);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
@@ -140,7 +140,7 @@ void main() {
     await tapAndSettle(tester, find.text(l10n.commonNew));
     expect(find.text(l10n.groupsNewTour), findsNothing);
     expect(find.text(l10n.newGroupTitle), findsOneWidget);
-    expect(find.text(l10n.newGroupSample), findsOneWidget);
+    expect(find.text(l10n.newGroupReady), findsOneWidget);
   });
 
   testScreen('touched elsewhere, the pointer on "New" goes away without '
@@ -239,7 +239,7 @@ void main() {
     );
     await expectNoOverflow(tester);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
-    await waitForSampleCards(tester);
+    await waitForReadyGroupCards(tester);
     expect(find.text(l10n.onboardingDistillTitle), findsOneWidget);
     await captureShot(
       tester,
@@ -265,7 +265,7 @@ void main() {
       overrides: overrides(),
     );
     await tapAndSettle(tester, find.text('Suivant'));
-    await waitForSampleCards(tester);
+    await waitForReadyGroupCards(tester);
     await tapAndSettle(tester, find.text('Suivant'));
     expect(find.text('Tu révises depuis la notification.'), findsOneWidget);
     await captureShot(
@@ -283,17 +283,21 @@ void main() {
       await repository.saveGuards(
         NotificationGuards.defaults.copyWith(quietHoursEnabled: true),
       );
-      await repository.saveReminderSettings(
-        ReminderSettings.defaults.copyWith(fixedTime: const ClockTime(7, 0)),
+      await repository.saveNotificationTimeSettings(
+        NotificationTimeSettings.defaults.copyWith(
+          fixedTime: const ClockTime(7, 0),
+        ),
       );
     });
     await pumpScreen(tester, const OnboardingScreen(), overrides: overrides());
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
-    await waitForSampleCards(tester);
+    await waitForReadyGroupCards(tester);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
     expect(find.text('07:00'), findsOneWidget);
     expect(
-      find.text('07:00 falls in Do not disturb: reminders arrive at 08:00.'),
+      find.text(
+        '07:00 falls in Do not disturb: notifications arrive at 08:00.',
+      ),
       findsOneWidget,
     );
     await captureShot(

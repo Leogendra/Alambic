@@ -18,9 +18,9 @@ import 'planned_alarm_store.dart';
 /// schedule change, it schedules the next wake-ups, cancels the ones no longer
 /// needed, and withdraws the notifications of cards that are no longer due,
 /// for example a card reviewed in the app before its notification was
-/// answered. The grouped reminders are refreshed the same way: a chained card
-/// answered in the app gives way to the next one, and a reminder with no card
-/// left is closed.
+/// answered. The grouped notifications are refreshed the same way: a chained card
+/// answered in the app gives way to the next one, and a grouped notification
+/// with no card left is closed.
 ///
 /// A running distillation also wakes the app up at the start of the next day
 /// it has to process, so that its cards are introduced with the app closed.
@@ -105,18 +105,19 @@ class NotificationPlanner implements ScheduleChangeListener {
     }
   }
 
-  /// The moments at which the reminders are due, and the distillations
+  /// The moments at which the notifications are due, and the distillations
   /// owe their next pass.
   Future<List<DateTime>> _reminderMoments(
     List<Flashcard> cards,
     DateTime now,
   ) async {
     final guards = await _settings.loadGuards();
-    final reminderSettings = await _settings.loadReminderSettings();
+    final notificationTimeSettings = await _settings
+        .loadNotificationTimeSettings();
     final deliveries = _deliveryPlanner.plan(
       cards,
       now: now,
-      reminders: reminderSettings,
+      timeSettings: notificationTimeSettings,
       guards: guards,
     );
     return [
@@ -125,7 +126,7 @@ class NotificationPlanner implements ScheduleChangeListener {
         if (!deliverAt.isAfter(now))
           _deliveryPlanner.nextDayRetry(
             now: now,
-            reminders: reminderSettings,
+            timeSettings: notificationTimeSettings,
             guards: guards,
           ),
       ...await _distillationPasses(now),

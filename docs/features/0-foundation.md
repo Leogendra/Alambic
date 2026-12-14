@@ -32,7 +32,7 @@ Input fields sit on `well` with a `border` outline, which turns `accentText` whe
 A selected state never rests on its fill alone. The two shared selection components show it twice:
 
 - The segmented control, for every choice of 2 or 3 states: the selected segment is raised and outlined, with bold primary text, while the others are plain secondary text on the track.
-- The choice tile, for a list where one option is active (preset, group, language, theme, day of a reminder): the active tile has a 2 px accent outline on an accent tint.
+- The choice tile, for a list where one option is active (review schedule, group, language, theme, notification mode): the active tile has a 2 px accent outline on an accent tint.
 
 A settings row (`PanelRow`) can start with an icon, shows the current value in secondary text, and ends with a chevron when a tap opens something (a screen, a picker, a dialog), so that no tappable row reads as plain text. A row that already ends with its own control, such as a switch, a stepper or an action icon, has no chevron.
 
@@ -48,8 +48,8 @@ The app draws edge to edge, under transparent status and navigation bars whose i
 
 The Settings tab is a short list with no subtitle and no value, so that it reads at a glance. Its first group holds one row per category, each with an icon and a chevron, and each opening a screen of its own that groups the settings of the category in a single group, one rounded block per setting with a thin gap between two blocks:
 
-- **Notifications**: the schedule with the quiet hours, the notification mode with the auto grouping, the global pause, then, under "Permissions", the exact alarms and a test notification ([Feature 7](7-notifications.md)).
-- **Presets**: opens the Presets screen directly ([Feature 2](2-presets.md)).
+- **Notifications**: the notification time with the quiet hours, the notification mode with the auto grouping, "Remind after a swipe", the global pause, then, under "Permissions", the exact alarms and a test notification ([Feature 7](7-notifications.md)).
+- **Review schedules**: opens the "Review schedules" screen directly ([Feature 2](2-review-schedules.md)).
 - **Display**: the language and the theme, see below.
 - **Backup & restore**: the export and the import ([Feature 9](9-backup.md)).
 
@@ -71,18 +71,18 @@ Flutter caches the locale it derives from the phone and only derives it again wh
 
 ### Database
 
-All data lives in a local SQLite database managed by drift, `AlambicDatabase`. Tables use the domain classes directly as rows (`@UseRowClass`): a `Preset` or a `Flashcard` read from the database is the very object the business rules manipulate, with no conversion layer. Enums are stored by name, a preset sequence as JSON and times of day as minutes since midnight.
+All data lives in a local SQLite database managed by drift, `AlambicDatabase`. Tables use the domain classes directly as rows (`@UseRowClass`): a `ReviewSchedule` or a `Flashcard` read from the database is the very object the business rules manipulate, with no conversion layer. Enums are stored by name, a review schedule sequence as JSON and times of day as minutes since midnight.
 
-The tables follow the model of the [lexicon](../lexicon.md): `presets`, `app_settings` (a single row, which holds the global preset, the notification safeguards, the start of the global pause and the last day whose due dates it moved), `card_groups` (with the asked sides), `distillations` (one row per group whose distillation was activated, keyed by the group), `flashcards` (the faces, the group, and the single progression: state, step, due date, last answer, last notification and rank in the queue) and `review_records` (the history). Foreign keys are enabled at each opening, which gives these deletion rules:
+The tables follow the model of the [lexicon](../lexicon.md): `presets` (the review schedules, a table that keeps its original name), `app_settings` (a single row, which holds the global review schedule (`global_preset_id`), the notification safeguards, the start of the global pause and the last day whose due dates it moved), `card_groups` (with the asked sides), `distillations` (one row per group whose distillation was activated, keyed by the group), `flashcards` (the faces, the group, and the single progression: state, step, due date, last answer, last notification and rank in the queue) and `review_records` (the history). Foreign keys are enabled at each opening, which gives these deletion rules:
 
-- deleting a card deletes its history and its reminders;
+- deleting a card deletes its history;
 - deleting a group deletes its cards, with their history, and its distillation.
 
 The schema version is raised at every schema change, and each change ships a migration from the previous version that keeps the user's data. The schema of every version is saved in `drift_schemas/` by `dart run drift_dev make-migrations`, which also writes the skeleton of each step and its tests (`stack.md` §Commands). An older file is never erased: without a migration for its version, drift refuses to open it. A backup of another version is refused at import ([Feature 9](9-backup.md)).
 
-The global preset lives in the database rather than in the preferences, because it is part of the review data: it must be readable from background tasks and travel with the export.
+The global review schedule lives in the database rather than in the preferences, because it is part of the review data: it must be readable from background tasks and travel with the export.
 
-When the database is created, the Standard and Intensive presets are inserted and Standard becomes the global preset. The connection is shared between isolates (`shareAcrossIsolates`): an answer given from a notification, handled in a background isolate, refreshes the screens of the open app.
+When the database is created, the Standard and Intensive review schedules are inserted and Standard becomes the global review schedule. The connection is shared between isolates (`shareAcrossIsolates`): an answer given from a notification, handled in a background isolate, refreshes the screens of the open app.
 
 ## Acceptance criteria
 
@@ -95,9 +95,9 @@ When the database is created, the Standard and Intensive presets are inserted an
 - [x] The app and its notifications speak English or French, from the phone language or the choice in Settings.
 - [x] English is the base language: its texts are the template, and French translates every one of them.
 - [x] The main navigation shows three tabs and a "+" button that opens "Add a card" and "Add several cards".
-- [x] The Settings tab lists four categories (Notifications, Presets, Display, Backup & restore), each opening its own screen, then the link to the GitHub repository and the version of the app; a debug build also lists the development tools.
-- [x] A fresh database contains the Standard and Intensive presets, Standard being the global preset.
-- [x] Deleting a group deletes its cards and its distillation; deleting a card deletes its history and its reminders.
+- [x] The Settings tab lists four categories (Notifications, Review schedules, Display, Backup & restore), each opening its own screen, then the link to the GitHub repository and the version of the app; a debug build also lists the development tools.
+- [x] A fresh database contains the Standard and Intensive review schedules, Standard being the global review schedule.
+- [x] Deleting a group deletes its cards and its distillation; deleting a card deletes its history.
 
 ## Test strategy
 

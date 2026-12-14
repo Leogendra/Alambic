@@ -11,7 +11,7 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 
 - `material_ui`: the Material widgets and their localizations, which replace `package:flutter/material.dart`, deprecated since Flutter 3.47.
 - `flutter_riverpod`: state and dependency injection.
-- `drift` and `drift_flutter`: local SQLite database (groups, cards, distillations, reviews, presets). `drift_dev` and `build_runner` generate code during development.
+- `drift` and `drift_flutter`: local SQLite database (groups, cards, distillations, reviews, review schedules). `drift_dev` and `build_runner` generate code during development.
 - `shared_preferences`: interface preferences, the planned wake-ups and the payloads of the notifications on screen.
 - `flutter_local_notifications`: notifications with action buttons handled in the background.
 - `android_alarm_manager_plus`: wakes the app up at a due moment, including after a phone restart.

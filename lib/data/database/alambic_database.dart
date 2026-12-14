@@ -5,24 +5,24 @@ import '../../domain/cards/card_state.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
 import '../../domain/notifications/notification_mode.dart';
-import '../../domain/notifications/schedule_kind.dart';
+import '../../domain/notifications/notification_time_kind.dart';
 import '../../domain/groups/after_last_step.dart';
 import '../../domain/groups/asked_sides.dart';
 import '../../domain/groups/card_group.dart';
 import '../../domain/groups/remanence_interval.dart';
-import '../../domain/presets/built_in_preset_key.dart';
-import '../../domain/presets/built_in_presets.dart';
-import '../../domain/presets/failure_behavior.dart';
-import '../../domain/presets/preset.dart';
-import '../../domain/presets/preset_interval.dart';
+import '../../domain/review_schedules/built_in_review_schedule_key.dart';
+import '../../domain/review_schedules/built_in_review_schedules.dart';
+import '../../domain/review_schedules/failure_behavior.dart';
+import '../../domain/review_schedules/review_schedule.dart';
+import '../../domain/review_schedules/review_schedule_interval.dart';
 import '../../domain/reviews/review_outcome.dart';
 import '../../domain/reviews/review_record.dart';
 import '../../domain/reviews/review_source.dart';
 import '../../domain/scheduling/clock_time.dart';
 import 'converters/clock_time_converter.dart';
 import 'alambic_database.steps.dart';
-import 'converters/preset_interval_list_converter.dart';
-import 'preset_companions.dart';
+import 'converters/review_schedule_interval_list_converter.dart';
+import 'review_schedule_companions.dart';
 import 'tables/app_settings.dart';
 import 'tables/card_groups.dart';
 import 'tables/distillations.dart';
@@ -84,7 +84,7 @@ class AlambicDatabase extends _$AlambicDatabase {
               await migrator.alterTable(TableMigration(schema.appSettings));
               await migrator.alterTable(TableMigration(schema.cardGroups));
             },
-            // The grouped reminders always offer to chain their cards: the
+            // The grouped notifications always offer to chain their cards: the
             // column that chose it goes. The groups can be mixed, kept apart
             // by default. A swiped notification may come back the same day,
             // off by default. The other settings stay.
@@ -116,15 +116,16 @@ class AlambicDatabase extends _$AlambicDatabase {
 
   Future<void> _create(Migrator migrator) async {
     await migrator.createAll();
-    await _seedBuiltInPresets();
+    await _seedBuiltInReviewSchedules();
   }
 
-  /// Creates the shipped presets and makes Standard the global preset.
-  Future<void> _seedBuiltInPresets() async {
+  /// Creates the shipped review schedules and makes Standard the global one.
+  Future<void> _seedBuiltInReviewSchedules() async {
     int? standardId;
-    for (final preset in BuiltInPresets.all) {
-      final id = await into(presets).insert(PresetCompanions.forInsert(preset));
-      if (preset.builtInKey == BuiltInPresetKey.standard) {
+    for (final reviewSchedule in BuiltInReviewSchedules.all) {
+      final id = await into(presets)
+          .insert(ReviewScheduleCompanions.forInsert(reviewSchedule));
+      if (reviewSchedule.builtInKey == BuiltInReviewScheduleKey.standard) {
         standardId = id;
       }
     }

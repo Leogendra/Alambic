@@ -191,21 +191,21 @@ void main() {
       tester,
     ) async {
       await pumpSettings(tester);
-      await tapRow(tester, l10n.groupExportSave);
+      await tapRow(tester, l10n.groupExport);
 
       expect(files.savedName, 'Capitals.zip');
       final saved = const GroupFileArchive().decode(files.saved!);
       expect(saved.name, 'Capitals');
       expect(saved.cards, hasLength(4));
-      expect(find.text(l10n.groupExportSaved), findsOneWidget);
+      expect(find.text(l10n.groupExported), findsOneWidget);
     });
 
     testScreen('a cancelled save says nothing', (tester) async {
       files.cancelSave = true;
       await pumpSettings(tester);
-      await tapRow(tester, l10n.groupExportSave);
+      await tapRow(tester, l10n.groupExport);
 
-      expect(find.text(l10n.groupExportSaved), findsNothing);
+      expect(find.text(l10n.groupExported), findsNothing);
     });
 
     testScreen('"Share the group" opens the share sheet with the file', (

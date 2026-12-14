@@ -5,14 +5,14 @@ import 'package:alambic/domain/distillation/distillation.dart';
 import 'package:alambic/domain/distillation/distillation_rhythm.dart';
 import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/domain/groups/sequence_end.dart';
-import 'package:alambic/domain/presets/interval_unit.dart';
-import 'package:alambic/domain/presets/preset.dart';
-import 'package:alambic/domain/presets/preset_interval.dart';
+import 'package:alambic/domain/review_schedules/interval_unit.dart';
+import 'package:alambic/domain/review_schedules/review_schedule.dart';
+import 'package:alambic/domain/review_schedules/review_schedule_interval.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
 import '../test_cards.dart';
 import '../test_groups.dart';
-import '../test_presets.dart';
+import '../test_review_schedules.dart';
 
 void main() {
   const rhythm = DistillationRhythm(SchedulingCalendar());
@@ -106,8 +106,8 @@ void main() {
     );
 
     // Every card is reviewed the day after its arrival, then acquired.
-    final oneDay = standardPreset.copyWith(
-      intervals: const [PresetInterval(1, IntervalUnit.day)],
+    final oneDay = standardReviewSchedule.copyWith(
+      intervals: const [ReviewScheduleInterval(1, IntervalUnit.day)],
     );
 
     List<Flashcard> queue(int count) => [
@@ -125,13 +125,13 @@ void main() {
     Map<DateTime, int> forecast(
       DistillationSettings settings,
       List<Flashcard> cards, {
-      Preset? preset,
+      ReviewSchedule? reviewSchedule,
       SequenceEnd end = acquiredEnd,
       DateTime? until,
     }) => rhythm.forecast(
       settings,
       cards,
-      preset: preset ?? oneDay,
+      reviewSchedule: reviewSchedule ?? oneDay,
       end: end,
       firstDay: today,
       now: now,
@@ -192,7 +192,7 @@ void main() {
 
     test('the cards already introduced follow their whole sequence', () {
       final cards = [...queue(3), review(11, DateTime(2026, 11, 10, 12))];
-      final preset = shortSequence();
+      final reviewSchedule = shortSequence();
       // Reviews of card 11: 11-10, 11-11, 11-13, 11-17. With one card a
       // day, 11-10 and 11-11 are taken and 11-12 is free; each arrival adds
       // its own reviews, 1, 3 and 7 days later.
@@ -200,7 +200,7 @@ void main() {
         forecast(
           const DistillationSettings(cardsPerBatch: 1, prioritizeReviews: true),
           cards,
-          preset: preset,
+          reviewSchedule: reviewSchedule,
         ),
         {
           DateTime(2026, 11, 12): 1,
@@ -221,7 +221,7 @@ void main() {
           lastReviewedAt: DateTime(2026, 11, 10, 8),
         ),
       ];
-      expect(forecast(settings, cards, preset: shortSequence()), {
+      expect(forecast(settings, cards, reviewSchedule: shortSequence()), {
         DateTime(2026, 11, 10): 1,
         DateTime(2026, 11, 12): 3,
       });

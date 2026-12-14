@@ -48,7 +48,7 @@ class QueueSection extends ConsumerStatefulWidget {
   final bool showBack;
 
   /// Whether the group distills; only then is the head of the queue marked
-  /// "next", otherwise nothing comes out.
+  /// "next", otherwise nothing arrives.
   final bool distilling;
 
   /// "Review all", beside the title outside of reordering.

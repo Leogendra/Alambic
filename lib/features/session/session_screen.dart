@@ -19,7 +19,7 @@ import 'session_card_view.dart';
 import 'session_end_view.dart';
 import 'typed_answer_field.dart';
 
-/// Reviews [items] one by one: the prompt, "Show answer" (or a tap on the
+/// Reviews [items] one by one: the prompt, "Reveal" (or a tap on the
 /// card) to reveal the answer, then "Again" or "Correct". A card of a group
 /// with the typed answer option is answered in a field instead, recorded at
 /// once with its verdict, then "Next". Ends on a summary, or closes.
@@ -130,7 +130,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
     );
   }
 
-  /// "Show answer", or the field of a typed answer, cross-faded into
+  /// "Reveal", or the field of a typed answer, cross-faded into
   /// "Again" / "Correct", or "Next" after a typed answer, in the same space,
   /// so the card above does not move.
   Widget _buttons(
@@ -157,10 +157,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
                         onSubmit: (typed) => _answerTyped(item, typed),
                         onReveal: _reveal,
                       )
-                    : _wideButton(
-                        strings.sessionShowAnswer,
-                        onPressed: _reveal,
-                      ),
+                    : _wideButton(strings.sessionReveal, onPressed: _reveal),
               ),
             ),
           if (_isRevealed)

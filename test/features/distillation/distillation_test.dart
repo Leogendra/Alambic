@@ -5,8 +5,8 @@ import 'package:alambic/application/randomness.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
-import 'package:alambic/domain/presets/built_in_presets.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
+import 'package:alambic/domain/review_schedules/built_in_review_schedules.dart';
 import 'package:alambic/domain/groups/after_last_step.dart';
 import 'package:alambic/domain/groups/card_group.dart';
 import 'package:alambic/domain/groups/remanence_interval.dart';
@@ -17,7 +17,7 @@ import 'package:alambic/app/widgets/notification_drop.dart';
 import 'package:alambic/features/distillation/distill_screen.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/home/home_screen.dart';
-import 'package:alambic/features/presets/preset_editor_screen.dart';
+import 'package:alambic/features/review_schedules/review_schedule_editor_screen.dart';
 
 import '../../support/fake_notifications.dart';
 import '../../support/fixed_clock.dart';
@@ -140,17 +140,19 @@ void main() {
   Future<CardGroup> japanese(WidgetTester tester) async => (await tester
       .runAsync(() => GroupRepository(database).find(japaneseId)))!;
 
-  testScreen('the preset of the group shows its reminders', (tester) async {
+  testScreen('the review schedule of the group shows its reminders', (
+    tester,
+  ) async {
     await seed(tester, activate: false);
     await pumpScreen(
       tester,
       DistillScreen(groupId: japaneseId),
       overrides: screenOverrides(database, sampleNow),
     );
-    await tester.ensureVisible(find.text(l10n.presetEdit));
+    await tester.ensureVisible(find.text(l10n.reviewScheduleEdit));
     expect(find.text('Standard'), findsOne);
     expect(find.text('Default'), findsNothing);
-    for (final step in BuiltInPresets.standard.intervals) {
+    for (final step in BuiltInReviewSchedules.standard.intervals) {
       expect(
         find.descendant(
           of: find.byType(IntervalChip),
@@ -159,25 +161,31 @@ void main() {
         findsOne,
       );
     }
-    expect(find.text('On failure: one step back'), findsOne);
-    await captureShot(tester, find.byType(DistillScreen), 'distill_preset');
+    expect(find.text('When missed: one step back'), findsOne);
+    await captureShot(
+      tester,
+      find.byType(DistillScreen),
+      'distill_review_schedule',
+    );
     await expectNoOverflow(tester);
   });
 
-  testScreen('"Edit" opens the editor of the preset', (tester) async {
+  testScreen('"Edit" opens the editor of the review schedule', (tester) async {
     await seed(tester, activate: false);
     await pumpScreen(
       tester,
       DistillScreen(groupId: japaneseId),
       overrides: screenOverrides(database, sampleNow),
     );
-    await tester.ensureVisible(find.text(l10n.presetEdit));
-    await tester.tap(find.text(l10n.presetEdit));
+    await tester.ensureVisible(find.text(l10n.reviewScheduleEdit));
+    await tester.tap(find.text(l10n.reviewScheduleEdit));
     await tester.pumpAndSettle();
-    expect(find.byType(PresetEditorScreen), findsOne);
+    expect(find.byType(ReviewScheduleEditorScreen), findsOne);
   });
 
-  testScreen('another preset is chosen from the screen', (tester) async {
+  testScreen('another review schedule is chosen from the screen', (
+    tester,
+  ) async {
     await seed(tester, activate: false);
     await pumpScreen(
       tester,
@@ -190,18 +198,23 @@ void main() {
     await tester.tap(find.text('Intensive'));
     await settle(tester);
     final catalog = await tester.runAsync(
-      () => PresetRepository(database).loadCatalog(),
+      () => ReviewScheduleRepository(database).loadCatalog(),
     );
-    expect((await japanese(tester)).presetId, isNot(catalog!.globalPresetId));
+    expect(
+      (await japanese(tester)).presetId,
+      isNot(catalog!.globalReviewScheduleId),
+    );
     expect(find.text('Intensive'), findsOne);
     expect(find.text('Default'), findsNothing);
     expect(
-      find.text(l10n.intervalLabel(BuiltInPresets.intensive.intervals.first)),
+      find.text(
+        l10n.intervalLabel(BuiltInReviewSchedules.intensive.intervals.first),
+      ),
       findsOne,
     );
   });
 
-  testScreen('a new preset is created and followed by the group', (
+  testScreen('a new review schedule is created and followed by the group', (
     tester,
   ) async {
     await seed(tester, activate: false);
@@ -213,17 +226,23 @@ void main() {
     await tester.ensureVisible(find.text('Standard'));
     await tester.tap(find.text('Standard'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.presetsNew));
+    await tester.tap(find.text(l10n.reviewSchedulesNew));
     await tester.pumpAndSettle();
-    expect(find.byType(PresetEditorScreen), findsOne);
+    expect(find.byType(ReviewScheduleEditorScreen), findsOne);
     await tester.tap(find.text(l10n.commonSave));
     await settle(tester);
-    expect(find.byType(PresetEditorScreen), findsNothing);
+    expect(find.byType(ReviewScheduleEditorScreen), findsNothing);
     final catalog = await tester.runAsync(
-      () => PresetRepository(database).loadCatalog(),
+      () => ReviewScheduleRepository(database).loadCatalog(),
     );
-    expect(catalog!.presetForGroup(japaneseId).name, l10n.presetNewName);
-    expect(catalog.groupPresetIds[japaneseId], isNot(catalog.globalPresetId));
+    expect(
+      catalog!.reviewScheduleForGroup(japaneseId).name,
+      l10n.reviewScheduleNewName,
+    );
+    expect(
+      catalog.groupReviewScheduleIds[japaneseId],
+      isNot(catalog.globalReviewScheduleId),
+    );
     expect(find.text('Default'), findsNothing);
   });
 
@@ -467,7 +486,7 @@ void main() {
       overrides: screenOverrides(database, sampleNow),
     );
     final paused = find.text(
-      'Paused since November 10: no new card comes out, reminders go on.',
+      'Paused since November 10: no new card arrives, reviews go on.',
     );
     await tester.scrollUntilVisible(paused, 200);
     expect(paused, findsOne);

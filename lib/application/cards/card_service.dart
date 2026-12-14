@@ -1,7 +1,7 @@
 import '../../data/images/image_store.dart';
 import '../../data/repositories/card_repository.dart';
 import '../../data/repositories/notification_settings_repository.dart';
-import '../../data/repositories/preset_repository.dart';
+import '../../data/repositories/review_schedule_repository.dart';
 import '../../domain/distillation/distillation_queue.dart';
 import '../../domain/scheduling/review_scheduler.dart';
 import '../../domain/scheduling/step_target.dart';
@@ -16,7 +16,7 @@ import 'draft_image.dart';
 class CardService {
   const CardService({
     required this._cards,
-    required this._presets,
+    required this._reviewSchedules,
     required this._settings,
     required this._images,
     required this._scheduler,
@@ -25,7 +25,7 @@ class CardService {
   });
 
   final CardRepository _cards;
-  final PresetRepository _presets;
+  final ReviewScheduleRepository _reviewSchedules;
   final NotificationSettingsRepository _settings;
   final ImageStore _images;
   final ReviewScheduler _scheduler;
@@ -105,9 +105,9 @@ class CardService {
   Future<DateTime?> setStep(int cardId, StepTarget target) async {
     final dueAt = await _cards.transaction(() async {
       final card = await _cards.getCard(cardId);
-      final catalog = await _presets.loadCatalog();
+      final catalog = await _reviewSchedules.loadCatalog();
       final reached = target.reachedIn(
-        catalog.presetForGroup(card.groupId),
+        catalog.reviewScheduleForGroup(card.groupId),
         catalog.sequenceEndForGroup(card.groupId),
       );
       if (reached == null) {
@@ -117,7 +117,7 @@ class CardService {
         final schedule = _scheduler.atStep(
           reached,
           from: _clock(),
-          dailySlot: (await _settings.loadReminderSettings()).dailySlot,
+          dailySlot: (await _settings.loadNotificationTimeSettings()).dailySlot,
         );
         await _cards.applySchedule(cardId, schedule);
         return schedule.dueAt;

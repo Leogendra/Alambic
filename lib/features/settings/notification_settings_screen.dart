@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
-import '../../app/formatting/reminder_settings_labels.dart';
+import '../../app/formatting/notification_time_settings_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/panel_row.dart';
 import '../../app/widgets/section_label.dart';
@@ -18,10 +18,10 @@ import 'exact_alarms_row.dart';
 import 'notification_mode_screen.dart';
 import 'notifications_permission_row.dart';
 import 'open_settings_screen.dart';
-import 'reminder_schedule_screen.dart';
+import 'notification_time_screen.dart';
 import 'settings_page.dart';
 
-/// Everything that decides when and how the app notifies: the schedule, the
+/// Everything that decides when and how the app notifies: the notification time, the
 /// notification mode, the swipe reminder and the global pause of the
 /// distillations, then under
 /// "Permissions" the notifications themselves, the exact alarms and a test
@@ -42,7 +42,7 @@ class _NotificationsPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final reminders = ref.watch(reminderSettingsProvider).value;
+    final timeSettings = ref.watch(notificationTimeSettingsProvider).value;
     final swipeReminder = ref.watch(swipeReminderDelayProvider);
     final pausedAt = ref.watch(globalPauseProvider).value;
     final notificationsKnown =
@@ -55,18 +55,18 @@ class _NotificationsPanel extends ConsumerWidget {
         SettingsGroup(
           children: [
             PanelRow(
-              title: strings.scheduleTitle,
-              value: reminders == null
+              title: strings.notificationTimeTitle,
+              value: timeSettings == null
                   ? null
-                  : strings.scheduleLabel(reminders),
+                  : strings.notificationTimeLabel(timeSettings),
               onTap: () =>
-                  openSettingsScreen(context, const ReminderScheduleScreen()),
+                  openSettingsScreen(context, const NotificationTimeScreen()),
             ),
             PanelRow(
               title: strings.notificationModeTitle,
-              value: reminders == null
+              value: timeSettings == null
                   ? null
-                  : strings.notificationModeLabel(reminders),
+                  : strings.notificationModeLabel(timeSettings),
               onTap: () =>
                   openSettingsScreen(context, const NotificationModeScreen()),
             ),

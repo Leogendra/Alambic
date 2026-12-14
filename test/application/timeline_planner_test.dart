@@ -6,12 +6,12 @@ import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/cards/flashcard.dart';
 import 'package:alambic/domain/distillation/distillation.dart';
 import 'package:alambic/domain/distillation/distillation_rhythm.dart';
-import 'package:alambic/domain/presets/preset_catalog.dart';
+import 'package:alambic/domain/review_schedules/review_schedule_catalog.dart';
 import 'package:alambic/domain/scheduling/due_policy.dart';
 import 'package:alambic/domain/scheduling/scheduling_calendar.dart';
 
 import '../domain/test_cards.dart';
-import '../domain/test_presets.dart';
+import '../domain/test_review_schedules.dart';
 
 void main() {
   const planner = TimelinePlanner(
@@ -19,10 +19,10 @@ void main() {
     duePolicy: DuePolicy(SchedulingCalendar()),
     rhythm: DistillationRhythm(SchedulingCalendar()),
   );
-  final catalog = PresetCatalog(
-    presetsById: {standardPreset.id: standardPreset},
-    globalPresetId: standardPreset.id,
-    groupPresetIds: const {},
+  final catalog = ReviewScheduleCatalog(
+    reviewSchedulesById: {standardReviewSchedule.id: standardReviewSchedule},
+    globalReviewScheduleId: standardReviewSchedule.id,
+    groupReviewScheduleIds: const {},
     groupSequenceEnds: const {},
   );
   final now = DateTime(2026, 11, 10, 9);
@@ -217,6 +217,6 @@ void main() {
       testCard(id: 3, dueAt: DateTime(2026, 11, 11, 12)),
       pending(4),
     ]);
-    expect(timeline.learnedCount, 2);
+    expect(timeline.seenCount, 2);
   });
 }

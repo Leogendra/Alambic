@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
-import 'package:alambic/data/repositories/preset_repository.dart';
+import 'package:alambic/data/repositories/review_schedule_repository.dart';
 import 'package:alambic/domain/cards/card_state.dart';
 import 'package:alambic/domain/cards/flashcard.dart';
-import 'package:alambic/domain/presets/failure_behavior.dart';
+import 'package:alambic/domain/review_schedules/failure_behavior.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 import 'package:alambic/domain/scheduling/card_schedule.dart';
@@ -14,27 +14,27 @@ import '../support/sample_data.dart';
 import '../support/test_database.dart';
 
 /// "Again" on a due card, through the review service on a stored card, with
-/// the Standard sequence (1 d, 2 d, 1 wk, 1 mo, 3 mo, 6 mo) as global preset.
+/// the Standard sequence (1 d, 2 d, 1 wk, 1 mo, 3 mo, 6 mo) as global review schedule.
 void main() {
   late AlambicDatabase database;
   late FixedClock clock;
   late SampleServices samples;
   late CardRepository cards;
-  late PresetRepository presets;
+  late ReviewScheduleRepository reviewSchedules;
 
   setUp(() {
     database = openTestDatabase();
     clock = FixedClock(sampleNow);
     samples = SampleServices(database, clock);
     cards = CardRepository(database);
-    presets = PresetRepository(database);
+    reviewSchedules = ReviewScheduleRepository(database);
   });
 
   tearDown(() => database.close());
 
   Future<void> setFailureBehavior(FailureBehavior behavior) async {
-    final global = (await presets.loadCatalog()).globalPreset;
-    await presets.update(global.copyWith(failureBehavior: behavior));
+    final global = (await reviewSchedules.loadCatalog()).globalReviewSchedule;
+    await reviewSchedules.update(global.copyWith(failureBehavior: behavior));
   }
 
   /// A card at [step], due today at 12:00.
@@ -98,20 +98,23 @@ void main() {
     expect(card.dueAt, DateTime(2026, 12, 10, 12), reason: '1 month');
   });
 
-  test('the behaviour is read at the answer: editing the preset moves no '
-      'due date, the next failure follows the new behaviour', () async {
-    await setFailureBehavior(FailureBehavior.stepBack);
-    final cardId = await cardDueAtStep(3);
-    var card = await failAt(cardId, answeredAt);
-    expect(card.step, 2);
-    await setFailureBehavior(FailureBehavior.restart);
-    card = await cards.getCard(cardId);
-    expect(card.step, 2);
-    expect(card.dueAt, DateTime(2026, 11, 17, 12));
-    card = await failAt(cardId, DateTime(2026, 11, 17, 12, 5));
-    expect(card.step, 0);
-    expect(card.dueAt, DateTime(2026, 11, 18, 12));
-  });
+  test(
+    'the behaviour is read at the answer: editing the review schedule moves no '
+    'due date, the next failure follows the new behaviour',
+    () async {
+      await setFailureBehavior(FailureBehavior.stepBack);
+      final cardId = await cardDueAtStep(3);
+      var card = await failAt(cardId, answeredAt);
+      expect(card.step, 2);
+      await setFailureBehavior(FailureBehavior.restart);
+      card = await cards.getCard(cardId);
+      expect(card.step, 2);
+      expect(card.dueAt, DateTime(2026, 11, 17, 12));
+      card = await failAt(cardId, DateTime(2026, 11, 17, 12, 5));
+      expect(card.step, 0);
+      expect(card.dueAt, DateTime(2026, 11, 18, 12));
+    },
+  );
 
   test('a bonus review never applies the failure', () async {
     await setFailureBehavior(FailureBehavior.restart);

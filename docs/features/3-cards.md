@@ -8,9 +8,9 @@ Create and edit front / back [cards](../lexicon.md#card), put them in a group, t
 
 ## Implementation overview
 
-"Add a card", from the "+" button of the navigation or of a group page, opens an empty card editor. The same screen edits an existing card. It shows the front, the back and the group (the group the user came from, or none chosen yet). It offers no preset: a card follows the preset of its group ([Feature 2](2-presets.md#cascading-resolution)).
+"Add a card", from the "+" button of the navigation or of a group page, opens an empty card editor. The same screen edits an existing card. It shows the front, the back and the group (the group the user came from, or none chosen yet). It offers no review schedule: a card follows the review schedule of its group ([Feature 2](2-review-schedules.md#cascading-resolution)).
 
-Every card needs a group. The group row opens the list of groups; its "+" button asks for the name of a new group, creates it and chooses it. With no group yet, the row itself asks for a name. Saving without a group is refused with a message.
+Every card needs a group. The group row opens the list of groups; its "+" button asks for the name of a new group, creates it and chooses it. With no group yet, the row itself asks for a name. Saving without a group is not accepted: a message asks for one.
 
 Each face needs a text, an image, or both. Text is stored without leading and trailing spaces; an empty text is stored as no text.
 
@@ -30,7 +30,7 @@ Moving a card to another group keeps the progression of an introduced card; a pe
 
 ### Bulk add
 
-"Add several cards", from the same "+" button, opens the bulk add: the user pastes one card per line, front and back split by a separator. The separator is a free field pre-filled with `;`, and may be several characters long. The group row, with the same "+" button as the editor, starts on the group the user came from, or on none chosen yet when the "+" of the navigation opened it; adding with no group is refused with a message, as in the editor.
+"Add several cards", from the same "+" button, opens the bulk add: the user pastes one card per line, front and back split by a separator. The separator is a free field pre-filled with `;`, and may be several characters long. The group row, with the same "+" button as the editor, starts on the group the user came from, or on none chosen yet when the "+" of the navigation opened it; adding with no group is not accepted either, with a message, as in the editor.
 
 Reading the lines is a domain rule (`BulkCardParser`), rerun at each keystroke:
 
@@ -40,9 +40,9 @@ Reading the lines is a domain rule (`BulkCardParser`), rerun at each keystroke:
 
 The screen announces the number of ready cards and lists the skipped lines before adding.
 
-Under them, the order of the batch: "In order" (by default), the top line first, or "Shuffle". Shuffling draws an order when it is chosen, and choosing it again draws a new one; it only mixes the batch, never the cards already waiting. The draw mixes places in the batch, not texts: a line edited after the draw keeps its place and every other card keeps its own. A valid line added or removed, a line that becomes valid or invalid included, changes the size of the batch and mixes the whole batch again with the same draw, so the "First" box may change. A "First" box shows the card of the batch that will come out first ("Capital of Chile → Santiago"), with "after the 2 cards already waiting" when the queue of the group is not empty. It follows every keystroke, separator and order change, and is hidden while no line is valid.
+Under them, the order of the batch: "In order" (by default), the top line first, or "Shuffle". Shuffling draws an order when it is chosen, and choosing it again draws a new one; it only mixes the batch, never the cards already waiting. The draw mixes places in the batch, not texts: a line edited after the draw keeps its place and every other card keeps its own. A valid line added or removed, a line that becomes valid or invalid included, changes the size of the batch and mixes the whole batch again with the same draw, so the "First" box may change. A "First" box shows the card of the batch that will arrive first ("Capital of Chile → Santiago"), with "after the 2 cards already waiting" when the queue of the group is not empty. It follows every keystroke, separator and order change, and is hidden while no line is valid.
 
-Cards are created in a single transaction, in the order shown, at the end of the group's queue; they follow their group's preset.
+Cards are created in a single transaction, in the order shown, at the end of the group's queue; they follow the review schedule of their group.
 
 ### Where a card stands
 
@@ -55,24 +55,24 @@ No status and no step is shown. A list shows each card's leading face, the other
 
 Touching a card in a list opens its sheet. The top bar gives the name of the group, the edit button, which opens the card editor, and a menu whose only entry deletes the card after a confirmation. Below come three panels, and "Review now" stays at the bottom of the screen.
 
-The first panel shows the face the group [asks](../lexicon.md#asked-sides): the front, or the back when the group asks the back ("Random" shows the front). The other face is hidden behind "Show the answer", so that the sheet does not give the answer away before a review; touching it shows that face until the sheet is left. Nothing is recorded.
+The first panel shows the face the group [asks](../lexicon.md#asked-sides): the front, or the back when the group asks the back ("Random" shows the front). The other face is hidden behind "Reveal", so that the sheet does not give the answer away before a review; touching it shows that face until the sheet is left. Nothing is recorded.
 
 The second panel says where the card stands, in one line and a detail:
 
 - a card due today: "Due today";
 - a scheduled card, in its sequence or in [remanence](../lexicon.md#remanence): "Next review tomorrow", "in 3 d" or "in 6 mo", rounded as in the lists, then its date and time ("Fri, Nov 13, 12:00");
 - a [learned](../lexicon.md#acquired) card: "Learned", "This card does not come back.";
-- a [pending](../lexicon.md#pending) card: its rank in the [queue](../lexicon.md#queue) of its group ("Waiting · 3 of 44"), then when it should come out ("Comes out around November 26"), or why no date can be given: the distillation is paused, the group does not distill, or the card lies more than two years away. "To the head" and "To the end" move it there at once, each off when the card is already there.
+- a [pending](../lexicon.md#pending) card: its rank in the [queue](../lexicon.md#queue) of its group ("Waiting · 3 of 44"), then when it should arrive ("Arrives around November 26"), or why no date can be given: the distillation is paused, the group does not distill, or the card lies more than two years away. "To the head" and "To the end" move it there at once, each off when the card is already there.
 
-Under it, the track of the steps: one segment per step of the preset, its interval below. The steps passed are filled, the current one is outlined with its interval in bold, the next ones are left empty. When the group ends in remanence, a dot follows the last segment with the remanence interval: grey, then filled once the card reaches it. From seven steps, the intervals are written smaller; beyond eight, only those of the first, the current and the last step are written, so that none is cut. A settings button, at the right of the line that says where the card stands, opens the step sheet; the track, which takes the whole width of the panel, opens it too.
+Under it, the track of the steps: one segment per step of the review schedule, its interval below. The steps passed are filled, the current one is outlined with its interval in bold, the next ones are left empty. When the group ends in remanence, a dot follows the last segment with the remanence interval: grey, then filled once the card reaches it. From seven steps, the intervals are written smaller; beyond eight, only those of the first, the current and the last step are written, so that none is cut. A settings button, at the right of the line that says where the card stands, opens the step sheet; the track, which takes the whole width of the panel, opens it too.
 
-Under the panels, straight on the page, two columns of large figures give how long ago the card was last answered "Again", on the left, and last answered "Correct", [bonus reviews](../lexicon.md#bonus-review) included: "3 d" (rounded as in the lists), "today", or "never". The full history stays in the database and in the backups.
+Under the panels, straight on the page, two columns of large figures, "Last missed" on the left and "Last correct", give how long ago the card was last answered so, [bonus reviews](../lexicon.md#bonus-review) included: "3 d" (rounded as in the lists), "today", or "never". The full history stays in the database and in the backups.
 
 "Review now" opens a one-card session, whatever the card: an answer to a card that is not due, pending cards included, is a bonus review, and a pending card keeps its place in the queue. The answer closes the session back to the sheet, without the end screen.
 
 ### Card management
 
-The step sheet lists, in this order: "Waiting in the queue", each step of the preset by its interval, then the end of sequence of the group, "Remanence · 6 mo" or "Learned". Each step gives the date it would set, so the user sees what a choice does before making it. Where the card stands is selected; a pending card is not offered the queue.
+The step sheet lists, in this order: "Waiting in the queue", each step of the review schedule by its interval, then the end of sequence of the group, "Remanence · 6 mo" or "Learned". Each step gives the date it would set, so the user sees what a choice does before making it. Where the card stands is selected; a pending card is not offered the queue.
 
 A step chosen applies at once, and a message gives the new date ("Next review Tue, Nov 17, 12:00", or "Card learned"). It schedules the card as if an answer had brought it to that step at this moment ([Feature 1](1-scheduling.md)): an interval of a day or more lands on the [daily slot](../lexicon.md#daily-slot), a shorter one counts from now. A pending card chosen a step leaves its queue without waiting for its distillation. This is how a card already known is put far along, and how a card that comes back too rarely is brought closer.
 
@@ -82,18 +82,18 @@ Every operation that touches due dates or the queue notifies the notification pl
 
 ## Acceptance criteria
 
-- [x] A card is created with a text front and back in a group; an empty face, or a missing group, is refused.
+- [x] A card is created with a text front and back in a group; an empty face, or a missing group, is not accepted.
 - [x] The "+" of the group row creates a group from its name and chooses it, in the editor and in the bulk add.
 - [x] Each face takes an image from the gallery, alone or with a text; the image is copied into the app and leaves it with its card, its group, or when it is replaced or removed.
 - [x] A new card is not due: it is pending at the end of its group's queue.
-- [x] Editing a card changes its text, its group and its preset; a pending card moved to another group joins the end of its queue, an introduced one keeps its progression.
+- [x] Editing a card changes its text and its group; a pending card moved to another group joins the end of its queue, an introduced one keeps its progression.
 - [x] Bulk add creates one card per valid line and reports the skipped lines by number.
 - [x] The batch joins the end of the queue in the order of the list, or in a shuffled order drawn when "Shuffle" is chosen and drawn again at each touch; a line edited after the draw keeps its place. The "First" box shows its first card and the cards already waiting.
 - [x] The bulk-add separator is editable; changing it rereads every line.
-- [x] The step sheet puts a card at any step of its preset, at the end of its sequence, or back at the end of its queue after a confirmation; a step counts from now, a pending card chosen a step is introduced, and no history entry is written.
+- [x] The step sheet puts a card at any step of its review schedule, at the end of its sequence, or back at the end of its queue after a confirmation; a step counts from now, a pending card chosen a step is introduced, and no history entry is written.
 - [x] Lists show the time left in days, months or years, in accent, or "waiting", "learned": no status and no step.
-- [x] The card sheet leads with the face its group asks (the front, unless the back is asked) and hides the other until "Show the answer", says when the card comes back or why it does not, shows the track of its steps with the remanence as a dot, and its last "Correct" and "Again".
-- [x] A pending card shows its rank in the queue and when it should come out, or why no date can be given, and moves to the head or the end of the queue.
+- [x] The card sheet leads with the face its group asks (the front, unless the back is asked) and hides the other until "Reveal", says when the card comes back or why it does not, shows the track of its steps with the remanence as a dot, and its "Last correct" and "Last missed".
+- [x] A pending card shows its rank in the queue and when it should arrive, or why no date can be given, and moves to the head or the end of the queue.
 - [x] "Review now" stays at the bottom and opens a one-card session, a bonus review when the card is not due; a pending card keeps its place; the answer comes back to the sheet without the end screen.
 
 ## Test strategy
@@ -104,8 +104,8 @@ Every operation that touches due dates or the queue notifies the notification pl
 - Parsing the pasted lines is tested as pure logic: spaces, empty lines, missing separator, empty face, multi-character separator.
 - The order of a batch is tested as pure logic: listed, shuffled within the batch, the same draw giving the same order, an edited line keeping every place.
 - The bulk-add screen is tested end to end on an in-memory database with a seeded random generator: report and "First" box before adding, separator change, cards created pending at the end of the queue of the group, in the order listed or drawn.
-- The group row is tested on the editor: a card without group is refused, "+" creates a group and puts the card in it, and with no group the row asks for a name.
-- The editor, the bulk add and the card sheet are covered by screen tests with a capture. The card sheet is captured in light and dark theme, back hidden then shown, and in each state: due, scheduled, pending with its arrival, learned, in remanence, and with a preset too long to write every interval. The step sheet is driven to a step, to the remanence and back to the queue, and "Review now" to an answer on a pending card.
+- The group row is tested on the editor: a card without group is not accepted, "+" creates a group and puts the card in it, and with no group the row asks for a name.
+- The editor, the bulk add and the card sheet are covered by screen tests with a capture. The card sheet is captured in light and dark theme, back hidden then shown, and in each state: due, scheduled, pending with its arrival, learned, in remanence, and with a review schedule too long to write every interval. The step sheet is driven to a step, to the remanence and back to the queue, and "Review now" to an answer on a pending card.
 - Images are tested on a store in a temporary folder with a PNG fixture (`test/support/fixtures/flag.png`): copied on creation, kept, replaced and removed on update, deleted with the card and the group. The editor picks an image through a fake picker, shows it and stores it with the card; a capture shows it, another one shows it in a session.
 
 ## File mapping

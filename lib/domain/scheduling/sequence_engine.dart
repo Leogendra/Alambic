@@ -1,74 +1,78 @@
 import 'dart:math';
 
 import '../groups/sequence_end.dart';
-import '../presets/failure_behavior.dart';
-import '../presets/preset.dart';
+import '../review_schedules/failure_behavior.dart';
+import '../review_schedules/review_schedule.dart';
 import '../reviews/review_outcome.dart';
 import 'card_progress.dart';
 import 'sequence_step.dart';
 import 'step_target.dart';
 
-/// Walks the fixed interval sequence of a preset, then the end its group
+/// Walks the fixed interval sequence of a review schedule, then the end its group
 /// chose.
 ///
 /// The step is the index of the interval currently waited. A never answered
 /// card has no step: a first "Correct" waits the first interval. Remanence
 /// is one more step after the last one: a failure in remanence follows the
-/// failure behaviour of the preset like any other step.
+/// failure behaviour of the review schedule like any other step.
 abstract final class SequenceEngine {
-  /// The step reached from [progress], read against [preset] by
+  /// The step reached from [progress], read against [reviewSchedule] by
   /// [CardProgress.of].
   static SequenceStep answer({
     required CardProgress progress,
     required ReviewOutcome outcome,
-    required Preset preset,
+    required ReviewSchedule reviewSchedule,
     required SequenceEnd end,
   }) {
-    assert(preset.intervals.isNotEmpty, 'A sequence needs one interval.');
+    assert(
+      reviewSchedule.intervals.isNotEmpty,
+      'A sequence needs one interval.',
+    );
     return switch (outcome) {
-      ReviewOutcome.correct => _afterSuccess(progress, preset, end),
-      ReviewOutcome.again => _afterFailure(progress, preset, end),
+      ReviewOutcome.correct => _afterSuccess(progress, reviewSchedule, end),
+      ReviewOutcome.again => _afterFailure(progress, reviewSchedule, end),
     };
   }
 
   static SequenceStep _afterSuccess(
     CardProgress progress,
-    Preset preset,
+    ReviewSchedule reviewSchedule,
     SequenceEnd end,
   ) => switch (progress) {
-    NewProgress() => _step(0, preset),
-    SequenceProgress(:final step) when step < preset.lastStep => _step(
+    NewProgress() => _step(0, reviewSchedule),
+    SequenceProgress(:final step) when step < reviewSchedule.lastStep => _step(
       step + 1,
-      preset,
+      reviewSchedule,
     ),
     // Read at the answer, from the group in force at that moment.
-    SequenceProgress() ||
-    RemanenceProgress() => const SequenceEndTarget().reached(preset, end),
+    SequenceProgress() || RemanenceProgress() =>
+      const SequenceEndTarget().reached(reviewSchedule, end),
   };
 
   static SequenceStep _afterFailure(
     CardProgress progress,
-    Preset preset,
+    ReviewSchedule reviewSchedule,
     SequenceEnd end,
-  ) => switch ((preset.failureBehavior, progress)) {
-    (FailureBehavior.restart, _) || (_, NewProgress()) => _step(0, preset),
+  ) => switch ((reviewSchedule.failureBehavior, progress)) {
+    (FailureBehavior.restart, _) ||
+    (_, NewProgress()) => _step(0, reviewSchedule),
     (FailureBehavior.stepBack, SequenceProgress(:final step)) => _step(
       max(step - 1, 0),
-      preset,
+      reviewSchedule,
     ),
     (FailureBehavior.stepBack, RemanenceProgress()) => _step(
-      preset.lastStep,
-      preset,
+      reviewSchedule.lastStep,
+      reviewSchedule,
     ),
     (FailureBehavior.stay, SequenceProgress(:final step)) => _step(
       step,
-      preset,
+      reviewSchedule,
     ),
     (FailureBehavior.stay, RemanenceProgress()) => RemanenceReached(
-      end.remanenceAfter(preset),
+      end.remanenceAfter(reviewSchedule),
     ),
   };
 
-  static SequenceStep _step(int step, Preset preset) =>
-      StepIndexTarget(step).reached(preset);
+  static SequenceStep _step(int step, ReviewSchedule reviewSchedule) =>
+      StepIndexTarget(step).reached(reviewSchedule);
 }

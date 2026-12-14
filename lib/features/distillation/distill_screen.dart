@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
-import '../../app/formatting/reminder_settings_labels.dart';
+import '../../app/formatting/notification_time_settings_labels.dart';
 import '../../app/theme/alambic_colors.dart';
 import '../../app/widgets/count_stepper.dart';
 import '../../app/widgets/notification_drop.dart';
@@ -14,14 +14,14 @@ import '../../application/distillation/distillation_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/notifications/guard_providers.dart';
 import '../../application/notifications/notification_providers.dart';
-import '../../application/presets/preset_providers.dart';
+import '../../application/review_schedules/review_schedule_providers.dart';
 import '../../application/time/minute_ticker.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/distillation/distillation.dart';
 import '../../domain/distillation/distillation_queue.dart';
 import '../../domain/distillation/distillation_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'distillation_preset_section.dart';
+import 'distillation_review_schedule_section.dart';
 import 'sequence_end_section.dart';
 
 /// "Distill": settings of the distillation of a group, with an estimate of
@@ -61,7 +61,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     final strings = AppLocalizations.of(context);
     final colors = AlambicColors.of(context);
     final summary = ref.watch(groupSummaryProvider(widget.groupId));
-    final reminders = ref.watch(reminderSettingsProvider).value;
+    final timeSettings = ref.watch(notificationTimeSettingsProvider).value;
     final cards = ref.watch(groupCardsProvider(widget.groupId)).value ?? [];
     final distillation = widget.isAdjusting
         ? ref.watch(groupDistillationProvider(widget.groupId))?.distillation
@@ -95,7 +95,9 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   strings.distillIntro(
-                    reminders == null ? '' : strings.scheduleLabel(reminders),
+                    timeSettings == null
+                        ? ''
+                        : strings.notificationTimeLabel(timeSettings),
                   ),
                   style: TextStyle(
                     fontSize: 15,
@@ -109,7 +111,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
             const SizedBox(height: 16),
             _prioritizePanel(strings),
             const SizedBox(height: 16),
-            DistillationPresetSection(groupId: widget.groupId),
+            DistillationReviewScheduleSection(groupId: widget.groupId),
             const SizedBox(height: 16),
             SequenceEndSection(groupId: widget.groupId),
             if (widget.isAdjusting) ...[
@@ -271,14 +273,14 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
   }
 
   /// Arrivals with the settings being picked, `null` while the data loads.
-  /// The first batch comes out today on activation; once adjusted, the day
+  /// The first batch arrives today on activation; once adjusted, the day
   /// after the last one.
   Map<DateTime, int>? _arrivals(
     List<Flashcard> cards,
     Distillation? distillation,
   ) {
     final now = ref.watch(currentMomentProvider).value;
-    final catalog = ref.watch(presetCatalogProvider).value;
+    final catalog = ref.watch(reviewScheduleCatalogProvider).value;
     if (now == null || catalog == null) {
       return null;
     }
@@ -287,7 +289,7 @@ class _DistillScreenState extends ConsumerState<DistillScreen> {
     return rhythm.forecast(
       _settings,
       cards,
-      preset: catalog.presetForGroup(widget.groupId),
+      reviewSchedule: catalog.reviewScheduleForGroup(widget.groupId),
       end: catalog.sequenceEndForGroup(widget.groupId),
       firstDay: distillation == null
           ? today

@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/alambic_colors.dart';
 import '../../app/theme/alambic_theme.dart';
-import '../../application/groups/sample_group_providers.dart';
+import '../../application/groups/ready_group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
-import '../../data/samples/sample_edition.dart';
+import '../../data/ready_groups/ready_group_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'distillation_page.dart';
 import 'permissions_page.dart';
@@ -21,9 +21,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
   static const int pageCount = 3;
 
-  /// The id of the theme of the sample group whose number of cards the
+  /// The id of the theme of the ready-to-use group whose number of cards the
   /// distillation screen shows: its whole.
-  static const String sampleThemeId = 'capitals';
+  static const String readyGroupThemeId = 'capitals';
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -37,12 +37,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _back() => setState(() => _page--);
 
-  /// The sample group in the language of the app, or in the first language
+  /// The ready-to-use group in the language of the app, or in the first language
   /// of its theme when it is not written in that of the app.
-  SampleEdition get _edition {
+  ReadyGroupEdition get _edition {
     final theme = ref
-        .read(sampleCatalogProvider)
-        .theme(OnboardingScreen.sampleThemeId);
+        .read(readyGroupCatalogProvider)
+        .theme(OnboardingScreen.readyGroupThemeId);
     final appLanguageCode = Localizations.localeOf(context).languageCode;
     return (
       theme: theme,
@@ -66,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     // Read from the first screen, so that the next ones show them at once.
-    final sampleCards = ref.watch(sampleGroupProvider(_edition)).value;
+    final readyGroupCards = ref.watch(readyGroupProvider(_edition)).value;
     return PopScope(
       // The system back goes to the previous screen, and leaves the app from
       // the first one.
@@ -89,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: switch (_page) {
                   0 => WelcomePage(onNext: _next),
                   1 => DistillationPage(
-                    sampleCardCount: sampleCards?.cards.length,
+                    readyGroupCardCount: readyGroupCards?.cards.length,
                     onNext: _next,
                   ),
                   _ => PermissionsPage(

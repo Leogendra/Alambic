@@ -21,7 +21,7 @@ import '../scheduling/schedule_change_listener.dart';
 /// The daily pass ([advance]) runs whenever the app or a wake-up starts, at
 /// most once per scheduling day and distillation: a new day is processed by
 /// the first pass that sees it. The pause of a distillation never touches
-/// the reminders: the cards already introduced keep their due dates and
+/// the notifications: the cards already introduced keep their due dates and
 /// their notifications.
 class DistillationService {
   DistillationService({
@@ -47,7 +47,7 @@ class DistillationService {
   DistillationRhythm get _rhythm => DistillationRhythm(_calendar);
 
   /// Activates the distillation of a group: the first batch, from the head
-  /// of its queue, comes out today.
+  /// of its queue, arrives today.
   /// A group distills once: activating it again is an error.
   Future<void> activate(int groupId, DistillationSettings settings) async {
     await _cards.transaction(() async {
@@ -71,7 +71,7 @@ class DistillationService {
   }
 
   /// No card leaves the queue until it resumes; the cards already introduced
-  /// go on with their preset.
+  /// go on with their review schedule.
   Future<void> pause(int groupId) async {
     await _distillations.setPausedAt(groupId, _clock());
     await _scheduleChangeListener.onSchedulesChanged();
@@ -106,7 +106,7 @@ class DistillationService {
   }
 
   /// Runs the pass of the current day for every running distillation that
-  /// has not had it yet: at most one batch comes out, when the rhythm owes
+  /// has not had it yet: at most one batch arrives, when the rhythm owes
   /// one. During the global pause, no distillation runs: the pass moves the
   /// due dates forward instead.
   /// Returns whether a schedule moved.
@@ -163,7 +163,7 @@ class DistillationService {
       return false;
     }
     final cards = await _cards.getCardsOfGroup(groupId);
-    // A batch comes out only when a card is ready to leave the queue: an
+    // A batch arrives only when a card is ready to leave the queue: an
     // empty queue keeps the batch owed until cards join it.
     final batchCameOut =
         _rhythm.batchDue(distillation, today) &&
@@ -177,7 +177,8 @@ class DistillationService {
             .where((card) => duePolicy.isDueToday(card, now: now))
             .length,
       );
-      final dailySlot = (await _settings.loadReminderSettings()).dailySlot;
+      final dailySlot =
+          (await _settings.loadNotificationTimeSettings()).dailySlot;
       introduced = await _introduce(cards, dailySlot, count, now);
     }
     await _distillations.saveProgress(

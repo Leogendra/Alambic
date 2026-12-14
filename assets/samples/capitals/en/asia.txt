@@ -7,7 +7,6 @@ Bhutan;Thimphu
 Brunei;Bandar Seri Begawan
 Cambodia;Phnom Penh
 China;Beijing
-Cyprus;Nicosia
 Georgia;Tbilisi
 India;New Delhi
 Indonesia;Jakarta
@@ -29,12 +28,13 @@ Nepal;Kathmandu
 North Korea;Pyongyang
 Oman;Muscat
 Pakistan;Islamabad
+Palestine;Jerusalem
 Philippines;Manila
 Qatar;Doha
 Saudi Arabia;Riyadh
 Singapore;Singapore
 South Korea;Seoul
-Sri Lanka;Colombo
+Sri Lanka;Sri Jayewardenepura-Kotte
 Syria;Damascus
 Tajikistan;Dushanbe
 Thailand;Bangkok

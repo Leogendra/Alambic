@@ -3,7 +3,7 @@ Argentina;Buenos Aires
 Bahamas;Nassau
 Barbados;Bridgetown
 Belize;Belmopan
-Bolivia;Sucre
+Bolivia;Sucre / La Paz
 Brazil;Brasília
 Canada;Ottawa
 Chile;Santiago

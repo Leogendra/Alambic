@@ -23,11 +23,13 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - The notification that replaces a busy moment now offers "Start here" to chain its cards, like a grouped reminder. Auto grouping only applies to "One per card" and is hidden in grouped reminder mode, where it had no use.
 - Auto grouping now counts the cards of each group, and gathers them in a notification of their group, unless "Mix the groups" is on. It closes the notifications of those cards already shown, and a card arriving later while that notification is shown joins it.
 - Every grouped reminder now offers "Open the app" and "Start here", which chains its cards in the notification. The "When the reminder is tapped" choice of the Notification mode screen is gone, and its description says how to chain the cards.
+- The capitals template now holds the 193 members of the United Nations, Vatican City, Palestine and Kosovo: 196 countries.
 
 ### Fixed
 
 - Lists under a title bar, such as a group or "Distill", now stop above the Android navigation bar. Before, they scrolled under its buttons.
 - "Start distilling" now asks for notifications when they are not allowed. Before, a user who skipped that step during the welcome screens never received the cards of a distillation.
+- In the French capitals, Israel answers "Jérusalem" instead of "nan", Vatican City is no longer written in English, and the capital of Kazakhstan is Astana instead of its former name.
 - "Correct", "Again" and a typed answer now update the notification in place. Before, it closed and came back on top of the drawer to show the next review. In a chain, the next card is shown once and keeps the face it asks.
 
 ## [1.2.0] - 2026-12-07

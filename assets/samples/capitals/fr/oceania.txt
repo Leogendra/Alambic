@@ -1,15 +1,13 @@
 Australie;Canberra
 Fidji;Suva
-Îles Cook;Avarua
 Îles Marshall;Delap-Uliga-Darrit
 Kiribati;Bairiki
 Micronésie;Palikir
 Nauru;Yaren
-Niue;Alofi
 Nouvelle-Zélande;Wellington
 Palaos;Melekeok
 Papouasie-Nouvelle-Guinée;Port Moresby
-Salomon;Honiara
+Îles Salomon;Honiara
 Samoa;Apia
 Tonga;Nuku'alofa
 Tuvalu;Vaiaku

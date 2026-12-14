@@ -22,7 +22,7 @@ Jamaïque;Kingston
 Mexique;Mexico
 Nicaragua;Managua
 Panama;Panama
-Paraguay;Assomption (Asuncion)
+Paraguay;Assomption
 Pérou;Lima
 République dominicaine;Saint-Domingue
 Saint-Christophe-et-Niévès;Basseterre
@@ -30,6 +30,6 @@ Saint-Vincent-et-les-Grenadines;Kingstown
 Sainte-Lucie;Castries
 Salvador;San Salvador
 Suriname;Paramaribo
-Trinité-et-Tobago;Port-d'Espagne (Port of Spain)
+Trinité-et-Tobago;Port-d'Espagne
 Uruguay;Montévidéo
 Vénézuéla;Caracas

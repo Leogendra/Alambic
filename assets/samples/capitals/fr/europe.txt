@@ -6,6 +6,7 @@ Belgique;Bruxelles
 Biélorussie;Minsk
 Bosnie-Herzégovine;Sarajevo
 Bulgarie;Sofia
+Chypre;Nicosie
 Croatie;Zagreb
 Danemark;Copenhague
 Espagne;Madrid
@@ -42,4 +43,4 @@ Suède;Stockholm
 Suisse;Berne
 Tchéquie;Prague
 Ukraine;Kiev
-Vatican;Vatican City
+Vatican;Cité du Vatican

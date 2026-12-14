@@ -113,12 +113,12 @@ void main() {
   test('reads the capitals of the world from every region, in alphabetical '
       'order whatever the accents', () async {
     final english = await samples.cards(capitals('world', 'en'));
-    expect(english, hasLength(197));
+    expect(english, hasLength(196));
     expect((english.first.front, english.first.back), ('Afghanistan', 'Kabul'));
     expect((english.last.front, english.last.back), ('Zimbabwe', 'Harare'));
 
     final french = await samples.cards(capitals('world', 'fr'));
-    expect(french, hasLength(197));
+    expect(french, hasLength(196));
     expect((french.first.front, french.first.back), ('Afghanistan', 'Kaboul'));
     expect((french.last.front, french.last.back), ('Zimbabwé', 'Hararé'));
     expect(
@@ -129,25 +129,24 @@ void main() {
 
   test('reads the capitals of one region alone', () async {
     final europe = await samples.cards(capitals('europe', 'fr'));
-    expect(europe, hasLength(45));
+    expect(europe, hasLength(46));
     expect((europe.first.front, europe.first.back), ('Albanie', 'Tirana'));
     expect(europe.map((card) => card.front), isNot(contains('Turquie')));
   });
 
   test('places the countries across two continents as the United Nations '
-      'do', () async {
+      'do, except Cyprus in Europe', () async {
     const expected = {
       'Russia': 'europe',
       'Kosovo': 'europe',
+      'Cyprus': 'europe',
       'Türkiye': 'asia',
-      'Cyprus': 'asia',
       'Georgia': 'asia',
       'Armenia': 'asia',
       'Azerbaijan': 'asia',
       'Kazakhstan': 'asia',
+      'Palestine': 'asia',
       'Egypt': 'africa',
-      'Cook Islands': 'oceania',
-      'Niue': 'oceania',
     };
     final regionOf = {
       for (final region in capitalsTheme.parts)
@@ -175,7 +174,7 @@ void main() {
     expect(await DistillationRepository(database).getAll(), isEmpty);
     final cards = await CardRepository(database).getCardsOfGroup(groupId)
       ..sort((a, b) => a.queuePosition!.compareTo(b.queuePosition!));
-    expect(cards, hasLength(197));
+    expect(cards, hasLength(196));
     expect(cards.every((card) => card.isPending), isTrue);
     expect(cards.first.frontText, 'Afghanistan');
     expect(cards.last.frontText, 'Zimbabwe');
@@ -187,7 +186,7 @@ void main() {
       name: 'Capitales · Europe',
     );
     final cards = await CardRepository(database).getCardsOfGroup(groupId);
-    expect(cards, hasLength(45));
+    expect(cards, hasLength(46));
     final france = cards.singleWhere((card) => card.frontText == 'France');
     expect(france.backText, 'Paris');
     final germany = cards.singleWhere((card) => card.frontText == 'Allemagne');
@@ -205,7 +204,7 @@ void main() {
     expect(await GroupRepository(database).watchAll().first, hasLength(1));
     expect(
       await CardRepository(database).getCardsOfGroup(first),
-      hasLength(197),
+      hasLength(196),
     );
   });
 }

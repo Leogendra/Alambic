@@ -274,7 +274,7 @@ void main() {
       await openTemplates(tester);
       await openCapitals(tester);
       expect(inSheet('Capitals · World'), findsOneWidget);
-      expect(inSheet('197 cards'), findsOneWidget);
+      expect(inSheet('196 cards'), findsOneWidget);
       expect(inSheet('Afghanistan  →  Kabul'), findsOneWidget);
       for (final region in [
         'World',
@@ -302,7 +302,7 @@ void main() {
       await tester.pump();
       expect(tester.getSize(find.byType(BottomSheet)).height, sheetHeight);
       await waitForSampleCards(tester);
-      expect(inSheet('45 cards'), findsOneWidget);
+      expect(inSheet('46 cards'), findsOneWidget);
       expect(inSheet('Albania  →  Tirana'), findsOneWidget);
     });
 
@@ -314,7 +314,7 @@ void main() {
       await tapInSheet(tester, 'Europe');
       await waitForSampleCards(tester);
       expect(inSheet('Capitales · Europe'), findsOneWidget);
-      expect(inSheet('45 cards'), findsOneWidget);
+      expect(inSheet('46 cards'), findsOneWidget);
       expect(inSheet('Albanie  →  Tirana'), findsOneWidget);
       await captureShot(
         tester,
@@ -328,7 +328,7 @@ void main() {
       final cards = await tester.runAsync(
         () => CardRepository(database).getCardsOfGroup(groupId!),
       );
-      expect(cards, hasLength(45));
+      expect(cards, hasLength(46));
       expect(cards!.every((card) => card.isPending), isTrue);
       expect(cards.map((card) => card.backText), contains('Bruxelles'));
       expect(

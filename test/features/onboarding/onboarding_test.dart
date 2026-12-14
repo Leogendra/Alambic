@@ -125,7 +125,7 @@ void main() {
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
     await waitForSampleCards(tester);
     expect(find.text(l10n.onboardingDistillTitle), findsOneWidget);
-    expect(find.text('197 CARDS, ONE A DAY'), findsOneWidget);
+    expect(find.text('196 CARDS, ONE A DAY'), findsOneWidget);
     await tapAndSettle(tester, find.text(l10n.onboardingNext));
 
     await finishWith(tester, l10n.onboardingAllowNotifications);

@@ -23,7 +23,7 @@ The catalog is described by one file, `assets/samples/catalog.json`, read once b
 
 A theme refers to its category and its split by their id. A theme that is not split is a single file, `all.txt`, offered without a choice of variant, and its group is named after the theme alone.
 
-The capitals come in six variants: the world, then the five continents as the regions of the United Nations geoscheme (M49) draw them: Africa, America, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Cyprus, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. The four countries outside the United Nations members follow their continent: Kosovo and Vatican City in Europe, the Cook Islands and Niue in Oceania. The 197 countries split into 54 in Africa, 35 in America, 47 in Asia, 45 in Europe and 16 in Oceania.
+The capitals come in six variants: the world, then the five continents as the regions of the United Nations geoscheme (M49) draw them: Africa, America, Asia, Europe and Oceania. The geoscheme is a public reference, so a country across two continents is placed where the United Nations place it rather than by a choice of ours: Russia in Europe, Türkiye, Georgia, Armenia, Azerbaijan and Kazakhstan in Asia, Egypt in Africa. Cyprus is the one exception: it is placed in Europe, where the geoscheme puts it in Asia. The countries are the 193 members of the United Nations, its two observer states and Kosovo: Vatican City and Kosovo in Europe, Palestine in Asia. The 196 countries split into 54 in Africa, 35 in America, 47 in Asia, 46 in Europe and 14 in Oceania.
 
 ### Themes
 
@@ -31,7 +31,7 @@ Every theme is built from a public reference, not from memory, and each card is 
 
 | Category | Theme | Cards | Variants | Source |
 |---|---|---|---|---|
-| Geography | Capitals (country → capital) | 197 | the world, 5 continents | UN geoscheme, above |
+| Geography | Capitals (country → capital) | 196 | the world, 5 continents | UN geoscheme and Journal officiel, above |
 | Geography | French regional capitals (region → chef-lieu) | 18 | none | INSEE, official geographic code 2026 |
 | Geography | French departments (code → name) | 101 | all of France, 4 zones (overseas with the southeast) | INSEE, official geographic code 2026 |
 | Geography | French department prefectures (department → prefecture) | 101 | same as the French departments | INSEE, official geographic code 2026 (chef-lieu) |
@@ -93,9 +93,9 @@ A sample group follows the global preset of the moment, its back is off and it d
 - [x] The sheet keeps its height while the cards of a new choice are read.
 - [x] "Create the group" creates the group "<theme> · <variant>", named in the language of its cards, with its cards pending in alphabetical order, then opens it in place of "Templates".
 - [x] A group already bearing that name is opened unchanged, and no group is created.
-- [x] The world capitals gather the five continents: 197 cards, "Afghanistan" first.
+- [x] The world capitals gather the five continents: 196 cards, "Afghanistan" first.
 - [x] Every file of the catalog is read without a rejected line, each variant has as many cards in every language, and no card appears twice in a theme.
-- [x] A country across two continents is placed as in the United Nations geoscheme.
+- [x] A country across two continents is placed as in the United Nations geoscheme, except Cyprus, placed in Europe.
 - [x] The catalog file gives no id twice, names each language of the cards, writes every text of a theme in each of its languages, and has the folder of each theme and language declared in `pubspec.yaml`.
 - [x] A theme that is not split is read from `all.txt`, and its group is named after the theme alone.
 

@@ -9,7 +9,6 @@ Birmanie;Naypyidaw
 Brunei;Bandar Seri Begawan
 Cambodge;Phnom Penh
 Chine;Pékin
-Chypre;Nicosie
 Corée du Nord;Pyongyang
 Corée du Sud;Séoul
 Émirats arabes unis;Abou Dabi
@@ -18,10 +17,10 @@ Inde;New Delhi
 Indonésie;Jakarta
 Irak;Bagdad
 Iran;Téhéran
-Israël;nan
+Israël;Jérusalem
 Japon;Tokyo
 Jordanie;Amman
-Kazakhstan;Nour-Soultan
+Kazakhstan;Astana
 Kirghizstan;Bichkek
 Koweït;Koweït
 Laos;Vientiane
@@ -33,6 +32,7 @@ Népal;Katmandou
 Oman;Mascate
 Ouzbékistan;Tachkent
 Pakistan;Islamabad
+Palestine;Jérusalem
 Philippines;Manille
 Qatar;Doha
 Singapour;Singapour

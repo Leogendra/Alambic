@@ -6,6 +6,7 @@ Belgium;Brussels
 Bosnia and Herzegovina;Sarajevo
 Bulgaria;Sofia
 Croatia;Zagreb
+Cyprus;Nicosia
 Czechia;Prague
 Denmark;Copenhagen
 Estonia;Tallinn

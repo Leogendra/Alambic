@@ -43,7 +43,7 @@ Senegal;Dakar
 Seychelles;Victoria
 Sierra Leone;Freetown
 Somalia;Mogadishu
-South Africa;Pretoria / Bloemfontein / Cape Town
+South Africa;Pretoria / Cape Town / Bloemfontein
 South Sudan;Juba
 Sudan;Khartoum
 Tanzania;Dodoma

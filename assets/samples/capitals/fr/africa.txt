@@ -3,7 +3,7 @@ Algérie;Alger
 Angola;Luanda
 Bénin;Porto-Novo
 Botswana;Gaborone
-Burkina;Ouagadougou
+Burkina Faso;Ouagadougou
 Burundi;Gitega
 Cameroun;Yaoundé
 Cap-Vert;Praia
@@ -23,10 +23,10 @@ Guinée;Conakry
 Guinée équatoriale;Malabo
 Guinée-Bissao;Bissao
 Kénya;Nairobi
-Lésotho;Maséru
+Lésotho;Maseru
 Libéria;Monrovia
 Libye;Tripoli
-Madagascar;Antananarivo (Tananarive)
+Madagascar;Antananarivo
 Malawi;Lilongwé
 Mali;Bamako
 Maroc;Rabat

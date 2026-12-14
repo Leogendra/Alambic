@@ -9,8 +9,10 @@ import '../../app/widgets/section_label.dart';
 import '../../app/widgets/settings_group.dart';
 import '../../application/about/about_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
+import '../../application/whats_new/whats_new_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../review_schedules/review_schedules_screen.dart';
+import '../whats_new/whats_new_sheet.dart';
 import 'backup_screen.dart';
 import 'display_settings_screen.dart';
 import 'notification_settings_screen.dart';
@@ -24,6 +26,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final installedNotes = ref.watch(installedReleaseNotesProvider).value;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
       children: [
@@ -66,6 +69,12 @@ class SettingsScreen extends ConsumerWidget {
         SectionLabel(strings.settingsAboutSection),
         SettingsGroup(
           children: [
+            if (installedNotes != null)
+              PanelRow(
+                icon: Icons.auto_awesome_outlined,
+                title: strings.settingsWhatsNew,
+                onTap: () => showWhatsNewSheet(context, installedNotes),
+              ),
             PanelRow(
               icon: FontAwesomeIcons.github.data,
               title: strings.settingsGithub,

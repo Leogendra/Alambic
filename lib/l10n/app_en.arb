@@ -898,6 +898,16 @@
       }
     }
   },
+  "settingsWhatsNew": "What's new",
+  "whatsNewTitle": "What's new in {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewDismiss": "Got it",
   "settingsDevelopmentSection": "Development",
   "settingsReplayOnboarding": "Replay the onboarding",
   "languageSystem": "Phone language",

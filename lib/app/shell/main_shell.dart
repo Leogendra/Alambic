@@ -6,17 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/notifications/notification_providers.dart';
 import '../../application/notifications/notification_target.dart';
 import '../../application/onboarding/onboarding_providers.dart';
+import '../../application/preferences/interface_settings_providers.dart';
+import '../../application/whats_new/whats_new_providers.dart';
 import '../../features/cards/add_cards_button.dart';
 import '../../features/groups/groups_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/session/session_launcher.dart';
+import '../../features/whats_new/whats_new_sheet.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'alambic_tab_bar.dart';
 
 /// Root screen: three tabs and the "+" button that creates a card. A
 /// notification touched opens a session above it. Right after the
-/// onboarding, it opens on the Groups tab, which points out "New".
+/// onboarding, it opens on the Groups tab, which points out "New". After an
+/// update, a sheet tells what is new in the installed version.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -32,12 +36,24 @@ class _MainShellState extends ConsumerState<MainShell> {
   void initState() {
     super.initState();
     _openedTargets = ref.read(notificationTargetsProvider).listen(_open);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showWhatsNew());
   }
 
   @override
   void dispose() {
     _openedTargets?.cancel();
     super.dispose();
+  }
+
+  Future<void> _showWhatsNew() async {
+    final notes = await ref.read(pendingReleaseNotesProvider.future);
+    if (notes == null || !mounted) {
+      return;
+    }
+    await showWhatsNewSheet(context, notes);
+    await ref
+        .read(interfaceSettingsProvider.notifier)
+        .markWhatsNewSeen(notes.version);
   }
 
   void _open(NotificationTarget target) =>

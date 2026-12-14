@@ -109,6 +109,12 @@ final notificationTargetsProvider = Provider<Stream<NotificationTarget>>(
   (ref) => const Stream.empty(),
 );
 
+/// Whether touching a notification launched the app. `false` unless the
+/// platform layer overrides it.
+final launchedByNotificationProvider = Provider<Future<bool>>(
+  (ref) => Future.value(false),
+);
+
 final notificationSessionProvider = Provider(
   (ref) => NotificationSession(
     cards: ref.watch(cardRepositoryProvider),

@@ -28,6 +28,11 @@ class InterfaceSettingsController extends Notifier<InterfaceSettings> {
   Future<void> setAmoledBlack(bool amoledBlack) =>
       _update(state.copyWith(amoledBlack: amoledBlack));
 
+  /// Records that the notes of [version] were shown, so that they come up
+  /// only once.
+  Future<void> markWhatsNewSeen(String version) =>
+      _update(state.copyWith(lastSeenVersion: version));
+
   Future<void> _update(InterfaceSettings settings) async {
     state = settings;
     await ref.read(interfaceSettingsStoreProvider).save(settings);

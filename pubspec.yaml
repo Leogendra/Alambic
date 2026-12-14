@@ -44,6 +44,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/whats_new.json
     - assets/ready_groups/catalog.json
     - assets/ready_groups/capitals/en/
     - assets/ready_groups/capitals/fr/

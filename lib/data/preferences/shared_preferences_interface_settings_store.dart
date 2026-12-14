@@ -16,6 +16,7 @@ class SharedPreferencesInterfaceSettingsStore
   static const String _languageKey = 'language';
   static const String _themeKey = 'theme';
   static const String _amoledBlackKey = 'amoledBlack';
+  static const String _lastSeenVersionKey = 'lastSeenVersion';
 
   final SharedPreferencesAsync _preferences;
 
@@ -33,6 +34,7 @@ class SharedPreferencesInterfaceSettingsStore
       ThemeChoice.system,
     ),
     amoledBlack: await _preferences.getBool(_amoledBlackKey) ?? false,
+    lastSeenVersion: await _preferences.getString(_lastSeenVersionKey),
   );
 
   @override
@@ -41,6 +43,10 @@ class SharedPreferencesInterfaceSettingsStore
     await _preferences.setString(_languageKey, settings.language.name);
     await _preferences.setString(_themeKey, settings.theme.name);
     await _preferences.setBool(_amoledBlackKey, settings.amoledBlack);
+    final lastSeenVersion = settings.lastSeenVersion;
+    if (lastSeenVersion != null) {
+      await _preferences.setString(_lastSeenVersionKey, lastSeenVersion);
+    }
   }
 
   static T _byName<T extends Enum>(List<T> values, String? name, T fallback) {

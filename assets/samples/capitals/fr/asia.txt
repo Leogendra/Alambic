@@ -36,7 +36,7 @@ Palestine;Jérusalem
 Philippines;Manille
 Qatar;Doha
 Singapour;Singapour
-Sri Lanka;Sri Jayewardenepura-Kotte
+Sri Lanka;Sri Jayewardenepura Kotte
 Syrie;Damas
 Tadjikistan;Douchanbé
 Thaïlande;Bangkok

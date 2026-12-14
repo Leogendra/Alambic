@@ -34,7 +34,7 @@ Qatar;Doha
 Saudi Arabia;Riyadh
 Singapore;Singapore
 South Korea;Seoul
-Sri Lanka;Sri Jayewardenepura-Kotte
+Sri Lanka;Sri Jayewardenepura Kotte
 Syria;Damascus
 Tajikistan;Dushanbe
 Thailand;Bangkok

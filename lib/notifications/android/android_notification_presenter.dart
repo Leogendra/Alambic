@@ -331,6 +331,10 @@ class AndroidNotificationPresenter implements NotificationPresenter {
         category: AndroidNotificationCategory.reminder,
         when: shownAt.millisecondsSinceEpoch,
         subText: header,
+        // The image of a picture style, as a thumbnail when collapsed.
+        largeIcon: style is BigPictureStyleInformation
+            ? style.bigPicture
+            : null,
         styleInformation: style,
         onlyAlertOnce: onlyAlertOnce,
         silent: silent,
@@ -388,8 +392,9 @@ class AndroidNotificationPresenter implements NotificationPresenter {
       BigTextStyleInformation(answer ?? '');
 
   /// The image named [image] in the expanded notification, with [title] and
-  /// [summary] in place of the title and text, and as a thumbnail when
-  /// collapsed; `null` without an image, or when its file is gone.
+  /// [summary] in place of the title and text (`_show` also makes it the
+  /// thumbnail of the collapsed view); `null` without an image, or when its
+  /// file is gone.
   StyleInformation? _picture(
     String? image, {
     required String? title,
@@ -399,10 +404,9 @@ class AndroidNotificationPresenter implements NotificationPresenter {
     if (path == null) {
       return null;
     }
-    final bitmap = FilePathAndroidBitmap(path);
     return BigPictureStyleInformation(
-      bitmap,
-      largeIcon: bitmap,
+      FilePathAndroidBitmap(path),
+      // The thumbnail of the collapsed view would repeat the image.
       hideExpandedLargeIcon: true,
       contentTitle: title,
       summaryText: summary,

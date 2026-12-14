@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,9 +43,9 @@ class _SampleGroupSheet extends ConsumerStatefulWidget {
 class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
   late SamplePart _variant = widget.theme.whole;
 
-  /// The cards last read, shown while those of a new choice are read, so
-  /// that the sheet keeps its height. `null` until the first are read.
-  List<GroupFileCard>? _shownCards;
+  /// The group last read, shown while the one of a new choice is read, so
+  /// that the sheet keeps its height. `null` until the first is read.
+  GroupFile? _shownGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +55,8 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
       variant: _variant,
       languageCode: widget.languageCode,
     );
-    final cards = _shownCards =
-        ref.watch(sampleGroupProvider(edition)).value?.cards ?? _shownCards;
+    final group = _shownGroup =
+        ref.watch(sampleGroupProvider(edition)).value ?? _shownGroup;
     final split = widget.theme.split;
     return SafeArea(
       child: ListView(
@@ -73,7 +75,7 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
             ),
           ),
           if (split != null) ...[_variantGrid(), const SizedBox(height: 20)],
-          _Preview(name: edition.groupName, cards: cards),
+          _Preview(name: edition.groupName, group: group),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(edition),
@@ -118,12 +120,12 @@ class _SampleGroupSheetState extends ConsumerState<_SampleGroupSheet> {
 /// The group to create: its name and its number of cards, then its first
 /// cards.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.name, required this.cards});
+  const _Preview({required this.name, required this.group});
 
   final String name;
 
   /// `null` while the first cards of the sheet are read.
-  final List<GroupFileCard>? cards;
+  final GroupFile? group;
 
   static const int _shownCardCount = 3;
 
@@ -131,7 +133,8 @@ class _Preview extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final colors = AlambicColors.of(context);
-    final cards = this.cards;
+    final group = this.group;
+    final cards = group?.cards;
     return SurfacePanel(
       children: [
         Padding(
@@ -181,6 +184,7 @@ class _Preview extends StatelessWidget {
                         ..._face(
                           card.frontText,
                           card.frontImage,
+                          group!.images,
                           colors,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -188,7 +192,12 @@ class _Preview extends StatelessWidget {
                           text: '  →  ',
                           style: TextStyle(color: colors.textSecondary),
                         ),
-                        ..._face(card.backText, card.backImage, colors),
+                        ..._face(
+                          card.backText,
+                          card.backImage,
+                          group.images,
+                          colors,
+                        ),
                       ],
                     ),
                     maxLines: 1,
@@ -202,23 +211,56 @@ class _Preview extends StatelessWidget {
     );
   }
 
-  /// The text of a face, preceded by an icon when it holds an image.
+  /// The text of a face, preceded by a thumbnail when it holds an image.
   static List<InlineSpan> _face(
     String? text,
     String? image,
+    Map<String, Uint8List> images,
     AlambicColors colors, {
     TextStyle? style,
   }) => [
     if (image != null)
       WidgetSpan(
         alignment: PlaceholderAlignment.middle,
-        child: Icon(
-          Icons.image_outlined,
-          size: 18,
-          color: colors.textSecondary,
-        ),
+        child: _Thumbnail(bytes: images[image], colors: colors),
       ),
     if (image != null && text != null) const TextSpan(text: ' '),
     if (text != null) TextSpan(text: text, style: style),
   ];
+}
+
+/// An image of a card at the height of a line of text, or an icon when the
+/// image is missing or cannot be decoded.
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.bytes, required this.colors});
+
+  final Uint8List? bytes;
+  final AlambicColors colors;
+
+  static const double _height = 20;
+
+  /// Wide enough for the widest image, so that the arrows of the lines align.
+  static const double _width = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      Icons.image_outlined,
+      size: 18,
+      color: colors.textSecondary,
+    );
+    final bytes = this.bytes;
+    if (bytes == null) return icon;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: Image.memory(
+        bytes,
+        width: _width,
+        height: _height,
+        cacheHeight: (_height * 2).round(),
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => icon,
+      ),
+    );
+  }
 }

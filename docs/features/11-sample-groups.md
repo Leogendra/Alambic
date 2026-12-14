@@ -103,7 +103,7 @@ A sample group follows the global preset of the moment, its back is off and it d
 - [x] A theme that is not split is read from `all`, and its group is named after the theme alone.
 - [x] The flags gather the five continents: 196 cards with an image on the front and the country on the back, "Afghanistan" first, the same countries as the capitals.
 - [x] A group of flags is created with the image of each card.
-- [x] The preview of a card shows an icon in place of an image.
+- [x] The preview of a card shows a thumbnail in place of an image, and an icon when the image cannot be read.
 
 ## Test strategy
 

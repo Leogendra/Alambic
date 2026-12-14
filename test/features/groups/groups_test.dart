@@ -318,6 +318,32 @@ void main() {
       await expectNoOverflow(tester);
     });
 
+    testScreen('the preview of a theme with images shows a thumbnail in place '
+        'of an icon', (tester) async {
+      await openTemplates(tester);
+      await tester.tap(onTemplates('Flags'));
+      await tester.pumpAndSettle();
+      await waitForSampleCards(tester);
+      expect(inSheet('Flags · World'), findsOneWidget);
+      expect(inSheet('196 cards'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Image),
+        ),
+        findsNWidgets(3),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byIcon(Icons.image_outlined),
+        ),
+        findsNothing,
+      );
+      await captureShot(tester, find.byType(BottomSheet), 'groups_new_flags');
+      await expectNoOverflow(tester);
+    });
+
     testScreen('the sheet keeps its height while the cards of a new choice '
         'are read', (tester) async {
       await openTemplates(tester);

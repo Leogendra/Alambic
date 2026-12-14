@@ -121,6 +121,7 @@
   "groupFileNotAGroup": "Ce fichier n'est pas un groupe Alambic.",
   "groupFileIncompatibleVersion": "Ce groupe vient d'une version d'Alambic que celle-ci ne sait pas lire.",
   "groupFileCorrupted": "Ce fichier de groupe est abîmé ou incomplet.",
+  "groupFileTooLarge": "Ce fichier est trop volumineux pour être importé.",
   "groupFileFailed": "L'opération a échoué. Rien n'a été ajouté.",
   "sampleGroupsTitle": "Modèles",
   "sampleGroupsLanguage": "Cartes en",

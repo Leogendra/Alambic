@@ -6,6 +6,8 @@ import 'package:alambic/application/groups/group_file_providers.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/group_file/group_file.dart';
 import 'package:alambic/data/group_file/group_file_archive.dart';
+import 'package:alambic/data/group_file/invalid_group_file_exception.dart';
+import 'package:alambic/data/group_file/invalid_group_file_kind.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
@@ -155,6 +157,21 @@ void main() {
       await settle(tester);
 
       expect(find.text(l10n.groupFileNotAGroup), findsOneWidget);
+      expect(find.byType(GroupDetailScreen), findsNothing);
+      expect(await groupIds(tester), hasLength(3));
+    });
+
+    testScreen('refuses a file that is too large, with a message', (
+      tester,
+    ) async {
+      files.pickFailure = const InvalidGroupFileException(
+        InvalidGroupFileKind.tooLarge,
+        'the zip file is over 52428800 bytes',
+      );
+      await importFile(tester, Uint8List(0));
+      await settle(tester);
+
+      expect(find.text(l10n.groupFileTooLarge), findsOneWidget);
       expect(find.byType(GroupDetailScreen), findsNothing);
       expect(await groupIds(tester), hasLength(3));
     });

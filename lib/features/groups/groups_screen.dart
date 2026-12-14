@@ -246,5 +246,6 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
         InvalidGroupFileKind.incompatibleVersion =>
           strings.groupFileIncompatibleVersion,
         InvalidGroupFileKind.corrupted => strings.groupFileCorrupted,
+        InvalidGroupFileKind.tooLarge => strings.groupFileTooLarge,
       };
 }

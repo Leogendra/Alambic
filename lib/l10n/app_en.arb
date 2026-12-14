@@ -249,6 +249,7 @@
   "groupFileNotAGroup": "This file is not an Alambic group.",
   "groupFileIncompatibleVersion": "This group comes from a version of Alambic this one cannot read.",
   "groupFileCorrupted": "This group file is damaged or incomplete.",
+  "groupFileTooLarge": "This file is too large to import.",
   "groupFileFailed": "The operation failed. Nothing was added.",
   "sampleGroupsTitle": "Templates",
   "sampleGroupsLanguage": "Cards in",

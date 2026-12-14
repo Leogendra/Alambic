@@ -10,6 +10,7 @@ import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/group_file/group_file.dart';
 import 'package:alambic/data/group_file/group_file_archive.dart';
 import 'package:alambic/data/group_file/invalid_group_file_exception.dart';
+import 'package:alambic/data/group_file/invalid_group_file_kind.dart';
 import 'package:alambic/data/images/image_store.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/group_repository.dart';
@@ -24,9 +25,11 @@ import '../support/test_images.dart';
 
 /// A device: its database, its images and the service over them.
 class Device {
-  Device(FakeGroupFiles files)
-    : database = openTestDatabase(),
-      images = openTestImageStore() {
+  Device(
+    FakeGroupFiles files, {
+    GroupFileArchive archive = const GroupFileArchive(),
+  }) : database = openTestDatabase(),
+       images = openTestImageStore() {
     services = SampleServices(database, FixedClock(sampleNow), images: images);
     groupFiles = GroupFileService(
       groups: services.groups,
@@ -34,7 +37,7 @@ class Device {
       cardRepository: CardRepository(database),
       cards: services.cards,
       images: images,
-      archive: const GroupFileArchive(),
+      archive: archive,
       files: files,
     );
   }
@@ -212,6 +215,34 @@ void main() {
       throwsA(isA<InvalidGroupFileException>()),
     );
     expect(await GroupRepository(target.database).watchAll().first, isEmpty);
+  });
+
+  test('a file over the size cap is refused and creates nothing', () async {
+    final capped = Device(
+      drive,
+      archive: const GroupFileArchive(maxContentBytes: 1000),
+    );
+    addTearDown(capped.database.close);
+    final bomb = const GroupFileArchive().encode(
+      GroupFile(
+        name: 'Bomb',
+        cards: const [GroupFileCard(frontImage: 'zeros.png', backText: 'x')],
+        images: {'zeros.png': Uint8List(1024 * 1024)},
+      ),
+    );
+    drive.picked = bomb;
+
+    await expectLater(
+      capped.groupFiles.pick(),
+      throwsA(
+        isA<InvalidGroupFileException>().having(
+          (error) => error.kind,
+          'kind',
+          InvalidGroupFileKind.tooLarge,
+        ),
+      ),
+    );
+    expect(await GroupRepository(capped.database).watchAll().first, isEmpty);
   });
 
   test('a failed import leaves neither the group nor its images', () async {

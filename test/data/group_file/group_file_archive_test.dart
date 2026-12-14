@@ -38,9 +38,12 @@ void main() {
     'cards': cards,
   };
 
-  InvalidGroupFileKind kindOf(Uint8List bytes) {
+  InvalidGroupFileKind kindOf(
+    Uint8List bytes, {
+    GroupFileArchive reader = archive,
+  }) {
     try {
-      archive.decode(bytes);
+      reader.decode(bytes);
     } on InvalidGroupFileException catch (error) {
       return error.kind;
     }
@@ -191,5 +194,86 @@ void main() {
         reason: name,
       );
     }
+  });
+
+  group('size caps', () {
+    const megabyte = 1024 * 1024;
+    const small = GroupFileArchive(maxContentBytes: megabyte);
+
+    /// A zip whose images declare [size] bytes, whatever they hold.
+    Uint8List declaring(Uint8List zip, int size) {
+      final patched = Uint8List.fromList(zip);
+      final view = ByteData.view(patched.buffer);
+      bool isImage(int nameAt, int nameLength) => utf8
+          .decode(patched.sublist(nameAt, nameAt + nameLength))
+          .startsWith(GroupFileArchive.imagesFolder);
+      for (var at = 0; at + 46 <= patched.length; at++) {
+        final signature = view.getUint32(at, Endian.little);
+        if (signature == 0x04034b50 &&
+            isImage(at + 30, view.getUint16(at + 26, Endian.little))) {
+          view.setUint32(at + 22, size, Endian.little);
+        } else if (signature == 0x02014b50 &&
+            isImage(at + 46, view.getUint16(at + 28, Endian.little))) {
+          view.setUint32(at + 24, size, Endian.little);
+        }
+      }
+      return patched;
+    }
+
+    test('a zip file over the cap is refused before it is opened', () {
+      final bytes = manifestZip(manifest());
+      expect(
+        kindOf(bytes, reader: GroupFileArchive(maxFileBytes: bytes.length - 1)),
+        InvalidGroupFileKind.tooLarge,
+      );
+      expect(
+        archive.decode(bytes).name,
+        'Capitals',
+        reason: 'the default cap lets it through',
+      );
+    });
+
+    test('a zero-filled image of 2 MB over a 1 MB cap is refused', () {
+      final bomb = manifestZip(
+        manifest(),
+        extra: {'images/zeros.png': Uint8List(2 * megabyte)},
+      );
+
+      expect(bomb.length, lessThan(megabyte));
+      expect(kindOf(bomb, reader: small), InvalidGroupFileKind.tooLarge);
+    });
+
+    test('the sizes of all the entries are added up', () {
+      final zip = manifestZip(
+        manifest(),
+        extra: {
+          'images/a.png': Uint8List(600 * 1024),
+          'images/b.png': Uint8List(600 * 1024),
+        },
+      );
+
+      expect(kindOf(zip, reader: small), InvalidGroupFileKind.tooLarge);
+    });
+
+    test('entries that fit under the cap are read', () {
+      final zip = manifestZip(
+        manifest(),
+        extra: {'images/a.png': Uint8List(900 * 1024)},
+      );
+
+      expect(small.decode(zip).images['a.png'], hasLength(900 * 1024));
+    });
+
+    test('an entry that declares less than it holds is not inflated', () {
+      final lying = declaring(
+        manifestZip(
+          manifest(),
+          extra: {'images/zeros.png': Uint8List(8 * megabyte)},
+        ),
+        64,
+      );
+
+      expect(kindOf(lying, reader: small), InvalidGroupFileKind.corrupted);
+    });
   });
 }

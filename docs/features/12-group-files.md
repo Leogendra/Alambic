@@ -32,7 +32,7 @@ A face whose image file is gone from the phone is exported with its text alone; 
 
 ### Import
 
-"New", in the Groups tab, offers "Import a group" after "Empty group" and "Template" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete") and nothing is created.
+"New", in the Groups tab, offers "Import a group" after "Empty group" and "Template" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete", "too large to import") and nothing is created.
 
 The group is then created with the name of the file, and its page opens. When a group already bears that name, a dialog asks for another, already filled with the first free "name (1)", "name (2)", and asks again while the name is taken. Cancelling it creates nothing.
 
@@ -47,6 +47,7 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - [x] The imported cards carry no step, no due date and no history.
 - [x] A group whose name is taken is not created at once: a dialog asks for the name, starting from "name (1)", and cancelling creates nothing.
 - [x] A file that is not a group file, comes from a later layout or is damaged is refused with a message, and nothing is created.
+- [x] A zip file over 50 MB, or whose entries add up to over 100 MB once unzipped, is refused with a message, and nothing is created.
 - [x] An import that fails while storing its cards leaves neither the group nor its images.
 
 ## Constraints
@@ -54,13 +55,14 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - A group file is imported if its layout version is the one of this version or an earlier one. A later layout is refused rather than guessed at. A change of the layout raises that version, and the reading of the earlier ones stays.
 - An image name inside the file never contains a path, so that a crafted file cannot write outside the image folder. The extension of a name is kept only if it is made of letters and digits.
 - Nothing is written before the whole file has been read and checked.
+- The whole file is read into memory, so it is capped twice. The picker stops reading a zip file at 50 MB. The sizes the entries declare are added up before any is read, and refused over 100 MB. The decoder does not inflate an entry past the size it declares, so an entry that declares less than it holds fails as damaged instead of filling the memory. Only group files have these caps: the backup import is unchanged.
 
 ## Test strategy
 
-- The zip layout is tested on its own, without a database: round trip of the name, the order, the texts and the images, a group with no card, and each kind of refused file, including a name with a path.
+- The zip layout is tested on its own, without a database: round trip of the name, the order, the texts and the images, a group with no card, and each kind of refused file, including a name with a path, and the size caps: the zip file, the sum of the declared sizes, a zero-filled image, and an entry that declares less than it holds.
 - The order of the cards is tested as pure logic.
-- Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file and a failed insertion that leaves nothing.
-- The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialog captured), the name already taken, a refused file, and the export rows of the settings.
+- Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file, a file over the size cap and a failed insertion that leaves nothing.
+- The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialog captured), the name already taken, a refused file, a file that is too large, and the export rows of the settings.
 
 ## File mapping
 

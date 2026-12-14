@@ -8,4 +8,7 @@ enum InvalidGroupFileKind {
 
   /// A group file of Alambic whose content is damaged or incomplete.
   corrupted,
+
+  /// A group file that would take too much memory to read.
+  tooLarge,
 }

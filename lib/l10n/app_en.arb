@@ -910,6 +910,8 @@
   "whatsNewDismiss": "Got it",
   "settingsDevelopmentSection": "Development",
   "settingsReplayOnboarding": "Replay the onboarding",
+  "settingsReplayWhatsNew": "Replay what's new",
+  "settingsReplayWhatsNewHint": "Shown at the next launch",
   "languageSystem": "Phone language",
   "languageFrench": "Français",
   "languageEnglish": "English",

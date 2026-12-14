@@ -96,6 +96,15 @@ class SettingsScreen extends ConsumerWidget {
                     .read(interfaceSettingsProvider.notifier)
                     .replayOnboarding(),
               ),
+              PanelRow(
+                icon: Icons.auto_awesome_outlined,
+                title: strings.settingsReplayWhatsNew,
+                subtitle: strings.settingsReplayWhatsNewHint,
+                showsChevron: false,
+                onTap: () => ref
+                    .read(interfaceSettingsProvider.notifier)
+                    .replayWhatsNew(),
+              ),
             ],
           ),
         ],

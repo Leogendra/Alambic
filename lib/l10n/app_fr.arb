@@ -361,6 +361,8 @@
   "whatsNewDismiss": "Compris",
   "settingsDevelopmentSection": "Développement",
   "settingsReplayOnboarding": "Rejouer l'accueil",
+  "settingsReplayWhatsNew": "Rejouer les nouveautés",
+  "settingsReplayWhatsNewHint": "Affichées au prochain lancement",
   "languageSystem": "Langue du téléphone",
   "languageFrench": "Français",
   "languageEnglish": "English",

@@ -117,4 +117,17 @@ void main() {
     await tester.pump();
     expect(store.saved.onboardingDone, isFalse);
   });
+
+  testScreen('the notes are replayed from the development tools', (
+    tester,
+  ) async {
+    store.saved = const InterfaceSettings(
+      onboardingDone: true,
+      lastSeenVersion: '1.0.0',
+    );
+    await pumpTab(tester);
+    await tester.tap(find.text(l10n.settingsReplayWhatsNew));
+    await tester.pump();
+    expect(store.saved.lastSeenVersion, isNot('1.0.0'));
+  });
 }

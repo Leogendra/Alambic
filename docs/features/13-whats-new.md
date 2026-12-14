@@ -32,7 +32,9 @@ A bottom sheet with a drag handle, taking the height of its notes up to 60% of t
 
 ### Reopening
 
-When the installed version has notes, "What's new" opens the same sheet from the About panel of Settings, whether or not the notes were seen. It is also how to look at the sheet in a debug build.
+When the installed version has notes, "What's new" opens the same sheet from the About panel of Settings, whether or not the notes were seen.
+
+In a debug build, "Replay what's new" in the development tools of Settings records a version older than any release as the last one seen (`InterfaceSettingsController.replayWhatsNew`). The next launch, a hot restart included, then shows the sheet as after an update. It stands in for installing an older build first.
 
 ### Releasing
 

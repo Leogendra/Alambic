@@ -33,6 +33,15 @@ class InterfaceSettingsController extends Notifier<InterfaceSettings> {
   Future<void> markWhatsNewSeen(String version) =>
       _update(state.copyWith(lastSeenVersion: version));
 
+  /// Makes the app forget that the notes were shown, as after an update: the
+  /// notes of the installed version come up at the next launch. For debug
+  /// builds, which cannot be updated from an older version at will.
+  Future<void> replayWhatsNew() =>
+      _update(state.copyWith(lastSeenVersion: _versionBeforeAllReleases));
+
+  /// Differs from every installed version, so that the notes count as unseen.
+  static const _versionBeforeAllReleases = '0.0.0';
+
   Future<void> _update(InterfaceSettings settings) async {
     state = settings;
     await ref.read(interfaceSettingsStoreProvider).save(settings);

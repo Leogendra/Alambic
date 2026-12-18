@@ -1,4 +1,12 @@
 {
+    "1.4.0": {
+        "en": [
+            "\"Review\" on Home: review every card due today in one go, even after swiping a notification away."
+        ],
+        "fr": [
+            "\"Réviser\" sur l'accueil : révisez d'un coup toutes les cartes du jour, même après avoir balayé une notification."
+        ]
+    },
     "1.3.0": {
         "en": [
             "More ready-to-use groups: world flags, US states, chemical symbols, and many more!",

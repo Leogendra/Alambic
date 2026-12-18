@@ -566,6 +566,7 @@
   "homeTitle": "Coming up",
   "homeToday": "Today",
   "homeTodayEmpty": "Nothing planned today.",
+  "homeReview": "Review",
   "homeLate": "late",
   "homeDelayHours": "{count}H",
   "@homeDelayHours": {

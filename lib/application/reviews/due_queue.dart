@@ -11,5 +11,15 @@ class DueQueue {
   List<DueItem> build(List<Flashcard> cards, DateTime now) => [
     for (final card in cards)
       if (_duePolicy.isDueToday(card, now: now)) DueItem(card),
-  ]..sort((first, second) => first.card.dueAt!.compareTo(second.card.dueAt!));
+  ]..sort(_byDueAt);
+
+  /// Cards due at the same moment keep their creation order.
+  static int _byDueAt(DueItem first, DueItem second) {
+    final order = first.card.dueAt!.compareTo(second.card.dueAt!);
+    if (order != 0) {
+      return order;
+    } else {
+      return first.card.id.compareTo(second.card.id);
+    }
+  }
 }

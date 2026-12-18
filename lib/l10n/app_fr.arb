@@ -238,6 +238,7 @@
   "homeTitle": "À venir",
   "homeToday": "Aujourd'hui",
   "homeTodayEmpty": "Rien de prévu aujourd'hui.",
+  "homeReview": "Réviser",
   "homeLate": "en retard",
   "homeDelayHours": "{count}H",
   "homeDelayDays": "{count}J",

@@ -6,7 +6,7 @@ Alambic is an Android spaced-repetition app where the notification is the main i
 
 It is not a classic flashcard app, and three principles follow from that:
 
-- No status is shown on a card and there is no "N to review" pile to empty: a card shows its next date, and most reviews happen from the notification. Reviewing a whole group at once stays possible, without being put forward.
+- No status is shown on a card and there is no "N to review" pile to empty: a card shows its next date, and most reviews happen from the notification. Reviewing the due cards from Home, or a whole group at once, stays possible, without a count to bring down.
 - Everything can be adjusted, but the defaults work without setting anything up.
 - The interface speaks English and French.
 

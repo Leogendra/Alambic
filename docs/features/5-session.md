@@ -10,7 +10,7 @@ Review [due](../lexicon.md#due) cards in the app, one by one, with the same two 
 
 ### Flow
 
-A session starts from a list of cards. A group page starts it on all its cards ("Review all", [Feature 4](4-groups.md#review-all)); the card sheet starts it on a single card; a touched notification starts it on its card or the due cards of its group, then every due card ([Feature 7](7-notifications.md#touching-a-notification)), the touched card asking the face of its notification. Each card's [asked side](../lexicon.md#asked-side) is drawn when the session opens, following the [asked sides](../lexicon.md#asked-sides) of its group: the front, the back, or one of the two at random.
+A session starts from a list of cards. A group page starts it on all its cards ("Review all", [Feature 4](4-groups.md#review-all)); Home starts it on every due card, earliest due first ("Review", [Feature 6](6-home.md#review)); the card sheet starts it on a single card; a touched notification starts it on its card or the due cards of its group, then every due card ([Feature 7](7-notifications.md#touching-a-notification)), the touched card asking the face of its notification. Each card's [asked side](../lexicon.md#asked-side) is drawn when the session opens, following the [asked sides](../lexicon.md#asked-sides) of its group: the front, the back, or one of the two at random.
 
 For each card, the screen shows a card in two halves of fixed height, split by a line shown from the question on. The top half holds a context line (the group and the review schedule) and the asked face, its image above its text, the image shrinking to leave room for the text. The bottom half is empty until the reveal, then shows the other face. The top half does not change at the reveal: same position, same text size, same colour.
 
@@ -59,6 +59,7 @@ The one-card session of the card sheet has no end screen: its answer closes the 
 - [x] Answering a card that is not due is a bonus review: history only.
 - [x] The end screen counts the answers and offers to review the missed cards as a bonus review.
 - [x] A group page starts a session on all its cards with "Review all".
+- [x] Home starts a session on every due card, earliest due first, with "Review".
 - [x] Touching a notification starts a session on its card or group, then every due card.
 - [x] Each card of the session asks the face set by its group's asked sides, drawn at the opening when they are random.
 - [x] With the typed answer option, a field replaces the "Reveal" button and keeps a "Reveal" link; the typed answer is compared like in the notifications, recorded at once, shown with its verdict and the answer, then "Next" moves on.
@@ -66,6 +67,7 @@ The one-card session of the card sheet has no end screen: its answer closes the 
 ## Test strategy
 
 - The answer service is tested on an in-memory database with a fixed clock: answer on a due card, on a card due later in the day, on a card already reviewed (bonus), forced bonus, and agreement between the preview and the recorded answer.
+- The due queue is tested as pure logic: due cards only, earliest due first, those due at the same moment in creation order, without the pending and acquired cards nor a card answered today that waits for its moment.
 - Session tracking (order, counts, missed) is tested as pure logic; the draw of the asked side per group is tested with a fixed random generator.
 - The full flow is tested on screen: reveal, answer, end screen, bonus session of the missed cards, then the history read from the database. The front, the back and the end screen also have a capture, the front and the back in light and dark theme; between the two, the asked face is checked at the same place with the same style.
 - The size of a face text has a capture for a single word, a sentence and a long text, each checked against the maximum size; the maximum width is checked on a wide screen, where the uncapped text would run wider.

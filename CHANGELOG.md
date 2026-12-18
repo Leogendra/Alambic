@@ -7,6 +7,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 ### Added
 
 - The welcome screens of the first launch now follow a swipe: to the left for the next screen, to the right for the previous one. "Next" and "Back" slide them too.
+- "Review", beside "Today" on Home, opens a session on every card due today, of every group, the oldest due first. It shows while a card is due, without a count. Before, a swiped notification left only "Review all" of a group, which also asks the cards that are not due.
 
 ### Changed
 

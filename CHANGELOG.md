@@ -2,7 +2,17 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.0] - To be released
+## [1.4.0] - To be released
+
+### Added
+
+TODO
+
+### Changed
+
+- Deleting a card or a review schedule is now shown in red, in its menu and in its confirmation. The confirmation of a group deletion is red too.
+
+## [1.3.0] - 2026-12-15
 
 ### Added
 

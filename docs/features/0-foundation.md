@@ -27,6 +27,8 @@ The tokens must keep WCAG contrast ratios: 7:1 for primary text on every backgro
 
 The dark theme has a black variant, `AlambicColors.black`, for OLED screens, which leave black pixels off. Only `background` differs: the page is pure black, while the surfaces, hollows and borders keep their dark values. The steps of depth therefore hold, and the variant passes the same contrast ratios.
 
+A deletion is shown in the theme's error colour, wherever it is offered: its menu entry or row, and the button that confirms it.
+
 Input fields sit on `well` with a `border` outline, which turns `accentText` when they have the focus. The progress bar of a session lies on the page background, where `well` would vanish, so its track is `border`.
 
 A selected state never rests on its fill alone. The two shared selection components show it twice:

@@ -207,8 +207,17 @@ class _ReviewScheduleTile extends ConsumerWidget {
               child: Row(
                 spacing: 10,
                 children: [
-                  const Icon(Icons.delete_outline, size: 20),
-                  Text(strings.commonDelete),
+                  Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  Text(
+                    strings.commonDelete,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -262,6 +271,9 @@ Future<void> _confirmDelete(
           child: Text(strings.commonCancel),
         ),
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(strings.commonDelete),
         ),

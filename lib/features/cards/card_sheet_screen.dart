@@ -85,7 +85,14 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
             itemBuilder: (context) => [
               PopupMenuItem(
                 onTap: _confirmDelete,
-                child: Text(strings.cardSheetDelete),
+                child: Center(
+                  child: Text(
+                    strings.cardSheetDelete,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -201,6 +208,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
       strings.cardSheetDelete,
       strings.cardSheetDeleteConfirm,
       strings.commonDelete,
+      destructive: true,
     );
     if (confirmed && mounted) {
       final navigator = Navigator.of(context);
@@ -209,7 +217,13 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
     }
   }
 
-  Future<bool> _confirm(String title, String body, String action) async =>
+  /// Asks [title] and [body]; a [destructive] [action] is shown in red.
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String action, {
+    bool destructive = false,
+  }) async =>
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -221,6 +235,11 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
               child: Text(AppLocalizations.of(context).commonCancel),
             ),
             TextButton(
+              style: destructive
+                  ? TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    )
+                  : null,
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(action),
             ),

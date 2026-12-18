@@ -12,6 +12,8 @@
 
 A notification-first spaced repetition app for Android: distill your knowledge by introducing new cards a few at a time, and review straight from the notification.
 
+Website: [alambic.gatienh.fr](https://alambic.gatienh.fr/)
+
 ## Usage
 
 1. In the Groups tab, tap "New", then either pick a ready-to-use group (such as the capitals), or create the group yourself and name it "Capitals".
@@ -62,3 +64,7 @@ Then, while it runs:
 - `q`: quit.
 
 After a drift schema change, raise `schemaVersion`, run `dart run build_runner build` then `dart run drift_dev make-migrations`, write the migration step, then hot restart.
+
+## License
+
+Alambic is source available under the [PolyForm Noncommercial License 1.0.0](LICENSE): anyone may use, change and share it for a noncommercial purpose.

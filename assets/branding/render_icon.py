@@ -1,3 +1,4 @@
+import shutil
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
@@ -9,6 +10,7 @@ RES = BRANDING.parents[1] / "android" / "app" / "src" / "main" / "res"
 FONTS = BRANDING.parents[1] / "assets" / "fonts"
 SHOTS = BRANDING.parents[1] / "build" / "shots_x3"
 STORE = BRANDING / "store"
+WEBSITE = BRANDING.parents[1] / "website" / "assets"
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 SUPERSAMPLING = 8
 STORE_SUPERSAMPLING = 4
@@ -20,6 +22,16 @@ SCREENSHOTS = [
     ("home_light", "See what is coming up"),
     ("settings_notifications", "Choose when your cards arrive"),
 ]
+WEBSITE_SCREENSHOTS = [
+    "session_back",
+    "home_light",
+    "group_detail",
+    "distill_activate",
+    "review_schedule_editor",
+    "settings_notifications",
+]
+# Sharp in a 260 px wide frame on a 3x screen.
+WEBSITE_SHOT_WIDTH = 780
 TIMESTAMP = datetime.now().isoformat(sep=" ", timespec="seconds")
 HEADER = f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated from assets/branding/icon.svg at {TIMESTAMP}. -->\n'
 
@@ -157,8 +169,13 @@ def store_screenshot(background, name, title):
     return canvas.convert("RGB")
 
 
-def save(image, path):
-    image.save(path)
+def save(image, path, **options):
+    image.save(path, **options)
+    print(f"Wrote {path.relative_to(BRANDING.parents[1])}")
+
+
+def copy(source, path):
+    shutil.copyfile(source, path)
     print(f"Wrote {path.relative_to(BRANDING.parents[1])}")
 
 
@@ -173,6 +190,26 @@ def store_assets(background, circles, canvas):
         return
     for index, (name, title) in enumerate(SCREENSHOTS, 1):
         save(store_screenshot(background, name, title), STORE / f"phone_{index}_{name}.png")
+
+
+def website_assets():
+    # The files of the landing page in website/, after the store images it reuses. The
+    # Google Play badge is Google's own image, copied by hand.
+    (WEBSITE / "shots").mkdir(parents=True, exist_ok=True)
+    (WEBSITE / "fonts").mkdir(exist_ok=True)
+    copy(SVG, WEBSITE / "icon.svg")
+    copy(STORE / "icon_512.png", WEBSITE / "icon-512.png")
+    copy(STORE / "feature_graphic_1024x500.png", WEBSITE / "og.png")
+    for name in ["DMSans-Regular.ttf", "DMSans-Medium.ttf", "DMSans-SemiBold.ttf", "DMSans-Bold.ttf", "OFL.txt"]:
+        copy(FONTS / name, WEBSITE / "fonts" / name)
+    if not SHOTS.is_dir():
+        print(f"Skipped the website screenshots: {SHOTS.relative_to(BRANDING.parents[1])} is missing")
+        return
+    for name in WEBSITE_SCREENSHOTS:
+        shot = Image.open(SHOTS / f"{name}.png").convert("RGB")
+        height = round(shot.height * WEBSITE_SHOT_WIDTH / shot.width)
+        shot = shot.resize((WEBSITE_SHOT_WIDTH, height), Image.LANCZOS)
+        save(shot, WEBSITE / "shots" / f"{name}.webp", quality=84, method=6)
 
 
 if __name__ == "__main__":
@@ -204,3 +241,4 @@ if __name__ == "__main__":
           vector(circles, 24, viewport, (viewport / 2 - (left + right) / 2, viewport / 2 - (top + bottom) / 2), "#FFFFFF"))
 
     store_assets(rgba(background, 1), circles, canvas)
+    website_assets()

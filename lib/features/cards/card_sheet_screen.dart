@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/date_labels.dart';
 import '../../app/theme/alambic_colors.dart';
+import '../../app/theme/alambic_theme.dart';
 import '../../application/cards/card_providers.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/notifications/guard_providers.dart';
@@ -84,6 +85,7 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
           PopupMenuButton<void>(
             itemBuilder: (context) => [
               PopupMenuItem(
+                padding: AlambicTheme.menuItemPadding,
                 onTap: _confirmDelete,
                 child: Center(
                   child: Text(

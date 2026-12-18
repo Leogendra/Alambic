@@ -11,6 +11,7 @@ TODO
 ### Changed
 
 - Deleting a card or a review schedule is now shown in red, in its menu and in its confirmation. The confirmation of a group deletion is red too.
+- The menu of a card and of a review schedule now opens under its button, instead of over it.
 
 ## [1.3.0] - 2026-12-15
 

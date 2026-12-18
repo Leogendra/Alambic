@@ -8,6 +8,11 @@ import 'alambic_colors.dart';
 abstract final class AlambicTheme {
   static const String fontFamily = 'DM Sans';
 
+  /// The side margins of a popup menu entry, which the theme cannot set.
+  static const EdgeInsets menuItemPadding = EdgeInsets.symmetric(
+    horizontal: 16,
+  );
+
   static ThemeData light() => _build(Brightness.light, AlambicColors.light);
 
   static ThemeData dark() => _build(Brightness.dark, AlambicColors.dark);
@@ -97,6 +102,8 @@ abstract final class AlambicTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: _outlinedShape(colors, 14),
+        menuPadding: const EdgeInsets.symmetric(vertical: 4),
+        position: PopupMenuPosition.under,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colors.surfaceRaised,

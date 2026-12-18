@@ -88,11 +88,22 @@ class _CardSheetScreenState extends ConsumerState<CardSheetScreen> {
                 padding: AlambicTheme.menuItemPadding,
                 onTap: _confirmDelete,
                 child: Center(
-                  child: Text(
-                    strings.cardSheetDelete,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 10,
+                    children: [
+                      Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      Text(
+                        strings.cardSheetDelete,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

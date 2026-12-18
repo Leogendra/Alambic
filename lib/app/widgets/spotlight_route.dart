@@ -47,9 +47,8 @@ Future<bool> showSpotlight(
           pulses: !still,
         ),
       ),
-      transitionsBuilder: (context, animation, _, child) => still
-          ? FadeTransition(opacity: animation, child: child)
-          : child,
+      transitionsBuilder: (context, animation, _, child) =>
+          still ? FadeTransition(opacity: animation, child: child) : child,
     ),
   );
   return touched ?? false;
@@ -132,9 +131,9 @@ class _SpotlightState extends State<_Spotlight>
     final colors = AlambicColors.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: (details) => Navigator.of(
-        context,
-      ).pop(widget.touchArea.contains(details.globalPosition)),
+      onTapUp: (details) =>
+          Navigator.of(context)
+              .pop(widget.touchArea.contains(details.globalPosition)),
       child: Stack(
         children: [
           Positioned.fill(

@@ -119,6 +119,25 @@ void main() {
     await expectNoOverflow(tester);
   });
 
+  testScreen('groups tab keeps the results on screen while typing', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpScreen(
+      tester,
+      const Scaffold(body: SafeArea(child: GroupsScreen())),
+      overrides: screenOverrides(database, sampleNow),
+    );
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pumpAndSettle();
+    expect(find.text('Mongolia'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'an');
+    await tester.pump();
+    expect(find.text('No card found'), findsNothing);
+    expect(find.text('Mongolia'), findsOneWidget);
+  });
+
   testScreen('groups tab clearing the search', (tester) async {
     await seed(tester);
     await pumpScreen(

@@ -17,6 +17,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 ### Fixed
 
 - The card search of the Groups tab now ignores accents, and the case of accented letters: "chisinau" finds "Chișinău", and "Égypte" finds "egypte". The typed answer also accepts more accented letters, such as "ł", "ș" and "ő".
+- The results of the card search no longer flicker while typing.
 
 ## [1.3.0] - 2026-12-15
 

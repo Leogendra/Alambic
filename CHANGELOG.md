@@ -6,7 +6,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 ### Added
 
-TODO
+- The welcome screens of the first launch now follow a swipe: to the left for the next screen, to the right for the previous one. "Next" and "Back" slide them too.
 
 ### Changed
 

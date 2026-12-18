@@ -11,28 +11,21 @@ import '../../l10n/generated/app_localizations.dart';
 import '../settings/quiet_hours_notice.dart';
 import 'onboarding_page.dart';
 
-/// Third screen: a card notification as it arrives, the notification
-/// time, a button showing such a notification at once, and the button
-/// asking for the right to post notifications, then for exact alarms.
+/// Third screen: a card notification as it arrives, the notification time
+/// and a button showing such a notification at once. The button asking for
+/// the permissions is at the bottom of [OnboardingScreen].
 ///
-/// Exact alarms are allowed from a system settings page, opened only while
-/// they are refused; the screen moves on without waiting for the user to
-/// come back from it. A time picked is written at once into the notification
-/// time of the app, so that "Skip" keeps it. The time shown is the one saved, and a
-/// notice says when it falls in the quiet hours.
-class PermissionsPage extends ConsumerStatefulWidget {
-  const PermissionsPage({required this.onNext, super.key});
+/// A time picked is written at once into the notification time of the app,
+/// so that "Skip" keeps it. The time shown is the one saved, and a notice
+/// says when it falls in the quiet hours.
+class PermissionsPage extends ConsumerWidget {
+  const PermissionsPage({super.key});
 
-  final VoidCallback onNext;
-
-  @override
-  ConsumerState<PermissionsPage> createState() => _PermissionsPageState();
-}
-
-class _PermissionsPageState extends ConsumerState<PermissionsPage> {
-  bool _isAsking = false;
-
-  Future<void> _pickTime(ClockTime current) async {
+  Future<void> _pickTime(
+    BuildContext context,
+    WidgetRef ref,
+    ClockTime current,
+  ) async {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
@@ -45,32 +38,15 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
         .setFixedTime(ClockTime(picked.hour, picked.minute));
   }
 
-  Future<void> _allow() async {
-    setState(() => _isAsking = true);
-    await ref.read(notificationPresenterProvider).requestPermission();
-    final alarms = ref.read(alarmSchedulerProvider);
-    if (!await alarms.canScheduleExact()) {
-      await alarms.requestExactPermission();
-    }
-    if (mounted) {
-      widget.onNext();
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final timeSettings =
         ref.watch(notificationTimeSettingsProvider).value ??
         NotificationTimeSettings.defaults;
     return OnboardingPage(
-      step: 2,
       title: strings.onboardingPermissionsTitle,
       body: strings.onboardingPermissionsBody,
-      action: FilledButton(
-        onPressed: _isAsking ? null : _allow,
-        child: Text(strings.onboardingAllowNotifications),
-      ),
       illustration: const _NotificationPreview(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +60,7 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
                 title: strings.onboardingTime,
                 hint: strings.onboardingTimeHint,
                 value: '${timeSettings.dailySlot}',
-                onTap: () => _pickTime(timeSettings.dailySlot),
+                onTap: () => _pickTime(context, ref, timeSettings.dailySlot),
               ),
               QuietHoursNotice(timeSettings),
             ],

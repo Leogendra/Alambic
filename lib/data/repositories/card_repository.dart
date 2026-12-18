@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/cards/card_state.dart';
 import '../../domain/cards/flashcard.dart';
 import '../../domain/scheduling/card_schedule.dart';
+import '../../domain/text/folded_text.dart';
 import '../database/alambic_database.dart';
 
 /// Cards and their progression. Scheduling decisions are taken by the
@@ -160,18 +161,22 @@ class CardRepository {
     ..where((card) => card.groupId.equals(groupId))
     ..orderBy([(card) => OrderingTerm.asc(card.id)]);
 
-  /// Cards whose front or back contains [text], ignoring case.
+  /// Cards whose front or back contains [text], ignoring case and accents,
+  /// in creation order. SQLite `LIKE` only ignores the case of ASCII
+  /// letters, so the match is made here on the folded texts.
   Stream<List<Flashcard>> watchSearch(String text) {
-    final pattern = '%${text.trim()}%';
-    return (_database.select(_database.flashcards)
-          ..where(
-            (card) =>
-                card.frontText.like(pattern) | card.backText.like(pattern),
-          )
-          ..orderBy([(card) => OrderingTerm.asc(card.id)])
-          ..limit(100))
-        .watch();
+    final wanted = FoldedText.fold(text.trim());
+    bool contains(String? face) =>
+        face != null && FoldedText.fold(face).contains(wanted);
+    return watchAll().map(
+      (cards) => cards
+          .where((card) => contains(card.frontText) || contains(card.backText))
+          .take(searchLimit)
+          .toList(),
+    );
   }
+
+  static const int searchLimit = 100;
 
   /// Every card, in creation order.
   Stream<List<Flashcard>> watchAll() => _selectAll().watch();

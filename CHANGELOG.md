@@ -13,6 +13,10 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 - Deleting a card or a review schedule is now shown in red, in its menu and in its confirmation. The confirmation of a group deletion is red too.
 - The menu of a card and of a review schedule now opens under its button, instead of over it.
 
+### Fixed
+
+- The card search of the Groups tab now ignores accents, and the case of accented letters: "chisinau" finds "Chișinău", and "Égypte" finds "egypte". The typed answer also accepts more accented letters, such as "ł", "ș" and "ő".
+
 ## [1.3.0] - 2026-12-15
 
 ### Added

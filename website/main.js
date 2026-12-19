@@ -156,7 +156,70 @@ function setUpStepper() {
   });
 }
 
+// The three buttons of step 3. Reveal turns the card over, Correct throws a
+// few dots, Again only changes the line. The card comes back after a moment.
+function setUpMiniActions() {
+  const mini = document.getElementById('mini');
+  const result = document.getElementById('mini-result');
+  const actions = document.getElementById('mini-actions');
+  const shortQuestion = result.textContent;
+  const resetDelayMs = 3000;
+  const dotCount = 9;
+  let resetTimer;
+
+  function say(text, keyframes, options) {
+    result.textContent = text;
+    animate(result, keyframes, options);
+  }
+
+  function throwDots(button) {
+    if (reducedMotion.matches) return;
+    const origin = mini.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    const x = rect.left - origin.left + rect.width / 2;
+    const y = rect.top - origin.top + rect.height / 2;
+    for (let i = 0; i < dotCount; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'mini-dot';
+      dot.style.left = `${x - 3.5}px`;
+      dot.style.top = `${y - 3.5}px`;
+      dot.style.opacity = i % 2 ? '1' : '0.5';
+      mini.append(dot);
+      const angle = -Math.PI * (0.15 + 0.7 * (i / (dotCount - 1)));
+      const distance = 36 + Math.random() * 28;
+      dot.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0.3)`, opacity: 0 },
+      ], { duration: 650, easing: easeOut }).finished.then(() => dot.remove());
+    }
+  }
+
+  actions.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    actions.classList.add('is-used');
+    clearTimeout(resetTimer);
+    switch (button.dataset.action) {
+      case 'reveal':
+        say(card.answer, [{ transform: 'perspective(300px) rotateX(-90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 380, easing: easeOut });
+        break;
+      case 'correct':
+        say('Next in 2 d', [{ transform: 'translateX(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 300, easing: easeOut });
+        throwDots(button);
+        break;
+      case 'again':
+        say('Next in 1 d', [{ transform: 'translateX(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 300, easing: easeOut });
+        break;
+    }
+    resetTimer = setTimeout(() => say(shortQuestion, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }), resetDelayMs);
+  });
+}
+
 setUpDemo();
+setUpMiniActions();
 setUpReveal();
 setUpMarquee();
 setUpStepper();

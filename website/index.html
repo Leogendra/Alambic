@@ -1,189 +1,214 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alambic: spaced repetition, right from the notification</title>
-  <meta name="description" content="Alambic is a free Android flashcard app where the notification is the main interface. New cards arrive a few at a time, and you answer them without opening the app.">
-  <meta name="theme-color" content="#2E6BF0">
-  <link rel="canonical" href="https://alambic.gatienh.fr/">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icon-512.png">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://alambic.gatienh.fr/">
-  <meta property="og:title" content="Alambic: spaced repetition, right from the notification">
-  <meta property="og:description" content="New cards arrive a few at a time, and you answer them from the notification. Free, no account.">
-  <meta property="og:image" content="https://alambic.gatienh.fr/assets/og.png">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="500">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fonts/DMSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/DMSans-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <!-- Hides the blocks that main.js reveals on scroll; without JS they stay visible. -->
-  <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alambic: spaced repetition, right from the notification</title>
+    <meta name="description"
+        content="Alambic is a free Android flashcard app where the notification is the main interface. New cards arrive a few at a time, and you answer them without opening the app.">
+    <meta name="theme-color" content="#2E6BF0">
+    <link rel="canonical" href="https://alambic.gatienh.fr/">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-512.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://alambic.gatienh.fr/">
+    <meta property="og:title" content="Alambic: spaced repetition, right from the notification">
+    <meta property="og:description"
+        content="New cards arrive a few at a time, and you answer them from the notification. Free, no account.">
+    <meta property="og:image" content="https://alambic.gatienh.fr/assets/og.png">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="500">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="assets/fonts/DMSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/fonts/DMSans-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <!-- Hides the blocks that main.js reveals on scroll; without JS they stay visible. -->
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="main.js" defer></script>
 </head>
+
 <body>
-  <header class="hero">
-    <nav class="nav container" aria-label="Main">
-      <a class="brand" href="./">
-        <svg class="dots-mark" viewBox="8 36 84 28" aria-hidden="true">
-          <circle cx="15" cy="50" r="4.5" opacity="0.3" style="--i: 0" />
-          <circle cx="28" cy="50" r="6.5" opacity="0.55" style="--i: 1" />
-          <circle cx="48" cy="50" r="9" opacity="0.8" style="--i: 2" />
-          <circle cx="78" cy="50" r="12" style="--i: 3" />
-        </svg>
-        Alambic
-      </a>
-      <div class="nav-links">
-        <!-- <a href="#how">How it works</a> -->
-      </div>
-      <!-- <a class="nav-github" href="https://github.com/Leogendra/Alambic">GitHub</a> -->
-    </nav>
-
-    <div class="container hero-body">
-      <div class="hero-text">
-        <h1 class="enter" style="--i: 0">Spaced repetition, right from the notification.</h1>
-        <p class="lead enter" style="--i: 1">Learn little by little, keep it for good.</p>
-        <div class="cta enter" style="--i: 2">
-          <a class="play-badge" href="https://play.google.com/store/apps/details?id=fr.gatienh.alambic">
-            <img src="assets/google-play-badge.png" width="564" height="168" alt="Get it on Google Play">
-          </a>
-          <a class="github-badge" href="https://github.com/Leogendra/Alambic/releases/latest">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943" /></svg>
-            <span><small>Get it on</small> GitHub</span>
-          </a>
-        </div>
-        <p class="cta-note enter" style="--i: 3">Free, no account needed.</p>
-      </div>
-
-      <div class="hero-visual">
-        <div class="phones">
-          <figure class="phone phone-left">
-            <img src="assets/shots/group_detail.webp" width="780" height="1688" alt="The Capitals group: its distillation, the cards in progress and the cards waiting.">
-          </figure>
-          <figure class="phone phone-right">
-            <img src="assets/shots/distill_activate.webp" width="780" height="1688" alt="The Distill screen: cards per day and the review schedule.">
-          </figure>
-          <figure class="phone phone-center">
-            <img src="assets/shots/home_light.webp" width="780" height="1688" alt="The home screen: the cards coming up today and on the next days.">
-          </figure>
-
-          <div class="demo">
-            <article class="notif" id="demo" aria-live="polite">
-              <div class="notif-head">
-                <svg class="notif-icon" viewBox="0 0 100 100" aria-hidden="true">
-                  <circle cx="50" cy="50" r="50" />
-                  <g fill="#FFFFFF">
-                    <circle cx="22" cy="50" r="5" opacity="0.4" />
-                    <circle cx="40" cy="50" r="7.5" opacity="0.7" />
-                    <circle cx="66" cy="50" r="12" />
-                  </g>
+    <header class="hero">
+        <nav class="nav container" aria-label="Main">
+            <a class="brand" href="./">
+                <svg class="dots-mark" viewBox="8 36 84 28" aria-hidden="true">
+                    <circle cx="15" cy="50" r="4.5" opacity="0.3" style="--i: 0" />
+                    <circle cx="28" cy="50" r="6.5" opacity="0.55" style="--i: 1" />
+                    <circle cx="48" cy="50" r="9" opacity="0.8" style="--i: 2" />
+                    <circle cx="78" cy="50" r="12" style="--i: 3" />
                 </svg>
-                <span>Alambic</span><span class="sep">·</span><span>Capitals</span>
-              </div>
-              <p class="notif-title" id="demo-title">What is the capital of Peru?</p>
-              <p class="notif-body" id="demo-body" hidden>Lima</p>
-              <div class="notif-actions" id="demo-actions">
-                <button type="button" data-action="again">Again</button>
-                <button type="button" data-action="reveal">Reveal</button>
-                <button type="button" data-action="correct">Correct</button>
-              </div>
-            </article>
-            <button type="button" class="demo-replay" id="demo-replay" hidden>Show the notification again</button>
-          </div>
+                Alambic
+            </a>
+            <div class="nav-links">
+                <!-- <a href="#how">How it works</a> -->
+            </div>
+            <!-- <a class="nav-github" href="https://github.com/Leogendra/Alambic">GitHub</a> -->
+        </nav>
+
+        <div class="container hero-body">
+            <div class="hero-text">
+                <h1 class="enter" style="--i: 0">Spaced repetition, right from the notification.</h1>
+                <p class="lead enter" style="--i: 1">Learn little by little, keep it for good.</p>
+                <div class="cta enter" style="--i: 2">
+                    <a class="play-badge" href="https://play.google.com/store/apps/details?id=fr.gatienh.alambic">
+                        <img src="assets/google-play-badge.png" width="564" height="168" alt="Get it on Google Play">
+                    </a>
+                    <a class="github-badge" href="https://github.com/Leogendra/Alambic/releases/latest">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943" />
+                        </svg>
+                        <span><small>Get it on</small> GitHub</span>
+                    </a>
+                </div>
+                <p class="cta-note enter" style="--i: 3">Free, no account needed.</p>
+            </div>
+
+            <div class="hero-visual">
+                <div class="phones">
+                    <figure class="phone phone-left">
+                        <img src="assets/shots/group_detail.webp" width="780" height="1688"
+                            alt="The Capitals group: its distillation, the cards in progress and the cards waiting.">
+                    </figure>
+                    <figure class="phone phone-right">
+                        <img src="assets/shots/distill_activate.webp" width="780" height="1688"
+                            alt="The Distill screen: cards per day and the review schedule.">
+                    </figure>
+                    <figure class="phone phone-center">
+                        <img src="assets/shots/home_light.webp" width="780" height="1688"
+                            alt="The home screen: the cards coming up today and on the next days.">
+                    </figure>
+
+                    <div class="demo">
+                        <article class="notif" id="demo" aria-live="polite">
+                            <div class="notif-head">
+                                <svg class="notif-icon" viewBox="0 0 100 100" aria-hidden="true">
+                                    <circle cx="50" cy="50" r="50" />
+                                    <g fill="#FFFFFF">
+                                        <circle cx="22" cy="50" r="5" opacity="0.4" />
+                                        <circle cx="40" cy="50" r="7.5" opacity="0.7" />
+                                        <circle cx="66" cy="50" r="12" />
+                                    </g>
+                                </svg>
+                                <span>Alambic</span><span class="sep">·</span><span>Capitals</span>
+                            </div>
+                            <p class="notif-title" id="demo-title">What is the capital of Peru?</p>
+                            <p class="notif-body" id="demo-body" hidden>Lima</p>
+                            <div class="notif-actions" id="demo-actions">
+                                <button type="button" data-action="again">Again</button>
+                                <button type="button" data-action="reveal">Reveal</button>
+                                <button type="button" data-action="correct">Correct</button>
+                            </div>
+                        </article>
+                        <button type="button" class="demo-replay" id="demo-replay" hidden>Show the notification
+                            again</button>
+                    </div>
+                </div>
+                <p class="demo-hint">Try it: tap Reveal, then Correct or Again.</p>
+            </div>
         </div>
-        <p class="demo-hint">Try it: tap Reveal, then Correct or Again.</p>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <main>
-    <section class="section" id="how">
-      <div class="container">
-        <p class="label" data-reveal>How it works</p>
-        <h2 data-reveal>Add cards once, Alambic brings them back.</h2>
-        <ol class="steps">
-          <li class="tile step" data-reveal style="--i: 0">
-            <span class="step-num">1</span>
-            <h3>Add your cards</h3>
-            <p>Pick one of the ready-to-use groups, or paste your own cards in bulk.</p>
-            <div class="marquee" role="region" aria-label="Ready-to-use groups" tabindex="0">
-              <ul class="marquee-track">
-                <li>Capitals</li>
-                <li>Flags</li>
-                <li>US state capitals</li>
-                <li>US presidents</li>
-                <li>Chemical symbols</li>
-                <li>Atomic numbers</li>
-                <li>Morse code</li>
-                <li>Braille</li>
-                <li>NATO alphabet</li>
-                <li>Zodiac signs</li>
-                <li>Greek gods</li>
-              </ul>
-            </div>
-          </li>
-          <li class="tile step" data-reveal style="--i: 1">
-            <span class="step-num">2</span>
-            <h3>Distill them</h3>
-            <p>A few new cards arrive each day, so reviews never pile up.</p>
-            <div class="stepper-row">
-              <span id="per-day-label">Cards per day</span>
-              <span class="stepper" role="group" aria-labelledby="per-day-label">
-                <button type="button" data-step="-1" aria-label="Fewer cards per day">−</button>
-                <output id="per-day" aria-live="polite">3</output>
-                <button type="button" data-step="1" aria-label="More cards per day">+</button>
-              </span>
-            </div>
-          </li>
-          <li class="tile step" data-reveal style="--i: 2">
-            <span class="step-num">3</span>
-            <h3>Answer from the notification</h3>
-            <p>Reveal the back, then tap Correct or Again. No need to open the app.</p>
-            <div class="mini-actions" aria-hidden="true">
-              <span>Again</span><span>Reveal</span><span>Correct</span>
-            </div>
-          </li>
-        </ol>
+    <main>
+        <section class="section" id="how">
+            <div class="container">
+                <p class="label" data-reveal>How it works</p>
+                <h2 data-reveal>Add cards once, Alambic brings them back.</h2>
+                <ol class="steps">
+                    <li class="tile step" data-reveal style="--i: 0">
+                        <span class="step-num">1</span>
+                        <h3>Add your cards</h3>
+                        <p>Import your own cards, or pick one of the ready-to-use groups</p>
+                        <div class="marquee" role="region" aria-label="Ready-to-use groups" tabindex="0">
+                            <ul class="marquee-track">
+                                <li>Capitals</li>
+                                <li>Flags</li>
+                                <li>US state capitals</li>
+                                <li>US presidents</li>
+                                <li>Chemical symbols</li>
+                                <li>Atomic numbers</li>
+                                <li>Morse code</li>
+                                <li>Braille</li>
+                                <li>NATO alphabet</li>
+                                <li>Zodiac signs</li>
+                                <li>Greek gods</li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="tile step" data-reveal style="--i: 1">
+                        <span class="step-num">2</span>
+                        <h3>Distill them</h3>
+                        <p>A few new cards arrive each day, so reviews never pile up.</p>
+                        <div class="stepper-row">
+                            <span id="per-day-label">Cards per day</span>
+                            <span class="stepper" role="group" aria-labelledby="per-day-label">
+                                <button type="button" data-step="-1" aria-label="Fewer cards per day">-</button>
+                                <output id="per-day" aria-live="polite">3</output>
+                                <button type="button" data-step="1" aria-label="More cards per day">+</button>
+                            </span>
+                        </div>
+                    </li>
+                    <li class="tile step" data-reveal style="--i: 2">
+                        <span class="step-num">3</span>
+                        <h3>Answer from the notification</h3>
+                        <p>Reveal the back, then tap Correct or Again. No need to open the app.</p>
+                        <div class="mini" id="mini">
+                            <p class="mini-result" id="mini-result" aria-live="polite">Capital of Peru?</p>
+                            <div class="mini-actions" id="mini-actions">
+                                <button type="button" data-action="again">Again</button>
+                                <button type="button" data-action="reveal">Reveal</button>
+                                <button type="button" data-action="correct">Correct</button>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
 
-        <div class="tile schedule" data-reveal>
-          <h3>Each correct answer sends the card further away</h3>
-          <!-- --p places each review on the line. Each gap grows with the log of
+                <div class="tile schedule" data-reveal>
+                    <h3>Each correct answer sends the card further away</h3>
+                    <!-- --p places each review on the line. Each gap grows with the log of
                its interval in days: on a linear scale, 1 d, 2 d and 1 wk would
                share the first 3 % of the line. -->
-          <ol class="ladder" data-reveal aria-label="The Standard review schedule">
-            <li style="--p: 0.041; --size: 10px"><span class="dot"></span><span class="chip">1&nbsp;d</span></li>
-            <li style="--p: 0.105; --size: 14px"><span class="dot"></span><span class="chip">2&nbsp;d</span></li>
-            <li style="--p: 0.227; --size: 18px"><span class="dot"></span><span class="chip">1&nbsp;wk</span></li>
-            <li style="--p: 0.429; --size: 22px"><span class="dot"></span><span class="chip">1&nbsp;mo</span></li>
-            <li style="--p: 0.694; --size: 27px"><span class="dot"></span><span class="chip">3&nbsp;mo</span></li>
-            <li style="--p: 1; --size: 32px"><span class="dot"></span><span class="chip">6&nbsp;mo</span></li>
-          </ol>
-          <p class="muted">A missed card goes back one step. After the last one, it is learned.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+                    <ol class="ladder" data-reveal aria-label="The Standard review schedule">
+                        <li style="--p: 0.041; --size: 10px"><span class="dot"></span><span class="chip">1&nbsp;d</span>
+                        </li>
+                        <li style="--p: 0.105; --size: 14px"><span class="dot"></span><span class="chip">2&nbsp;d</span>
+                        </li>
+                        <li style="--p: 0.227; --size: 18px"><span class="dot"></span><span
+                                class="chip">1&nbsp;wk</span></li>
+                        <li style="--p: 0.429; --size: 22px"><span class="dot"></span><span
+                                class="chip">1&nbsp;mo</span></li>
+                        <li style="--p: 0.694; --size: 27px"><span class="dot"></span><span
+                                class="chip">3&nbsp;mo</span></li>
+                        <li style="--p: 1; --size: 32px"><span class="dot"></span><span class="chip">6&nbsp;mo</span>
+                        </li>
+                    </ol>
+                    <!-- <p class="muted">A missed card goes back one step. After the last one, it is learned.</p> -->
+                </div>
+            </div>
+        </section>
+    </main>
 
-  <footer class="footer">
-    <div class="container footer-body">
-      <div class="footer-brand">
-        <img src="assets/icon.svg" width="32" height="32" alt="">
-        <span>Alambic</span>
-      </div>
-      <nav class="footer-links" aria-label="Project">
-        <a href="https://github.com/Leogendra/Alambic">Source code</a>
-        <a href="https://github.com/Leogendra/Alambic/issues">Report an issue</a>
-        <a href="https://github.com/Leogendra/Alambic/blob/main/CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/Leogendra/Alambic/blob/main/PRIVACY_POLICY.md">Privacy policy</a>
-      </nav>
-      <p class="footer-legal">
-        © 2026 <a href="https://gatienh.fr">GatienH</a>. Source available under the <a href="https://github.com/Leogendra/Alambic/blob/main/LICENSE">PolyForm Noncommercial License 1.0.0</a>.
-        Google Play and the Google Play logo are trademarks of Google LLC.
-      </p>
-    </div>
-  </footer>
+    <footer class="footer">
+        <div class="container footer-body">
+            <div class="footer-brand">
+                <img src="assets/icon.svg" width="32" height="32" alt="">
+                <span>Alambic</span>
+            </div>
+            <nav class="footer-links" aria-label="Project">
+                <a href="https://github.com/Leogendra/Alambic">Source code</a>
+                <a href="https://github.com/Leogendra/Alambic/issues">Report an issue</a>
+                <a href="https://github.com/Leogendra/Alambic/blob/main/CHANGELOG.md">Changelog</a>
+                <a href="https://github.com/Leogendra/Alambic/blob/main/PRIVACY_POLICY.md">Privacy policy</a>
+            </nav>
+            <p class="footer-legal">
+                © 2026 <a href="https://gatienh.fr">GatienH</a>. Source available under the <a
+                    href="https://github.com/Leogendra/Alambic/blob/main/LICENSE">PolyForm Noncommercial License
+                    1.0.0</a>.
+                Google Play and the Google Play logo are trademarks of Google LLC.
+            </p>
+        </div>
+    </footer>
 </body>
+
 </html>

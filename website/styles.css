@@ -435,7 +435,7 @@ h3 {
 }
 
 .notif-actions button,
-.mini-actions span {
+.mini-actions button {
   padding: 10px 12px;
   border: 0;
   border-radius: 12px;
@@ -446,16 +446,19 @@ h3 {
   font-weight: 600;
 }
 
-.notif-actions button {
+.notif-actions button,
+.mini-actions button {
   cursor: pointer;
   transition: opacity 0.2s, background-color 0.15s, transform 0.1s;
 }
 
-.notif-actions button:hover {
+.notif-actions button:hover,
+.mini-actions button:hover {
   background: var(--accent-tint);
 }
 
-.notif-actions button:active {
+.notif-actions button:active,
+.mini-actions button:active {
   transform: scale(0.96);
 }
 
@@ -680,15 +683,36 @@ h3 {
   text-align: center;
 }
 
+.mini {
+  position: relative;
+}
+
+.step .mini-result {
+  min-height: 1.5em;
+  margin: 0 0 6px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
 .mini-actions {
   display: flex;
   gap: 4px;
   margin-inline: -10px;
 }
 
-/* Reveal shows a few taps once the step is on screen. */
-.step.is-visible .mini-actions span:nth-child(2) {
+/* Reveal shows a few taps once the step is on screen, until the first real tap. */
+.step.is-visible .mini-actions:not(.is-used) button:nth-child(2) {
   animation: tap 1.6s var(--ease-out) 0.9s 3;
+}
+
+/* A confetti dot thrown by Correct. */
+.mini-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
 }
 
 .schedule h3 {

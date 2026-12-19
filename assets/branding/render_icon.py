@@ -22,14 +22,7 @@ SCREENSHOTS = [
     ("home_light", "See what is coming up"),
     ("settings_notifications", "Choose when your cards arrive"),
 ]
-WEBSITE_SCREENSHOTS = [
-    "session_back",
-    "home_light",
-    "group_detail",
-    "distill_activate",
-    "review_schedule_editor",
-    "settings_notifications",
-]
+WEBSITE_SCREENSHOTS = ["home_light", "group_detail", "distill_activate"]
 # Sharp in a 260 px wide frame on a 3x screen.
 WEBSITE_SHOT_WIDTH = 780
 TIMESTAMP = datetime.now().isoformat(sep=" ", timespec="seconds")

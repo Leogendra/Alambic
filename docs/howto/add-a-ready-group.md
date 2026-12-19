@@ -12,7 +12,7 @@ This procedure adds cards to the catalog of [ready-to-use groups](../lexicon.md#
    - a new language goes in the `languages` of the theme, its name written in itself in `languages`, and every text the theme uses gets a translation in it.
 4. Run `flutter test test/data/ready_group_catalog_test.dart test/application/ready_group_service_test.dart`. The first fails on an id given twice, a language without its name, a text missing in a language of a theme, and a folder missing from `pubspec.yaml`. The second reads every file of every theme and fails on a line that is not accepted, on a variant whose card count differs between languages, and on a card written twice.
 5. Add a line to `CHANGELOG.md` and update the catalog of [Feature 11](../features/11-ready-groups.md#catalog).
-6. Update the "Ready-to-use groups" section of `website/index.html`: the theme in its category, with its number of cards and its split, and the number of themes in the introduction.
+6. In `website/index.html`, add the name of the theme to the themes of step 1 of How it works, and update their number in the text of that step.
 
 No Dart code and no text of `lib/l10n/` changes: the names of the catalog are in its file.
 

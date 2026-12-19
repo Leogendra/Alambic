@@ -19,6 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/DMSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/DMSans-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <!-- Hides the blocks that main.js reveals on scroll; without JS they stay visible. -->
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="styles.css">
   <script src="main.js" defer></script>
 </head>
@@ -27,60 +29,72 @@
     <nav class="nav container" aria-label="Main">
       <a class="brand" href="./">
         <svg class="dots-mark" viewBox="8 36 84 28" aria-hidden="true">
-          <circle cx="15" cy="50" r="4.5" opacity="0.3" />
-          <circle cx="28" cy="50" r="6.5" opacity="0.55" />
-          <circle cx="48" cy="50" r="9" opacity="0.8" />
-          <circle cx="78" cy="50" r="12" />
+          <circle cx="15" cy="50" r="4.5" opacity="0.3" style="--i: 0" />
+          <circle cx="28" cy="50" r="6.5" opacity="0.55" style="--i: 1" />
+          <circle cx="48" cy="50" r="9" opacity="0.8" style="--i: 2" />
+          <circle cx="78" cy="50" r="12" style="--i: 3" />
         </svg>
         Alambic
       </a>
       <div class="nav-links">
-        <a href="#how">How it works</a>
-        <a href="#screens">Screens</a>
-        <a href="#groups">Groups</a>
-        <a href="#features">Features</a>
+        <!-- <a href="#how">How it works</a> -->
       </div>
-      <a class="nav-github" href="https://github.com/Leogendra/Alambic">GitHub</a>
+      <!-- <a class="nav-github" href="https://github.com/Leogendra/Alambic">GitHub</a> -->
     </nav>
 
     <div class="container hero-body">
       <div class="hero-text">
-        <h1>Spaced repetition, right from the notification.</h1>
-        <p class="lead">Alambic brings back each card at the right moment, right in a notification</p>
-        <div class="cta">
+        <h1 class="enter" style="--i: 0">Spaced repetition, right from the notification.</h1>
+        <p class="lead enter" style="--i: 1">Learn little by little, keep it for good.</p>
+        <div class="cta enter" style="--i: 2">
           <a class="play-badge" href="https://play.google.com/store/apps/details?id=fr.gatienh.alambic">
             <img src="assets/google-play-badge.png" width="564" height="168" alt="Get it on Google Play">
           </a>
-          <a class="button button-light" href="https://github.com/Leogendra/Alambic/releases/latest">Download the APK</a>
+          <a class="github-badge" href="https://github.com/Leogendra/Alambic/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943" /></svg>
+            <span><small>Get it on</small> GitHub</span>
+          </a>
         </div>
-        <p class="cta-note">Free, no account needed.</p>
+        <p class="cta-note enter" style="--i: 3">Free, no account needed.</p>
       </div>
 
-      <div class="hero-demo">
-        <div class="shade">
-          <article class="notif" id="demo" aria-live="polite">
-            <div class="notif-head">
-              <svg class="notif-icon" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="50" />
-                <g fill="#FFFFFF">
-                  <circle cx="22" cy="50" r="5" opacity="0.4" />
-                  <circle cx="40" cy="50" r="7.5" opacity="0.7" />
-                  <circle cx="66" cy="50" r="12" />
-                </g>
-              </svg>
-              <span>Alambic</span><span class="sep">·</span><span>Capitals</span><span class="sep"></span>
-            </div>
-            <p class="notif-title" id="demo-title">What is the capital of Peru?</p>
-            <p class="notif-body" id="demo-body" hidden>Lima</p>
-            <div class="notif-actions" id="demo-actions">
-              <button type="button" data-action="again">Again</button>
-              <button type="button" data-action="reveal">Reveal</button>
-              <button type="button" data-action="correct">Correct</button>
-            </div>
-          </article>
+      <div class="hero-visual">
+        <div class="phones">
+          <figure class="phone phone-left">
+            <img src="assets/shots/group_detail.webp" width="780" height="1688" alt="The Capitals group: its distillation, the cards in progress and the cards waiting.">
+          </figure>
+          <figure class="phone phone-right">
+            <img src="assets/shots/distill_activate.webp" width="780" height="1688" alt="The Distill screen: cards per day and the review schedule.">
+          </figure>
+          <figure class="phone phone-center">
+            <img src="assets/shots/home_light.webp" width="780" height="1688" alt="The home screen: the cards coming up today and on the next days.">
+          </figure>
+
+          <div class="demo">
+            <article class="notif" id="demo" aria-live="polite">
+              <div class="notif-head">
+                <svg class="notif-icon" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="50" />
+                  <g fill="#FFFFFF">
+                    <circle cx="22" cy="50" r="5" opacity="0.4" />
+                    <circle cx="40" cy="50" r="7.5" opacity="0.7" />
+                    <circle cx="66" cy="50" r="12" />
+                  </g>
+                </svg>
+                <span>Alambic</span><span class="sep">·</span><span>Capitals</span>
+              </div>
+              <p class="notif-title" id="demo-title">What is the capital of Peru?</p>
+              <p class="notif-body" id="demo-body" hidden>Lima</p>
+              <div class="notif-actions" id="demo-actions">
+                <button type="button" data-action="again">Again</button>
+                <button type="button" data-action="reveal">Reveal</button>
+                <button type="button" data-action="correct">Correct</button>
+              </div>
+            </article>
+            <button type="button" class="demo-replay" id="demo-replay" hidden>Show the notification again</button>
+          </div>
         </div>
-        <p class="demo-hint" id="demo-hint">This is how a card arrives.</p>
-        <button type="button" class="demo-replay" id="demo-replay" hidden>Show the card again</button>
+        <p class="demo-hint">Try it: tap Reveal, then Correct or Again.</p>
       </div>
     </div>
   </header>
@@ -88,202 +102,66 @@
   <main>
     <section class="section" id="how">
       <div class="container">
-        <p class="label">How it works</p>
-        <h2>Add cards once. Alambic brings them back.</h2>
+        <p class="label" data-reveal>How it works</p>
+        <h2 data-reveal>Add cards once, Alambic brings them back.</h2>
         <ol class="steps">
-          <li class="tile">
+          <li class="tile step" data-reveal style="--i: 0">
             <span class="step-num">1</span>
             <h3>Add your cards</h3>
-            <p>Start from a ready-to-use group, or paste one card per line, the front and the back split by a semicolon.</p>
-            <pre class="code"><code>Capital of Chile;Santiago
-Capital of Kenya;Nairobi</code></pre>
-          </li>
-          <li class="tile">
-            <span class="step-num">2</span>
-            <h3>Distill them</h3>
-            <p>New cards wait in the queue of their group. Distilling lets a few arrive each day, so reviews never pile up.</p>
-            <div class="stepper-row" aria-hidden="true">
-              <span>Cards per day</span>
-              <span class="stepper"><span>−</span><b>3</b><span>+</span></span>
+            <p>Pick one of the ready-to-use groups, or paste your own cards in bulk.</p>
+            <div class="marquee" role="region" aria-label="Ready-to-use groups" tabindex="0">
+              <ul class="marquee-track">
+                <li>Capitals</li>
+                <li>Flags</li>
+                <li>US state capitals</li>
+                <li>US presidents</li>
+                <li>Chemical symbols</li>
+                <li>Atomic numbers</li>
+                <li>Morse code</li>
+                <li>Braille</li>
+                <li>NATO alphabet</li>
+                <li>Zodiac signs</li>
+                <li>Greek gods</li>
+              </ul>
             </div>
           </li>
-          <li class="tile">
+          <li class="tile step" data-reveal style="--i: 1">
+            <span class="step-num">2</span>
+            <h3>Distill them</h3>
+            <p>A few new cards arrive each day, so reviews never pile up.</p>
+            <div class="stepper-row">
+              <span id="per-day-label">Cards per day</span>
+              <span class="stepper" role="group" aria-labelledby="per-day-label">
+                <button type="button" data-step="-1" aria-label="Fewer cards per day">−</button>
+                <output id="per-day" aria-live="polite">3</output>
+                <button type="button" data-step="1" aria-label="More cards per day">+</button>
+              </span>
+            </div>
+          </li>
+          <li class="tile step" data-reveal style="--i: 2">
             <span class="step-num">3</span>
             <h3>Answer from the notification</h3>
-            <p>Each card arrives at your notification time. Reveal it, then tap Correct or Again. The next review is planned at once, without opening the app.</p>
+            <p>Reveal the back, then tap Correct or Again. No need to open the app.</p>
+            <div class="mini-actions" aria-hidden="true">
+              <span>Again</span><span>Reveal</span><span>Correct</span>
+            </div>
           </li>
         </ol>
 
-        <div class="tile schedule">
-          <div class="schedule-text">
-            <h3>Each correct answer sends the card further away</h3>
-            <p>With the Standard review schedule, a card comes back after:</p>
-          </div>
-          <ol class="ladder">
-            <li style="--size: 10px"><span class="dot"></span><span class="chip">1&nbsp;d</span></li>
-            <li style="--size: 14px"><span class="dot"></span><span class="chip">2&nbsp;d</span></li>
-            <li style="--size: 18px"><span class="dot"></span><span class="chip">1&nbsp;wk</span></li>
-            <li style="--size: 22px"><span class="dot"></span><span class="chip">1&nbsp;mo</span></li>
-            <li style="--size: 27px"><span class="dot"></span><span class="chip">3&nbsp;mo</span></li>
-            <li style="--size: 32px"><span class="dot"></span><span class="chip">6&nbsp;mo</span></li>
+        <div class="tile schedule" data-reveal>
+          <h3>Each correct answer sends the card further away</h3>
+          <!-- --p places each review on the line. Each gap grows with the log of
+               its interval in days: on a linear scale, 1 d, 2 d and 1 wk would
+               share the first 3 % of the line. -->
+          <ol class="ladder" data-reveal aria-label="The Standard review schedule">
+            <li style="--p: 0.041; --size: 10px"><span class="dot"></span><span class="chip">1&nbsp;d</span></li>
+            <li style="--p: 0.105; --size: 14px"><span class="dot"></span><span class="chip">2&nbsp;d</span></li>
+            <li style="--p: 0.227; --size: 18px"><span class="dot"></span><span class="chip">1&nbsp;wk</span></li>
+            <li style="--p: 0.429; --size: 22px"><span class="dot"></span><span class="chip">1&nbsp;mo</span></li>
+            <li style="--p: 0.694; --size: 27px"><span class="dot"></span><span class="chip">3&nbsp;mo</span></li>
+            <li style="--p: 1; --size: 32px"><span class="dot"></span><span class="chip">6&nbsp;mo</span></li>
           </ol>
-          <p class="muted">A missed card goes back one step. After the last step, the card is learned. Change any interval, or build your own review schedule.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-surface" id="screens">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="label">Screens</p>
-            <h2>A calm app around the notification.</h2>
-          </div>
-          <div class="scroll-buttons" hidden>
-            <button type="button" class="round-button" data-scroll="-1" aria-label="Previous screens">‹</button>
-            <button type="button" class="round-button" data-scroll="1" aria-label="Next screens">›</button>
-          </div>
-        </div>
-      </div>
-      <div class="shots" id="shots" tabindex="0" aria-label="App screens">
-        <figure class="shot">
-          <img src="assets/shots/session_back.webp" width="780" height="1688" loading="lazy" alt="A review session: the card Mongolia, its answer Ulaanbaatar, and the buttons Again and Correct.">
-          <figcaption>Reveal, then answer in one tap</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="assets/shots/home_light.webp" width="780" height="1688" loading="lazy" alt="The home screen: cards coming up today and on the next days, by group.">
-          <figcaption>See what is coming up</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="assets/shots/group_detail.webp" width="780" height="1688" loading="lazy" alt="The Capitals group: its distillation, the cards in progress and the cards waiting in the queue.">
-          <figcaption>Keep your cards in groups</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="assets/shots/distill_activate.webp" width="780" height="1688" loading="lazy" alt="The Distill screen: cards per day, the review schedule and what happens after the last step.">
-          <figcaption>Distill a few cards a day</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="assets/shots/review_schedule_editor.webp" width="780" height="1688" loading="lazy" alt="The review schedule editor: the steps of the Standard schedule and what a missed card does.">
-          <figcaption>Shape your own review schedule</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="assets/shots/settings_notifications.webp" width="780" height="1688" loading="lazy" alt="The notification settings: notification time, notification mode, reminder after a swipe and global pause.">
-          <figcaption>Choose when your cards arrive</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section" id="groups">
-      <div class="container">
-        <p class="label">Ready-to-use groups</p>
-        <h2>Start in a minute with cards already written.</h2>
-        <p class="intro">Fifteen themes, built from public references. Take a theme whole or one part at a time, with cards in English or in French.</p>
-        <div class="categories">
-          <div class="tile category">
-            <h3>Geography</h3>
-            <ul>
-              <li><span>Capitals</span><small>196 cards · world or by continent</small></li>
-              <li><span>Flags</span><small>196 cards · world or by continent</small></li>
-              <li><span>US state capitals</span><small>50 cards · all states or by region</small></li>
-              <li><span>French regional capitals <em class="badge">French only</em></span><small>18 cards</small></li>
-              <li><span>French departments <em class="badge">French only</em></span><small>101 cards · all of France or by zone</small></li>
-              <li><span>French department prefectures <em class="badge">French only</em></span><small>101 cards · all of France or by zone</small></li>
-            </ul>
-          </div>
-          <div class="tile category">
-            <h3>History</h3>
-            <ul>
-              <li><span>US presidents</span><small>45 cards</small></li>
-              <li><span>French presidents <em class="badge">French only</em></span><small>25 cards</small></li>
-            </ul>
-          </div>
-          <div class="tile category">
-            <h3>Science</h3>
-            <ul>
-              <li><span>Chemical symbols</span><small>118 cards · all elements or by period</small></li>
-              <li><span>Atomic numbers</span><small>118 cards · all elements or by period</small></li>
-            </ul>
-          </div>
-          <div class="tile category">
-            <h3>Alphabets</h3>
-            <ul>
-              <li><span>Morse code</span><small>36 cards</small></li>
-              <li><span>Braille</span><small>26 cards</small></li>
-              <li><span>NATO alphabet</span><small>26 cards</small></li>
-            </ul>
-          </div>
-          <div class="tile category">
-            <h3>Culture</h3>
-            <ul>
-              <li><span>Zodiac signs</span><small>12 cards</small></li>
-              <li><span>Greek gods</span><small>34 cards</small></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-surface" id="features">
-      <div class="container">
-        <p class="label">Features</p>
-        <h2>Works with the defaults. Everything can be adjusted.</h2>
-        <div class="features">
-          <div class="tile">
-            <h3>No pile to empty</h3>
-            <p>A card shows its next date, not a status. Distilling keeps each day light, so there is no backlog to clear.</p>
-          </div>
-          <div class="tile">
-            <h3>Grouped notifications</h3>
-            <p>One notification per card, one per group, or one for every group. "Start here" chains the cards inside the notification.</p>
-          </div>
-          <div class="tile">
-            <h3>Typed answer</h3>
-            <p>Type the answer right in the notification. Case, accents and spaces are ignored, and one typo is forgiven.</p>
-          </div>
-          <div class="tile">
-            <h3>Images on cards</h3>
-            <p>Put a picture on either face of a card. The notification shows it too.</p>
-          </div>
-          <div class="tile">
-            <h3>Do not disturb</h3>
-            <p>Set quiet hours. No card arrives during them: it waits for their end.</p>
-          </div>
-          <div class="tile">
-            <h3>Pause</h3>
-            <p>Pause a distillation, or everything, for a holiday. Due dates wait for you.</p>
-          </div>
-          <div class="tile">
-            <h3>Backup and sharing</h3>
-            <p>Export everything to a zip file and import it back. Send a group, with its images, to someone else as a file.</p>
-          </div>
-          <div class="tile">
-            <h3>Light, dark or black</h3>
-            <p>A dark theme, and a pure black one for OLED screens.</p>
-          </div>
-          <div class="tile">
-            <h3>English and French</h3>
-            <p>The whole app speaks both languages.</p>
-          </div>
-        </div>
-
-        <div class="privacy">
-          <div>
-            <h3>Free, no account.</h3>
-            <p>Your cards stay on your phone. Back them up to a file whenever you want.</p>
-          </div>
-          <a class="button button-outline" href="https://github.com/Leogendra/Alambic/blob/main/PRIVACY_POLICY.md">Read the privacy policy</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing">
-      <div class="container closing-body">
-        <h2>Learn little by little, keep it for good.</h2>
-        <div class="cta">
-          <a class="play-badge" href="https://play.google.com/store/apps/details?id=fr.gatienh.alambic">
-            <img src="assets/google-play-badge.png" width="564" height="168" alt="Get it on Google Play">
-          </a>
-          <a class="button button-light" href="https://github.com/Leogendra/Alambic/releases/latest">Download the APK</a>
+          <p class="muted">A missed card goes back one step. After the last one, it is learned.</p>
         </div>
       </div>
     </section>

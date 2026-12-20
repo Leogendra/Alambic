@@ -1,5 +1,5 @@
-name: Deploy to Server
-run-name: Server Deployment
+name: Deploy Website
+run-name: Deploy Website (#${{ github.event.pull_request.number }})
 
 on:
   pull_request:
@@ -12,7 +12,8 @@ on:
       - ".github/workflows/deploy-website.yml"
 
 jobs:
-  deploy:
+  deploy-website:
+    name: Deploy website via FTP
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 

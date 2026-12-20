@@ -6,6 +6,9 @@ on:
       - closed
     branches:
       - main
+    # Only a version bump releases, and a bump always changes pubspec.yaml.
+    paths:
+      - "pubspec.yaml"
 
 permissions:
   contents: write

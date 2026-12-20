@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-11-28
+Last updated: 2026-12-20
 
 **Alambic** (`fr.gatienh.alambic`) is a spaced repetition app for Android. It works entirely **offline** on your device. The developer does not collect, receive, or share any data about you.
 
@@ -43,4 +43,4 @@ Uninstalling the app deletes all its data from your device. You can also delete 
 
 ## Contact
 
-If you have any questions about this privacy policy, please open an issue on the [GitHub repository](https://github.com/Leogendra/Alambic/issues).
+If you have any questions about this privacy policy, please write to [contact@alambic.gatienh.fr](mailto:contact@alambic.gatienh.fr) or open an issue on the [GitHub repository](https://github.com/Leogendra/Alambic/issues).

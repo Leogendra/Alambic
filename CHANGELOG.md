@@ -8,6 +8,8 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 
 - The welcome screens of the first launch now follow a swipe: to the left for the next screen, to the right for the previous one. "Next" and "Back" slide them too.
 - "Review", beside "Today" on Home, opens a session on every card due today, of every group, the oldest due first. It shows while a card is due, without a count. Before, a swiped notification left only "Review all" of a group, which also asks the cards that are not due.
+- A "Feedback" panel in Settings. "Contact us" lets you report a bug, suggest a feature or ask a question, by email or as a GitHub issue. The email carries the version of the app. "Rate on Google Play" and "Support on Ko-fi" open their pages.
+- The About panel of Settings now also links to the privacy policy and lists the open-source licenses of the app.
 
 ### Changed
 

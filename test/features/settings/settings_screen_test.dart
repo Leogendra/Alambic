@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:alambic/application/notifications/notification_providers.dart';
 import 'package:alambic/application/preferences/interface_settings_providers.dart';
+import 'package:alambic/data/about/app_links.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/preferences/interface_settings.dart';
 import 'package:alambic/features/review_schedules/review_schedules_screen.dart';
@@ -50,6 +51,16 @@ void main() {
     ],
   );
 
+  /// Scrolls the tab until [finder] shows.
+  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
   for (final (locale, brightness, shot) in [
     (const Locale('en'), Brightness.light, 'settings'),
     (const Locale('en'), Brightness.dark, 'settings_dark'),
@@ -66,14 +77,25 @@ void main() {
         strings.settingsReviewSchedules,
         strings.settingsDisplay,
         strings.settingsBackup,
-        strings.settingsAboutSection.toUpperCase(),
-        strings.settingsGithub,
-        strings.settingsVersion('1.0.0'),
+        strings.settingsFeedbackSection.toUpperCase(),
+        strings.settingsContact,
       ]) {
         expect(find.text(title), findsOneWidget);
       }
       await captureShot(tester, find.byType(SettingsScreen), shot);
       await expectNoOverflow(tester);
+      await scrollTo(tester, find.text(strings.settingsVersion('1.0.0')));
+      for (final title in [
+        strings.settingsRate,
+        strings.settingsKofi,
+        strings.settingsAboutSection.toUpperCase(),
+        strings.settingsGithub,
+        strings.settingsPrivacyPolicy,
+        strings.settingsLicenses,
+      ]) {
+        expect(find.text(title), findsOneWidget);
+      }
+      await captureShot(tester, find.byType(SettingsScreen), '${shot}_end');
     });
   }
 
@@ -102,16 +124,44 @@ void main() {
     }
   });
 
-  testScreen('the repository link opens the browser', (tester) async {
+  group('a link opens its page outside the app', () {
+    for (final (title, link) in [
+      (l10n.settingsRate, AppLinks.playStore),
+      (l10n.settingsKofi, AppLinks.kofi),
+      (l10n.settingsGithub, AppLinks.repository),
+      (l10n.settingsPrivacyPolicy, AppLinks.privacyPolicy),
+    ]) {
+      testScreen(title, (tester) async {
+        await pumpTab(tester);
+        await scrollTo(tester, find.text(title));
+        await tester.tap(find.text(title));
+        expect(about.opened, [link]);
+      });
+    }
+  });
+
+  testScreen('"Contact us" opens the contact sheet', (tester) async {
     await pumpTab(tester);
-    await tester.tap(find.text(l10n.settingsGithub));
-    expect(about.repositoryOpened, 1);
+    await tester.tap(find.text(l10n.settingsContact));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.contactIntro), findsOneWidget);
+  });
+
+  testScreen('the licenses open on their own page', (tester) async {
+    await pumpTab(tester);
+    await scrollTo(tester, find.text(l10n.settingsLicenses));
+    await tester.tap(find.text(l10n.settingsLicenses));
+    // The page keeps loading the licenses: it never settles.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(LicensePage), findsOneWidget);
   });
 
   testScreen('the onboarding is replayed from the development tools', (
     tester,
   ) async {
     await pumpTab(tester);
+    await scrollTo(tester, find.text(l10n.settingsReplayOnboarding));
     expect(find.text(l10n.settingsDevelopmentSection.toUpperCase()), findsOne);
     await tester.tap(find.text(l10n.settingsReplayOnboarding));
     await tester.pump();
@@ -126,6 +176,7 @@ void main() {
       lastSeenVersion: '1.0.0',
     );
     await pumpTab(tester);
+    await scrollTo(tester, find.text(l10n.settingsReplayWhatsNew));
     await tester.tap(find.text(l10n.settingsReplayWhatsNew));
     await tester.pump();
     expect(store.saved.lastSeenVersion, isNot('1.0.0'));

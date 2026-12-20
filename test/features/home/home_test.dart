@@ -7,6 +7,7 @@ import 'package:alambic/domain/distillation/distillation_settings.dart';
 import 'package:alambic/domain/reviews/review_outcome.dart';
 import 'package:alambic/domain/reviews/review_source.dart';
 import 'package:alambic/features/home/home_screen.dart';
+import 'package:alambic/features/session/session_screen.dart';
 
 import '../../support/fixed_clock.dart';
 import '../../support/screen_harness.dart';
@@ -63,6 +64,7 @@ void main() {
       expect(find.text('Japanese 1'), findsNWidgets(2));
       expect(find.text('Capitals 2'), findsOneWidget);
       expect(find.text('TODAY'), findsOneWidget);
+      expect(find.text(l10n.homeReview), findsOneWidget);
       // The global pause is started from Settings, not from Home.
       expect(find.byIcon(Icons.pause), findsNothing);
       await captureShot(tester, find.byType(HomeScreen), 'home_$name');
@@ -79,6 +81,7 @@ void main() {
       overrides: screenOverrides(database, renderAt),
     );
     expect(find.text("AUJOURD'HUI"), findsOneWidget);
+    expect(find.text('Réviser'), findsOneWidget);
     await captureShot(tester, find.byType(HomeScreen), 'home_french');
     await expectNoOverflow(tester);
   });
@@ -96,8 +99,93 @@ void main() {
       overrides: screenOverrides(database, renderAt),
     );
     expect(find.text('Resume'), findsOneWidget);
+    // The cards stay reviewable from the app.
+    expect(find.text(l10n.homeReview), findsOneWidget);
     await captureShot(tester, find.byType(HomeScreen), 'home_paused');
     await expectNoOverflow(tester);
+  });
+
+  group('"Review"', () {
+    /// Peru and Laos due today at 12:00, Mitochondrion late since
+    /// yesterday, and Mongolia answered at 12:05. Returns the ids of the
+    /// cards by front.
+    Future<Map<String, int>> seedDue(WidgetTester tester) async =>
+        (await tester.runAsync(() async {
+          final samples = SampleServices(database, FixedClock(sampleNow));
+          final capitals = await samples.groups.create('Capitals');
+          final biology = await samples.groups.create('Biology');
+          final ids = {
+            for (final (front, back) in [
+              ('Mongolia', 'Ulaanbaatar'),
+              ('Peru', 'Lima'),
+              ('Laos', 'Vientiane'),
+            ])
+              front: await samples.card(front, back, groupId: capitals),
+            'Mitochondrion': await samples.card(
+              'Mitochondrion',
+              'Powerhouse of the cell',
+              groupId: biology,
+            ),
+          };
+          samples.clock.now = DateTime(2026, 11, 9, 9);
+          await samples.introduceAll(biology);
+          samples.clock.now = sampleNow;
+          await samples.introduceAll(capitals);
+          samples.clock.now = DateTime(2026, 11, 10, 12, 5);
+          await samples.reviews.answer(
+            ids['Mongolia']!,
+            ReviewOutcome.correct,
+            source: ReviewSource.notification,
+          );
+          return ids;
+        }))!;
+
+    testScreen('opens a session on the due cards, earliest due first', (
+      tester,
+    ) async {
+      final ids = await seedDue(tester);
+      await pumpScreen(
+        tester,
+        const Scaffold(body: SafeArea(child: HomeScreen())),
+        overrides: screenOverrides(database, renderAt),
+      );
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.homeReview));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      final session = tester.widget<SessionScreen>(find.byType(SessionScreen));
+      expect(session.isBonus, isFalse);
+      expect(session.items.map((item) => item.cardId), [
+        ids['Mitochondrion'],
+        ids['Peru'],
+        ids['Laos'],
+      ]);
+    });
+
+    testScreen('is absent once no card is due', (tester) async {
+      final ids = await seedDue(tester);
+      await tester.runAsync(() async {
+        final samples = SampleServices(
+          database,
+          FixedClock(DateTime(2026, 11, 10, 12, 10)),
+        );
+        for (final front in ['Peru', 'Laos', 'Mitochondrion']) {
+          await samples.reviews.answer(
+            ids[front]!,
+            ReviewOutcome.correct,
+            source: ReviewSource.notification,
+          );
+        }
+      });
+      await pumpScreen(
+        tester,
+        const Scaffold(body: SafeArea(child: HomeScreen())),
+        overrides: screenOverrides(database, renderAt),
+      );
+      expect(find.text('TODAY'), findsOneWidget);
+      expect(find.text(l10n.homeReview), findsNothing);
+    });
   });
 
   testScreen('the coming month and year, at the end of the timeline', (
@@ -141,7 +229,11 @@ void main() {
       overrides: screenOverrides(database, renderAt),
     );
     expect(find.text('cards seen'), findsNothing);
-    final pull = await tester.startGesture(const Offset(200, 300));
+    // From the title, which takes no touch: the drag wins at once, before
+    // the move, instead of competing with the tap of a row.
+    final pull = await tester.startGesture(
+      tester.getCenter(find.text(l10n.homeTitle)),
+    );
     await pull.moveBy(const Offset(0, 200));
     await tester.pump();
     expect(find.text('cards seen'), findsOneWidget);

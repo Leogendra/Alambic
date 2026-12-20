@@ -27,6 +27,8 @@ The tokens must keep WCAG contrast ratios: 7:1 for primary text on every backgro
 
 The dark theme has a black variant, `AlambicColors.black`, for OLED screens, which leave black pixels off. Only `background` differs: the page is pure black, while the surfaces, hollows and borders keep their dark values. The steps of depth therefore hold, and the variant passes the same contrast ratios.
 
+A deletion is shown in the theme's error colour, wherever it is offered: its menu entry or row, and the button that confirms it. A menu opens under the button that opens it, never over it.
+
 Input fields sit on `well` with a `border` outline, which turns `accentText` when they have the focus. The progress bar of a session lies on the page background, where `well` would vanish, so its track is `border`.
 
 A selected state never rests on its fill alone. The two shared selection components show it twice:
@@ -53,7 +55,13 @@ The Settings tab is a short list with no subtitle and no value, so that it reads
 - **Display**: the language and the theme, see below.
 - **Backup & restore**: the export and the import ([Feature 9](9-backup.md)).
 
-Below, an "About" panel holds a "What's new" row, present when the installed version has [notes](13-whats-new.md#reopening), and a link to the GitHub repository of the app, which opens in the browser, and the tab ends on the version of the installed app ("Alambic v1.0.0"). A debug build adds a "Development" panel, absent from a release build, whose "Replay the onboarding" row shows the welcome screens again ([Feature 10](10-onboarding.md#replay)).
+Below, a "Feedback" panel holds:
+
+- **Contact us**: a sheet that says users can report a bug, suggest a feature or ask a question, then offers two ways. "Send an email" opens the mail app on `contact@alambic.gatienh.fr`, subject "Alambic", the installed version at the foot of the body. On a phone without a mail app, the address is copied and a snackbar says so. "Open an issue on GitHub" opens the bug report and feature request forms of the repository (`.github/ISSUE_TEMPLATE/`).
+- **Rate on Google Play**: the Play Store page of the app.
+- **Support on Ko-fi**: the Ko-fi page of the developer. A tip there unlocks nothing in the app, which keeps it outside Google Play billing.
+
+Then an "About" panel holds a "What's new" row, present when the installed version has [notes](13-whats-new.md#reopening), the GitHub repository, the privacy policy and the open-source licenses (Flutter's license page). The links open outside the app, in the browser or the Play Store, and every address lives in `AppLinks`. The tab ends on the version of the installed app ("Alambic v1.0.0"). A debug build adds a "Development" panel, absent from a release build, whose "Replay the onboarding" row shows the welcome screens again ([Feature 10](10-onboarding.md#replay)).
 
 A category screen is a page with an app bar, where the explanations and the current values that would crowd the tab belong.
 
@@ -95,7 +103,8 @@ When the database is created, the Standard and Intensive review schedules are in
 - [x] The app and its notifications speak English or French, from the phone language or the choice in Settings.
 - [x] English is the base language: its texts are the template, and French translates every one of them.
 - [x] The main navigation shows three tabs and a "+" button that opens "Add a card" and "Add several cards".
-- [x] The Settings tab lists four categories (Notifications, Review schedules, Display, Backup & restore), each opening its own screen, then the link to the GitHub repository and the version of the app; a debug build also lists the development tools.
+- [x] The Settings tab lists four categories (Notifications, Review schedules, Display, Backup & restore), each opening its own screen, then the Feedback and About links and the version of the app; a debug build also lists the development tools.
+- [x] "Contact us" offers a mail that carries the installed version, or a GitHub issue; without a mail app, the address is copied.
 - [x] A fresh database contains the Standard and Intensive review schedules, Standard being the global review schedule.
 - [x] Deleting a group deletes its cards and its distillation; deleting a card deletes its history.
 
@@ -108,7 +117,7 @@ When the database is created, the Standard and Intensive review schedules are in
 - The contrast rules are computed with the WCAG formula on the tokens of both themes and of the black variant, so that a change of value that breaks one fails without looking at a screen.
 - The system bars are simulated as a 32 px status bar and a 48 px navigation bar (the three-button one, the tallest) around every tab, page, sheet and onboarding screen. No text or tappable element may overlap them, and no list may extend under the navigation bar; the elements of a list are checked at its top and at the end of its scroll. A screen or sheet added or redone joins this check. Dialogs do not: Flutter centres them clear of the bars.
 - A screen test pumps its screen at the size of the mockup screens (390 × 844) and checks its key texts. At each state worth seeing, `expectNoOverflow` lays the screen out again on a small phone (360 × 640) and with text twice as large, and fails on an overflow; `captureShot` writes an image of it to `build/shots/` when the run asks for it (`stack.md` §Commands). No test compares pixels: the images are for looking at the screens and comparing them with the mockup. A screen added or redone gets a screen test that calls both.
-- The shell is covered by screen tests in light and dark theme. The Settings tab is covered in English and in French, in light and dark theme, and each category is opened from it; the version and the browser are replaced by an in-memory fake, so that the tests need no platform plugin.
+- The shell is covered by screen tests in light and dark theme. The Settings tab is covered in English and in French, in light and dark theme, and each category, link and the contact sheet are opened from it; the version and the apps that open the links are replaced by an in-memory fake, so that the tests need no platform plugin. The contact mail is checked character by character, so that its spaces never turn into "+".
 - The schema is tested on a real, not mocked, in-memory SQLite database: initial content and cascading deletion rules.
 - A new database is compared with the saved schema of its version, so that a table changed without a new version and its migration fails the tests. Each migration is tested from every older saved schema.
 - Widget tests load the real fonts (DM Sans and the Material icons); otherwise text would render as blocks, the captures would not show the typography and the overflow checks would measure the wrong glyphs.
@@ -118,8 +127,9 @@ When the database is created, the Standard and Intensive review schedules are in
 - `lib/app/` — app shell and its tab bar (`shell/`), theme, and the language rule (`app_locale.dart`).
 - `lib/app/widgets/` — the shared components, among them the segmented control, the choice tile and the settings row.
 - `lib/app/layout/` — the margins that keep content clear of the system bars.
-- `lib/features/settings/` — the Settings tab, the page shared by the category screens, and the Display screen.
-- `lib/data/about/` — the version and the repository link behind an interface, with the plugins that implement it.
+- `lib/features/settings/` — the Settings tab, the page shared by the category screens, the Display screen and the contact sheet.
+- `lib/data/about/` — the version and the opening of outside links behind an interface, with the plugins that implement it, and the addresses of those links (`AppLinks`).
+- `.github/ISSUE_TEMPLATE/` — the bug report and feature request forms that "Contact us" opens on GitHub.
 - `lib/data/database/` — drift database: tables, converters and initial content. `alambic_database.g.dart` is generated by `build_runner`.
 - `drift_schemas/` — the saved schema of every version; `test/drift/` holds the schema and migration tests, with helpers generated from these files.
 - `lib/l10n/` — interface texts: `app_en.arb` is the template that declares the placeholders, `app_fr.arb` its French translation.

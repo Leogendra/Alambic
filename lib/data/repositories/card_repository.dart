@@ -160,19 +160,6 @@ class CardRepository {
     ..where((card) => card.groupId.equals(groupId))
     ..orderBy([(card) => OrderingTerm.asc(card.id)]);
 
-  /// Cards whose front or back contains [text], ignoring case.
-  Stream<List<Flashcard>> watchSearch(String text) {
-    final pattern = '%${text.trim()}%';
-    return (_database.select(_database.flashcards)
-          ..where(
-            (card) =>
-                card.frontText.like(pattern) | card.backText.like(pattern),
-          )
-          ..orderBy([(card) => OrderingTerm.asc(card.id)])
-          ..limit(100))
-        .watch();
-  }
-
   /// Every card, in creation order.
   Stream<List<Flashcard>> watchAll() => _selectAll().watch();
 

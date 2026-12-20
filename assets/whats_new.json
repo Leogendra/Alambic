@@ -1,4 +1,16 @@
 {
+    "1.4.0": {
+        "en": [
+            "\"Review\" on the home screen: review all of today's cards in one go.",
+            "Card search is more forgiving with accents.",
+            "A bug or an idea? See \"Contact us\" in settings."
+        ],
+        "fr": [
+            "\"Réviser\" sur l'accueil : révisez d'un coup toutes les cartes du jour.",
+            "La recherche de cartes est plus permissive avec les accents.",
+            "Un bug ou une idée ? Utilisez \"Nous contacter\" dans les réglages."
+        ]
+    },
     "1.3.0": {
         "en": [
             "More ready-to-use groups: world flags, US states, chemical symbols, and many more!",

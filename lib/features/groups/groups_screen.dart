@@ -145,9 +145,11 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   }
 
   Widget _searchResults(AppLocalizations strings) {
-    final results = ref.watch(cardSearchProvider(_query)).value ?? const [];
+    final results = ref.watch(cardSearchProvider(_query));
     final formatter = watchCardStatusFormatter(context, ref);
-    if (results.isEmpty || formatter == null) {
+    if (results == null || formatter == null) {
+      return const SizedBox.shrink();
+    } else if (results.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(24),
         child: Text(

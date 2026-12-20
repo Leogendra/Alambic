@@ -10,7 +10,7 @@ On the first launch, explain the app in a sentence, get the permissions without 
 
 `AlambicApp` shows the welcome screens until they have been gone through once, then the tabs. Whether they were is an [interface preference](#interface-preferences), read before the first frame so that the app never flashes the wrong screen.
 
-The three screens follow each other with a button at the bottom, under a row of dots that shows where the user is. At the top, "Back" returns to the previous screen (the system back does too), and "Skip" ends the onboarding from any screen, as on the last one. Each screen puts its illustration first, then its title and its text, centred in the height:
+The three screens follow each other with a button at the bottom, under a row of dots that shows where the user is. At the top, "Back" returns to the previous screen (the system back does too), and "Skip" ends the onboarding from any screen, as on the last one. A swipe to the left also goes to the next screen, and a swipe to the right to the previous one. The screens slide in a `PageView` and the button, "Back" and the system back slide them too, at once when the system asks for no animation. The dots and the button stay fixed under the screens: they change when the screen passes half-way. A swipe past the first or the last screen only bounces: it never ends the onboarding, so that the permissions are not skipped by mistake. While "Allow notifications" asks for them, the screens do not slide. Each screen puts its illustration first, then its title and its text, centred in the height:
 
 1. **The principle**: "Learn little by little, keep it for good.", and "Alambic brings back each card at the right moment.", under "One card, multiple reviews": a line of dots for the start of a card ("Start") and its reviews after 1 day, 2 days, 1 week and 1 month, not to scale, and "Each correct answer spaces out the next review."
 2. **The distillation**: "Distill what you learn, one drop at a time.", under "197 cards, one a day": the cards of the [ready-to-use group](#ready-to-use-group) as a pile, then a dot for each day of a week from Monday, and "Learn the cards at your own pace rather than all at once." The number is the ready-to-use group's, so the illustration waits for its cards to be read. The screen explains what [distilling](../lexicon.md#distillation) does before the user meets the word on the group page.
@@ -43,11 +43,12 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 - [x] The onboarding creates no group. Going through it opens the Groups tab with "New" pointed out, once; touching "New" opens its choice, touching elsewhere only lifts the dimming. "Skip", from any screen, opens Home without it.
 - [x] "New" pointed out arrives after a pause, its frame closing onto it, then rings until the screen is touched. With animations disabled by the system, it only fades in.
 - [x] "Back" returns to the previous screen, from the second one on.
+- [x] A swipe goes to the next or the previous screen; past the first or the last one, it does nothing.
 - [x] The notification permission is not asked at launch anymore.
 
 ## Test strategy
 
-- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, no group created and "New" pointed out at the end, touched or dismissed, skip from the first and the last screen opening Home, back, and the preference saved at the end.
+- The whole path is driven on the real app widget, over an in-memory database and in-memory replacements of the notification permissions and of the preferences: first launch versus later launch, both permission requests, the test notification allowed and refused, no group created and "New" pointed out at the end, touched or dismissed, skip from the first and the last screen opening Home, back, swipes both ways and past either end, and the preference saved at the end.
 - The pointer is also tested alone, over a plain screen: the message hidden during the pause then shown, the ring still going after its arrival and stopped once touched, the result of a touch on and off the target, and nothing moving when the system asks for no animation. The path through the app waits a fixed time for the pointer to arrive, since its ring never lets the screen settle.
 - The time given on the third screen is tested on `NotificationSettingsService`: it becomes the fixed time of the app, and the due dates set at the old time move to it.
 - Each screen, and "New" pointed out, is covered by a screen test with a capture in English, the first one in dark theme too and the third screen in French too.
@@ -55,7 +56,7 @@ A debug build shows a "Development" panel at the end of Settings, whose "Replay 
 
 ## File mapping
 
-- `lib/features/onboarding/` — the three screens and their shared layout.
+- `lib/features/onboarding/` — the three screens, their shared layout, and the screen that slides them under the dots and the button.
 - `lib/application/onboarding/` — whether the Groups tab points out "New" once the tabs show.
 - `lib/app/widgets/spotlight_route.dart` — the dimming around "New", its arrival and its ring.
 - `lib/data/preferences/` — interface preferences and their shared_preferences store.

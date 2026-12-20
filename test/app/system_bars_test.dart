@@ -28,6 +28,7 @@ import 'package:alambic/features/review_schedules/review_schedule_picker.dart';
 import 'package:alambic/features/review_schedules/review_schedules_screen.dart';
 import 'package:alambic/features/session/session_screen.dart';
 import 'package:alambic/features/settings/backup_screen.dart';
+import 'package:alambic/features/settings/contact_sheet.dart';
 import 'package:alambic/features/settings/display_settings_screen.dart';
 import 'package:alambic/features/settings/notification_mode_screen.dart';
 import 'package:alambic/features/settings/notification_settings_screen.dart';
@@ -450,6 +451,11 @@ void main() {
           );
         }
       });
+      await expectClearOfSystemBars(tester);
+    });
+
+    testScreen('contact sheet', (tester) async {
+      await openSheet(tester, showContactSheet);
       await expectClearOfSystemBars(tester);
     });
   });

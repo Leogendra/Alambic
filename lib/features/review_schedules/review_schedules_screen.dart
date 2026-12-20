@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/formatting/review_schedule_labels.dart';
 import '../../app/theme/alambic_colors.dart';
+import '../../app/theme/alambic_theme.dart';
 import '../../app/widgets/badge_label.dart';
 import '../../app/widgets/compact_button.dart';
 import '../../app/widgets/panel_row.dart';
@@ -192,6 +193,7 @@ class _ReviewScheduleTile extends ConsumerWidget {
         ),
         itemBuilder: (context) => [
           PopupMenuItem(
+            padding: AlambicTheme.menuItemPadding,
             onTap: () => _duplicate(context, ref),
             child: Row(
               spacing: 10,
@@ -203,12 +205,22 @@ class _ReviewScheduleTile extends ConsumerWidget {
           ),
           if (!isGlobal)
             PopupMenuItem(
+              padding: AlambicTheme.menuItemPadding,
               onTap: () => _confirmDelete(context, ref, reviewSchedule),
               child: Row(
                 spacing: 10,
                 children: [
-                  const Icon(Icons.delete_outline, size: 20),
-                  Text(strings.commonDelete),
+                  Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  Text(
+                    strings.commonDelete,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -262,6 +274,9 @@ Future<void> _confirmDelete(
           child: Text(strings.commonCancel),
         ),
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(strings.commonDelete),
         ),

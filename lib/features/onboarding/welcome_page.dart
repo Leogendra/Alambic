@@ -7,21 +7,14 @@ import 'onboarding_page.dart';
 /// First screen: the principle of the app, a card coming back at longer and
 /// longer intervals.
 class WelcomePage extends StatelessWidget {
-  const WelcomePage({required this.onNext, super.key});
-
-  final VoidCallback onNext;
+  const WelcomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return OnboardingPage(
-      step: 0,
       title: strings.onboardingWelcomeTitle,
       body: strings.onboardingWelcomeBody,
-      action: FilledButton(
-        onPressed: onNext,
-        child: Text(strings.onboardingNext),
-      ),
       illustration: const _RemindersIllustration(),
     );
   }

@@ -1,22 +1,31 @@
-name: Release
+name: Release APK
 
 on:
-  workflow_dispatch:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - main
+    # Only a version bump releases, and a bump always changes pubspec.yaml.
+    paths:
+      - "pubspec.yaml"
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  version:
+    # A pull request closed without merging triggers it too: only a merged one releases.
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      exists: ${{ steps.tag.outputs.exists }}
     steps:
-      - name: Require main
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Releases are built from main only, not ${GITHUB_REF_NAME}."
-          exit 1
-
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Read version
         id: version
@@ -29,18 +38,31 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
-      - name: Require a new tag
+      # A merge without a version bump publishes nothing, without failing.
+      - name: Look for the tag
+        id: tag
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
-            echo "::error::Tag $TAG already exists. Bump the version in pubspec.yaml."
-            exit 1
+            echo "::notice::Tag $TAG already exists, nothing to release. Bump the version in pubspec.yaml to publish one."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Extract release notes
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           awk -v header="## [$VERSION]" '
             index($0, header) == 1 { found = 1; next }
@@ -92,12 +114,13 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.version.outputs.tag }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           apk="alambic-$TAG.apk"
           mv build/app/outputs/flutter-apk/app-release.apk "$apk"
           gh release create "$TAG" "$apk" \
             --title "$TAG" \
             --notes-file release-notes.md \
-            --target "$GITHUB_SHA" \
+            --target "$TARGET" \
             --latest

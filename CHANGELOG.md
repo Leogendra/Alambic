@@ -2,7 +2,26 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.0] - To be released
+## [1.4.0] - To be released
+
+### Added
+
+- The welcome screens of the first launch now follow a swipe: to the left for the next screen, to the right for the previous one. "Next" and "Back" slide them too.
+- "Review", beside "Today" on Home, opens a session on every card due today, of every group, the oldest due first. It shows while a card is due, without a count. Before, a swiped notification left only "Review all" of a group, which also asks the cards that are not due.
+- A "Feedback" panel in Settings. "Contact us" lets you report a bug, suggest a feature or ask a question, by email or as a GitHub issue. The email carries the version of the app. "Rate on Google Play" and "Support on Ko-fi" open their pages.
+- The About panel of Settings now also links to the privacy policy and lists the open-source licenses of the app.
+
+### Changed
+
+- Deleting a card or a review schedule is now shown in red, in its menu and in its confirmation. The confirmation of a group deletion is red too.
+- The menu of a card and of a review schedule now opens under its button, instead of over it.
+
+### Fixed
+
+- The card search of the Groups tab now ignores accents, and the case of accented letters: "chisinau" finds "Chișinău", and "Égypte" finds "egypte". The typed answer also accepts more accented letters, such as "ł", "ș" and "ő".
+- The results of the card search no longer flicker while typing.
+
+## [1.3.0] - 2026-12-15
 
 ### Added
 

@@ -4,7 +4,7 @@ Status: implemented (2026-11-26)
 
 ## Goal
 
-Answer, on opening the app, the question "what is coming?": the cards of today, late ones first, then those of the next days, the new cards each group receives, and how many cards the coming month and year hold. Pulling the page down uncovers how many cards have been notified so far.
+Answer, on opening the app, the question "what is coming?": the cards of today, late ones first, then those of the next days, the new cards each group receives, and how many cards the coming month and year hold. Today offers to review its due cards in one session. Pulling the page down uncovers how many cards have been notified so far.
 
 ## Implementation overview
 
@@ -21,6 +21,10 @@ Each day lists its reviews card by card:
 - on its right, in a pill, the time left before its review: in hours today, rounded up ("3H" at 15:00 for 17:30), in days afterwards ("1D" tomorrow, up to "6D"). A late card, or one whose moment has passed, has none.
 
 Late cards come first, then the others by moment. A card already answered today has left today, since its due date moved: today only shows what is left to do. Pending cards are not in the timeline.
+
+### Review
+
+While at least one card is [due](../lexicon.md#due), a "Review" button sits at the right of "TODAY", the same small button as "Review all" on a group page. It opens a [session](5-session.md) on every due card, of every group, earliest due first; the new cards of today are in it. It gives no count. A card answered earlier today and waiting for its moment, with its hours left, is not due and stays out. The button also shows during the global pause, since the cards stay reviewable from the app. When "TODAY" and the button do not fit side by side, with a large text, the button goes under it.
 
 ### New cards
 
@@ -41,7 +45,7 @@ After the detailed days, under a dashed rule titled "Further ahead", two figures
 
 The title "Coming up" sits alone at the top. The global pause is started from Settings ([Feature 8](8-distillation.md#pause)), not from Home. During the pause, Home starts with "Paused since …", a line saying that neither notification nor new card arrives and that the due dates move forward one day for each day of pause, and a "Resume" button. The cards stay reviewable from the app.
 
-There is no count of due cards and no "Review all" on Home: reviewing happens from the notifications, a group page or a card sheet.
+There is no count of due cards on Home: "[Review](#review)" gives none.
 
 ### Cards seen
 
@@ -60,12 +64,13 @@ A card counts once notified: answered at least once, or introduced with its firs
 - [x] The coming month and year give the total of reviews and expected new cards.
 - [x] Pulling the page down uncovers the number of cards notified so far, and it goes back on release.
 - [x] Home has no pause button; during the global pause, started from Settings, it offers to resume it.
+- [x] While a card is due, "Review" beside "TODAY" opens a session on every due card, earliest due first, without a count; it is absent when no card is due, and shown during the global pause.
 
 ## Test strategy
 
 - `TimelinePlanner` is tested as pure logic with a fixed moment: late cards first, empty days left out but today kept, pending cards left out, new cards counted per group, today's batch owed until the daily pass ran, batch days taken by the reviews of the group, paused distillation and global pause, the time left before each review, the totals of the coming month and year at their bounds, and the cards notified (answered, or introduced with their first moment passed).
 - The arrivals of a distillation are tested on `DistillationRhythm` ([Feature 8](8-distillation.md#test-strategy)).
-- The screen is covered by screen tests with a capture in light, dark and AMOLED black theme, in French and during the global pause, on the sample data partly answered, with a distilling group, by one of a distillation in progress, by one scrolled to the coming month and year, with a group distilling over several months, and by one pulled down on the cards seen.
+- The screen is covered by screen tests with a capture in light, dark and AMOLED black theme, in French and during the global pause, on the sample data partly answered, with a distilling group, by one of a distillation in progress, by one scrolled to the coming month and year, with a group distilling over several months, and by one pulled down on the cards seen. "Review" is tested on screen: the session it opens, on a late card then the cards due today in creation order, without a card answered today; its absence once every due card is answered; its presence during the global pause.
 
 ## File mapping
 
@@ -74,6 +79,8 @@ A card counts once notified: answered at least once, or introduced with its firs
 - `lib/app/widgets/` — `PullToReveal`, the page that uncovers a widget when pulled down, and `DashedDivider`.
 
 ## Technical details
+
+"Review" reads `dueItemsProvider`, every [due](../lexicon.md#due) card earliest due first, which follows the current moment like the timeline: the button and the session it opens agree on what is due.
 
 `todayStartProvider` derives the start of the scheduling day (4am) from the current moment but only changes once a day, so the streams built on it (the notifications of the day for the safeguards) are not rebuilt every minute.
 

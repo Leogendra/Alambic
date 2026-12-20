@@ -9,6 +9,19 @@ void main() {
     expect(FoldedText.fold('São Tomé'), 'sao tome');
   });
 
+  test('folds the accents of Latin Extended-A and the Romanian letters', () {
+    expect(FoldedText.fold('Chișinău'), 'chisinau');
+    expect(FoldedText.fold('Chişinău'), 'chisinau');
+    expect(FoldedText.fold('Łódź'), 'lodz');
+    expect(FoldedText.fold('Plzeň'), 'plzen');
+    expect(FoldedText.fold('Győr'), 'gyor');
+  });
+
+  test('drops combining accents', () {
+    expect(FoldedText.fold('Bogotá'), 'bogota');
+    expect(FoldedText.fold('Égypte'), 'egypte');
+  });
+
   test('sorts alphabetically whatever the case and the accents', () {
     final countries = [
       'Espagne',

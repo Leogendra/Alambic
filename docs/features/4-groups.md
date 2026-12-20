@@ -18,7 +18,7 @@ The tab shows a search field, then the groups in alphabetical order, one row eac
 - "Ready-to-use group", with "Browse by theme", opens the "Ready-to-use groups" page: the [ready-to-use themes](../lexicon.md#ready-to-use-theme) in the language of the cards of the user's choice. Touching one opens the choice of its variant, then creates the [ready-to-use group](../lexicon.md#ready-to-use-group) and opens its page in place of "Ready-to-use groups", or opens the group already bearing its name ([Feature 11](11-ready-groups.md#choosing-a-ready-to-use-group)).
 - "Import a group", with "From a .zip file", picks a [group file](../lexicon.md#group-file), creates the group it holds and opens its page ([Feature 12](12-group-files.md#import)).
 
-"New" gives way to the search results like the list.
+"New" gives way to the search results like the list. The search finds the cards whose front or back holds the typed text, whatever the case and the accents: "chisinau" finds "Chișinău", "Égypte" finds "egypte", "coeur" finds "cœur". It shows the first 100 cards found, in creation order.
 
 As soon as some text is typed, the group list gives way to the cards whose front or back contains that text, case-insensitively, across all groups (at most 100 results). An "x" at the right end of the field, shown once it holds some text, clears it and brings the group list back.
 
@@ -82,7 +82,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 ## Acceptance criteria
 
 - [x] The tab lists the groups, one row each, with number of cards, "distillation" when it is activated, and number of due cards; no review schedule.
-- [x] Search finds cards by their front or back, case-insensitively.
+- [x] Search finds cards by their front or back, whatever the case and the accents, in both directions.
 - [x] The search field shows an "x" at its right end once it holds text; touching it empties the field and brings the group list back.
 - [x] A group page shows its cards in three sections with their counts, "In progress", "Waiting" and "Learned", each card with where it stands; its header recalls neither the number of cards nor the review schedule.
 - [x] "In progress" is sorted soonest due first; "Waiting" follows the queue, and, while the group distills, its head reads "next"; no waiting card reads "waiting".
@@ -110,6 +110,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - The order of "Review all" is tested as pure logic (due, introduced, pending, acquired), then on the group page, down to the session it opens.
 - Raising a missed pending card is tested on an in-memory database with the queue as the distillation reads it: one card, several, a correct answer, a forced bonus, a card added afterwards, the next introduction; and through a session left after one answer.
 - The group service is tested for creation, renaming, rejection of an empty name, the asked sides, the hiding of the backs, the end of sequence (the cards past their last step, switched in both directions) and deletion with its cards.
+- The search is tested as pure logic: case and accents in both directions, ligatures, a card with one face only, the creation order and the limit of 100. A screen test checks that typing one more letter keeps the results on screen, without a frame of "No card found".
 - The tab (list with a distilled group, with a paused distillation, and search), the group page and its settings are covered by screen tests with a capture on a sample data set, with a fixed clock; the group page (all three sections) and its settings in light and dark theme. The section titles and the "next" mark are checked on the page, and the acquired section is unfolded and folded again by touch. The queue is driven by touch, read back from the database each time: a long press dragged to the head, the head and end buttons of the reordering mode (captured in light and dark theme), a shuffle cancelled then confirmed with a seeded random generator, the "next" mark after each move, and the place of the title buttons on a group without card in progress. The settings screen is driven to change the asked sides and the typed answer, read back from the database. The leading face of the page is checked for each asked side. "New" is driven on the tab, read back from the database: the choices offered (captured) and an empty group named; its ready-to-use groups are tested with [Feature 11](11-ready-groups.md#test-strategy), and its import and the export rows of the settings with [Feature 12](12-group-files.md#test-strategy).
 
 ## File mapping
@@ -120,11 +121,14 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - `lib/data/repositories/group_repository.dart` — group storage.
 - `lib/features/groups/` — tab with its "New" dialog, group page, back button and group settings.
 - `lib/features/groups/queue_section.dart` — the reorderable "Waiting" section and its reordering mode.
+- `lib/domain/cards/card_search_index.dart` — the card search, whatever the case and the accents.
 - `lib/features/cards/card_list_tile.dart` — card row shared by the group page and the search; its texts come from `card_status_formatter.dart`.
 
 ## Technical details
 
-Search relies on SQLite `LIKE`, case-insensitive for ASCII letters only: "é" does not find "É".
+Search folds the texts in Dart (`FoldedText.fold`, shared with the typed answer and the order of the ready-to-use groups) rather than with SQLite `LIKE`, which ignores the case of ASCII letters only. The folding covers Latin-1, Latin Extended-A, the Romanian "ș" and "ț", and drops combining accents.
+
+The search reads the cards already held by `allCardsProvider` and makes no query of its own. `CardSearchIndex` folds every card once, when the cards change (`cardSearchIndexProvider`); a typed letter then only compares folded texts, under a millisecond for 20,000 cards where folding them all takes some 60 ms. `cardSearchProvider` is synchronous: a query per typed text, as a `StreamProvider.family`, would start each new text in a loading state and show "No card found" for a frame between two letters. Both providers are `autoDispose`: a family that is not keeps one instance per text typed since the app started.
 
 The group page is a single `CustomScrollView`: the waiting section is a `SliverReorderableList` inside it, so a dragged card scrolls the whole page. A list nested in a non-scrolling `ListView` would not scroll at all while dragging. Until the database answers, the section keeps the order of the last move by card id, and drops it as soon as the order it receives changes.
 

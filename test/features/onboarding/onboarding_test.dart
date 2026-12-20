@@ -206,6 +206,45 @@ void main() {
     expect(find.byTooltip('Back'), findsNothing);
   });
 
+  Future<void> swipe(WidgetTester tester, double dx) async {
+    await tester.drag(find.byType(PageView), Offset(dx, 0));
+    await tester.pumpAndSettle();
+  }
+
+  testScreen('a swipe moves to the next screen or back to the previous one', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await swipe(tester, -300);
+    await waitForReadyGroupCards(tester);
+    expect(find.text(l10n.onboardingDistillTitle), findsOneWidget);
+    await swipe(tester, -300);
+    expect(find.text(l10n.onboardingPermissionsTitle), findsOneWidget);
+    expect(find.text(l10n.onboardingAllowNotifications), findsOneWidget);
+
+    await swipe(tester, 300);
+    expect(find.text(l10n.onboardingDistillTitle), findsOneWidget);
+    expect(find.text(l10n.onboardingNext), findsOneWidget);
+    await swipe(tester, 300);
+    expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
+  testScreen('a swipe past the first or the last screen does nothing', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await swipe(tester, 300);
+    expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
+
+    await reachPermissions(tester);
+    await swipe(tester, -300);
+    expect(find.text(l10n.onboardingPermissionsTitle), findsOneWidget);
+    expect(store.saved.onboardingDone, isFalse);
+    expect(presenter.notificationPermissionRequests, 0);
+    expect(find.byType(MainShell), findsNothing);
+  });
+
   testScreen('"Test notification" shows a card notification at once, after '
       'asking for notifications', (tester) async {
     await pumpApp(tester);

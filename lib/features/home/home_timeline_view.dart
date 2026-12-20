@@ -11,6 +11,7 @@ import '../../application/home/home_timeline.dart';
 import '../../application/home/timeline_arrival.dart';
 import '../../application/home/timeline_card.dart';
 import '../../application/home/timeline_day.dart';
+import '../../application/reviews/review_providers.dart';
 import '../../domain/groups/card_group.dart';
 import '../../domain/scheduling/clock_time.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -19,10 +20,13 @@ import '../cards/card_navigation.dart';
 import '../cards/card_status_formatter.dart';
 import '../cards/card_status_formatter_provider.dart';
 import '../groups/group_detail_screen.dart';
+import '../groups/section_title.dart';
+import '../session/session_launcher.dart';
 
 /// Home's timeline, as an agenda: each day has its date on the left and its
 /// reminders card by card with their group and the time left, then its new cards, grouped in a
-/// single line. The coming month and year close it, as two totals.
+/// single line. While cards are due, today offers to review them. The coming
+/// month and year close it, as two totals.
 class HomeTimelineView extends ConsumerWidget {
   const HomeTimelineView({required this.timeline, super.key});
 
@@ -39,23 +43,40 @@ class HomeTimelineView extends ConsumerWidget {
           in ref.watch(groupsProvider).value ?? const <CardGroup>[])
         group.id: group.name,
     };
+    final hasDue = ref.watch(dueItemsProvider).isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final day in timeline.days)
-          _DaySection(day: day, formatter: formatter, groupNames: groupNames),
+          _DaySection(
+            day: day,
+            formatter: formatter,
+            groupNames: groupNames,
+            onReview: day.isToday && hasDue
+                ? () => _reviewDue(context, ref)
+                : null,
+          ),
         _FurtherAhead(month: timeline.comingMonth, year: timeline.comingYear),
       ],
     );
   }
+
+  /// A session on every due card, earliest due first.
+  Future<void> _reviewDue(BuildContext context, WidgetRef ref) => openSession(
+    context,
+    ref,
+    [for (final item in ref.read(dueItemsProvider)) item.card.id],
+  );
 }
 
-/// One day: its date, then what it holds.
+/// One day: its date, then what it holds. [onReview], on today only, puts
+/// "Review" beside its name.
 class _DaySection extends StatelessWidget {
   const _DaySection({
     required this.day,
     required this.formatter,
     required this.groupNames,
+    required this.onReview,
   });
 
   static const double _gutterWidth = 52;
@@ -64,6 +85,7 @@ class _DaySection extends StatelessWidget {
   final TimelineDay day;
   final CardStatusFormatter formatter;
   final Map<int, String> groupNames;
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -115,14 +137,30 @@ class _DaySection extends StatelessWidget {
         if (label != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: colors.accentText,
-              ),
+            // The button goes under the name when they do not fit side by
+            // side.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: colors.accentText,
+                  ),
+                ),
+                if (onReview case final onReview?)
+                  SectionButton(
+                    icon: Icons.play_arrow,
+                    label: strings.homeReview,
+                    onPressed: onReview,
+                  ),
+              ],
             ),
           ),
         Column(

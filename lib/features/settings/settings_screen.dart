@@ -10,16 +10,19 @@ import '../../app/widgets/settings_group.dart';
 import '../../application/about/about_providers.dart';
 import '../../application/preferences/interface_settings_providers.dart';
 import '../../application/whats_new/whats_new_providers.dart';
+import '../../data/about/app_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../review_schedules/review_schedules_screen.dart';
 import '../whats_new/whats_new_sheet.dart';
 import 'backup_screen.dart';
+import 'contact_sheet.dart';
 import 'display_settings_screen.dart';
 import 'notification_settings_screen.dart';
 import 'open_settings_screen.dart';
 
 /// Settings tab: one row per category of settings, each opening its own
-/// screen, then the "About" links and, in debug builds, the development tools.
+/// screen, then the "Feedback" and "About" links and, in debug builds, the
+/// development tools.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -66,6 +69,29 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 24),
+        SectionLabel(strings.settingsFeedbackSection),
+        SettingsGroup(
+          children: [
+            PanelRow(
+              icon: Icons.mail_outline,
+              title: strings.settingsContact,
+              onTap: () => showContactSheet(context),
+            ),
+            _link(
+              ref,
+              Icons.star_outline,
+              strings.settingsRate,
+              AppLinks.playStore,
+            ),
+            _link(
+              ref,
+              Icons.local_cafe_outlined,
+              strings.settingsKofi,
+              AppLinks.kofi,
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
         SectionLabel(strings.settingsAboutSection),
         SettingsGroup(
           children: [
@@ -75,11 +101,26 @@ class SettingsScreen extends ConsumerWidget {
                 title: strings.settingsWhatsNew,
                 onTap: () => showWhatsNewSheet(context, installedNotes),
               ),
+            _link(
+              ref,
+              FontAwesomeIcons.github.data,
+              strings.settingsGithub,
+              AppLinks.repository,
+            ),
+            _link(
+              ref,
+              Icons.privacy_tip_outlined,
+              strings.settingsPrivacyPolicy,
+              AppLinks.privacyPolicy,
+            ),
             PanelRow(
-              icon: FontAwesomeIcons.github.data,
-              title: strings.settingsGithub,
-              trailing: const Icon(Icons.open_in_new),
-              onTap: () => ref.read(appAboutProvider).openRepository(),
+              icon: Icons.description_outlined,
+              title: strings.settingsLicenses,
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'Alambic',
+                applicationVersion: ref.read(appVersionProvider).value,
+              ),
             ),
           ],
         ),
@@ -124,6 +165,15 @@ class SettingsScreen extends ConsumerWidget {
     title: title,
     onTap: () => openSettingsScreen(context, screen),
   );
+
+  /// A row that opens [link] outside the app.
+  Widget _link(WidgetRef ref, IconData icon, String title, Uri link) =>
+      PanelRow(
+        icon: icon,
+        title: title,
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () => ref.read(appAboutProvider).open(link),
+      );
 }
 
 /// "Alambic v1.0.0", at the foot of the tab.

@@ -566,6 +566,7 @@
   "homeTitle": "Coming up",
   "homeToday": "Today",
   "homeTodayEmpty": "Nothing planned today.",
+  "homeReview": "Review",
   "homeLate": "late",
   "homeDelayHours": "{count}H",
   "@homeDelayHours": {
@@ -888,8 +889,25 @@
   "settingsLanguage": "Language",
   "settingsTheme": "Theme",
   "settingsPermissionsSection": "Permissions",
+  "settingsFeedbackSection": "Feedback",
+  "settingsContact": "Contact us",
+  "settingsRate": "Rate on Google Play",
+  "settingsKofi": "Support on Ko-fi",
+  "contactIntro": "Found a bug, have an idea for a feature, or a question? Write to us, your feedback will be appreciated!",
+  "contactEmail": "Send an email",
+  "contactGithub": "Open an issue on GitHub",
+  "contactNoEmailApp": "No email app found. Address copied: {address}",
+  "@contactNoEmailApp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAboutSection": "About",
   "settingsGithub": "GitHub repository",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsLicenses": "Open-source licenses",
   "settingsVersion": "Alambic v{version}",
   "@settingsVersion": {
     "placeholders": {

@@ -199,6 +199,9 @@ class GroupSettingsScreen extends ConsumerWidget {
                 child: Text(strings.commonCancel),
               ),
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
                 onPressed: () => Navigator.of(context).pop(true),
                 child: Text(strings.commonDelete),
               ),

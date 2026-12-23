@@ -10,7 +10,19 @@ Out of scope: the packages in an older layout of Anki; the Excel files and the o
 
 ## Implementation overview
 
-"Import groups", under "New" in the Groups tab, takes every format through one choice. The file is recognised by its content, not by its name, and the picker shows every file, since Android knows no type for the Anki ones. A text with at least half of its lines split into columns by a separator is taken for a CSV file: the preview shows what it gives before anything is created. The rest of the flow is the one of a [group file](12-group-files.md#import): a spinner while the file is read, a message that says why a file is refused, and nothing created before the user has chosen.
+"Import groups", under "New" in the Groups tab, first says what can be imported, then takes every format through one picker. The file is recognised by its content, not by its name, and the picker shows every file, since Android knows no type for the Anki ones. A text with at least half of its lines split into columns by a separator is taken for a CSV file: the preview shows what it gives before anything is created. The rest of the flow is the one of a [group file](12-group-files.md#import): a spinner while the file is read, a message that says why a file is refused, and nothing created before the user has chosen.
+
+### Saying what can be imported
+
+"Import from" has three lines, each with the formats or the apps it stands for:
+
+- "Alambic": a group exported or shared, in `.zip`;
+- "Anki, AnkiDroid": a deck or a collection, in `.apkg` or `.colpkg`;
+- ".csv or .txt file": Flashcards World, Noji, Vaia, Excel and Google Sheets.
+
+The three lines open the same picker, so a file picked from the wrong one is imported all the same. Quizlet is not listed: it gives a text to copy and no file, which the bulk add takes ([Feature 3](3-cards.md#bulk-add)).
+
+An app is named only when its own help says that it exports a format Alambic reads. RemNote is left out because its `.apkg` files may be in an older layout of Anki, and DuoCards because its users report damaged accents. The apps are named without their icons: a name may be quoted to say what the import works with, while an icon needs the agreement of its owner.
 
 ### Choosing the groups
 
@@ -65,6 +77,8 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 - [x] A cloze note gives a card per gap, and two cards that mirror each other give one.
 - [x] The images are imported, scaled down to 1600 px; one that cannot be read leaves its card with its text, or skips it when it has none.
 - [x] The number of cards skipped is shown for each deck, then after the import.
+- [x] "Import groups" lists the formats and the apps before the picker opens; leaving that list creates nothing.
+- [x] A `.txt` file with a front and a back on each line is imported like a `.csv` one.
 - [x] A CSV file split by a comma, a semicolon, a tab or a vertical bar opens a preview with its separator found, and its first cards.
 - [x] The separator, the columns of the front and of the back, the name of the group and whether the first line holds titles can be changed before the import; the preview follows.
 - [x] The rows of a CSV file without a front or a back are skipped, and their number is shown.
@@ -100,6 +114,7 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 - `lib/data/group_import/anki/`: the Anki package, from the zip file to its groups.
 - `lib/data/group_import/csv/`: the CSV file, from its bytes to its group.
 - `lib/application/groups/group_import_service.dart`: pick of a file, free names and creation of the groups.
+- `lib/features/groups/import_from_dialog.dart`: the formats and the apps that can be imported.
 - `lib/features/groups/import_groups_screen.dart`: the choice of the groups.
 - `lib/features/groups/import_csv_screen.dart`: the preview of a CSV file and the choice of its columns.
 - `test/support/fixtures/anki/`: the package of the tests and the script that makes it.

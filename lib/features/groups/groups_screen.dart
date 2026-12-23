@@ -24,6 +24,7 @@ import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
 import 'import_csv_screen.dart';
+import 'import_from_dialog.dart';
 import 'import_groups_screen.dart';
 import 'new_group_dialog.dart';
 import 'ready_groups_screen.dart';
@@ -201,7 +202,9 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
           ),
         );
       case NewGroupChoice.import:
-        await _importGroups();
+        if (await showImportFromDialog(context) && mounted) {
+          await _importGroups();
+        }
     }
   }
 

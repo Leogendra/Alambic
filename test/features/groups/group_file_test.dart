@@ -102,21 +102,57 @@ void main() {
       ),
     );
 
-    Future<void> importFile(WidgetTester tester, Uint8List bytes) async {
-      files.picked = bytes;
+    Finder inDialog(String text) => find.descendant(
+      of: find.byType(SimpleDialog),
+      matching: find.text(text),
+    );
+
+    /// "New", then "Import groups".
+    Future<void> openSources(WidgetTester tester) async {
       await pump(
         tester,
         (_) => const Scaffold(body: SafeArea(child: GroupsScreen())),
       );
       await tester.tap(find.text(l10n.commonNew));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(SimpleDialog),
-          matching: find.text(l10n.newGroupImport),
-        ),
-      );
+      await tester.tap(inDialog(l10n.newGroupImport));
+      await tester.pumpAndSettle();
     }
+
+    /// Picks a file that holds [bytes], from the line [source].
+    Future<void> importFile(
+      WidgetTester tester,
+      Uint8List bytes, {
+      String? source,
+    }) async {
+      files.picked = bytes;
+      await openSources(tester);
+      await tester.tap(inDialog(source ?? l10n.appTitle));
+    }
+
+    testScreen('says what can be imported, and from which apps', (
+      tester,
+    ) async {
+      files.picked = fileOf('Europe');
+      await openSources(tester);
+
+      expect(inDialog(l10n.importFromTitle), findsOneWidget);
+      expect(find.byType(ChoiceTile), findsNWidgets(3));
+      expect(inDialog(l10n.importFromAlambicHint), findsOneWidget);
+      expect(inDialog(l10n.importFromAnkiHint), findsOneWidget);
+      expect(inDialog(l10n.importFromTextHint), findsOneWidget);
+      await captureShot(
+        tester,
+        find.byType(SimpleDialog),
+        'groups_import_from',
+      );
+      await expectNoOverflow(tester);
+
+      await tester.tapAt(Offset.zero);
+      await settle(tester);
+      expect(find.byType(SimpleDialog), findsNothing);
+      expect(files.pickedFolder, isNull);
+    });
 
     testScreen('creates the group with its cards in order and opens it', (
       tester,
@@ -160,7 +196,7 @@ void main() {
         File('test/support/fixtures/anki/decks.apkg').readAsBytesSync();
 
     Future<void> openChoice(WidgetTester tester) async {
-      await importFile(tester, ankiPackage());
+      await importFile(tester, ankiPackage(), source: l10n.importFromAnki);
       await settle(tester, until: () => shown(ImportGroupsScreen));
     }
 
@@ -272,7 +308,7 @@ void main() {
       String name = 'Animals.csv',
     }) async {
       files.pickedName = name;
-      await importFile(tester, utf8.encode(text));
+      await importFile(tester, utf8.encode(text), source: l10n.importFromText);
       await settle(tester, until: () => shown(ImportCsvScreen));
     }
 
@@ -322,6 +358,29 @@ void main() {
       expect(find.byType(GroupDetailScreen), findsOneWidget);
       final ids = await groupIds(tester);
       expect(await cardFronts(tester, ids['Pets']!), ['casa', 'perro', 'gato']);
+    });
+
+    testScreen('imports a .txt file with a front and a back on each line', (
+      tester,
+    ) async {
+      await openCsv(
+        tester,
+        'question 1;réponse1\nquestion 2;réponse 2',
+        name: 'Questions.txt',
+      );
+      expect(find.text('Questions'), findsOneWidget);
+      expect(find.text(l10n.csvSeparatorSemicolon), findsOneWidget);
+      await tester.tap(find.text(l10n.csvImportButton(2)));
+      await settle(tester, until: () => shown(GroupDetailScreen));
+
+      final ids = await groupIds(tester);
+      final cards = await tester.runAsync(
+        () => CardRepository(database).getCardsOfGroup(ids['Questions']!),
+      );
+      expect(
+        [for (final card in cards!) (card.frontText, card.backText)],
+        [('question 1', 'réponse1'), ('question 2', 'réponse 2')],
+      );
     });
 
     testScreen('lists the columns of a CSV file with their first text', (

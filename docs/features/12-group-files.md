@@ -32,7 +32,7 @@ A face whose image file is gone from the phone is exported with its text alone; 
 
 ### Import
 
-"New", in the Groups tab, offers "Import groups" after "Empty group" and "Ready-to-use group" ([Feature 4](4-groups.md#groups-tab)). It takes a group file, the packages of Anki and the CSV files through the same choice: the format is told by the content of the picked file, and [Feature 14](14-import-other-apps.md) describes the others. A group file is read and checked completely before anything is created: it must have a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read, then while the group is created. A refused file says why ("not an Alambic group, an Anki deck or a CSV file", "from a version that this app cannot read", "damaged or incomplete", "too large to import") and nothing is created.
+"New", in the Groups tab, offers "Import groups" after "Empty group" and "Ready-to-use group" ([Feature 4](4-groups.md#groups-tab)). It opens "Import from", whose first line, "Alambic", names the group files. Every line takes a group file, the packages of Anki and the CSV files alike: the format is told by the content of the picked file, and [Feature 14](14-import-other-apps.md) describes the others. A group file is read and checked completely before anything is created: it must have a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read, then while the group is created. A refused file says why ("not an Alambic group, an Anki deck or a CSV file", "from a version that this app cannot read", "damaged or incomplete", "too large to import") and nothing is created.
 
 The group is then created with the name of the file, and its page opens. When a group already bears that name, a dialog asks for another, already filled with the first free "name (1)", "name (2)", and asks again while the name is taken. Cancelling it creates nothing.
 
@@ -66,7 +66,7 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - The order of the cards is tested as pure logic.
 - Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file, a file over the size cap, a large image scaled down and stored as a JPEG, an image that cannot be read or has too many pixels, no temporary file left, and a failed insertion that leaves nothing.
 - The scaling down is tested on its own, on images made in the test: landscape and portrait, a small image kept byte for byte, transparency kept in PNG, an opaque PNG turned into a JPEG, an animated image, the EXIF orientation, bytes that are not an image and the pixel cap.
-- The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialog captured), the name already taken, a refused file, a file that is too large, and the export rows of the settings.
+- The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialogs captured), the name already taken, a refused file, a file that is too large, and the export rows of the settings.
 
 ## File mapping
 
@@ -77,7 +77,7 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - `lib/data/group_import/` — recognition of the format of a picked file, and reading of a group file; the other formats are mapped in [Feature 14](14-import-other-apps.md#file-mapping).
 - `lib/application/groups/group_file_service.dart` — export of a group.
 - `lib/application/groups/group_import_service.dart` — pick of a file and creation of its groups.
-- `lib/features/groups/` — the "Import groups" choice (`new_group_dialog.dart`, `groups_screen.dart`) and the export rows (`group_settings_screen.dart`).
+- `lib/features/groups/` — the "Import groups" choice (`new_group_dialog.dart`, `import_from_dialog.dart`, `groups_screen.dart`) and the export rows (`group_settings_screen.dart`).
 
 ## Technical details
 

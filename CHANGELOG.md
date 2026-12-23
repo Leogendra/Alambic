@@ -7,7 +7,7 @@ All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0]
 ### Added
 
 - Decks from Anki can now be imported, with their images: "New" in the Groups tab, then "Import groups", takes the `.apkg` and `.colpkg` files of Anki and AnkiDroid. A file exported with "Support older Anki versions" is refused: export it again without that option. When a file holds several decks, a screen lets you choose which ones to import, and under which names. Sounds, formatting and progress are not imported, and a card and its reverse make one card.
-- "Import groups" also takes a `.csv` or a `.txt` file split into columns, which Flashcards World, other flashcard apps and every spreadsheet can write. A preview shows the first cards, and lets you change the separator and the columns of the front and the back.
+- "Import groups" also takes a `.csv` or a `.txt` file split into columns, which Flashcards World, other flashcard apps and every spreadsheet can write. A preview shows the first cards, and lets you change the separator and the columns of the front and the back. The first line of a `.csv` file is taken for titles, unless you switch it off.
 - The bulk add recognises a text copied from Quizlet or from a spreadsheet, and splits it at its tabs.
 
 ### Changed

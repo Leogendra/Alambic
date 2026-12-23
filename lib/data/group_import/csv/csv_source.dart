@@ -14,13 +14,14 @@ import 'csv_table.dart';
 import 'csv_text.dart';
 
 /// The single group of a CSV file, held in memory. Nothing in the file says
-/// which columns are the faces of the cards: [groups] is a first guess, and
-/// [tableWith] lets the user correct it.
+/// which columns are the faces of the cards: [groups] follows [layout], a first
+/// guess that the user can correct, as they can the separator with [tableWith].
 class CsvSource implements ImportSource {
   const CsvSource._({
     required this.name,
     required this.separator,
     required this.table,
+    required this.layout,
     required this._text,
   });
 
@@ -68,9 +69,15 @@ class CsvSource implements ImportSource {
       name: name.isEmpty ? 'CSV' : name,
       separator: separator,
       table: CsvTable.parse(text, separator),
+      layout: CsvLayout(hasTitles: _hasTitles(fileName)),
       text: text,
     );
   }
+
+  /// A spreadsheet or an app that writes a `.csv` file usually names its
+  /// columns; a `.txt` file is rather a list of cards typed by hand.
+  static bool _hasTitles(String fileName) =>
+      p.extension(fileName).toLowerCase() == '.csv';
 
   final String _text;
 
@@ -83,13 +90,14 @@ class CsvSource implements ImportSource {
   /// The rows read with [separator].
   final CsvTable table;
 
+  /// The first two columns, under titles for a file named `.csv`.
+  final CsvLayout layout;
+
   CsvTable tableWith(CsvSeparator separator) =>
       separator == this.separator ? table : CsvTable.parse(_text, separator);
 
   @override
-  List<ImportedGroup> get groups => [
-    const CsvLayout().groupOf(table, name: name),
-  ];
+  List<ImportedGroup> get groups => [layout.groupOf(table, name: name)];
 
   @override
   Future<void> prepareImages(Set<String> names) async {}

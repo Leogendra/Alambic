@@ -33,7 +33,7 @@ class _ImportCsvScreenState extends State<ImportCsvScreen> {
   late String _name = widget.source.name;
   late CsvSeparator _separator = widget.source.separator;
   late CsvTable _table = widget.source.table;
-  CsvLayout _layout = const CsvLayout();
+  late CsvLayout _layout = widget.source.layout;
   late ImportedGroup _group = _read();
 
   ImportedGroup _read() => _layout.groupOf(_table, name: _name);

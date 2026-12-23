@@ -38,7 +38,7 @@ Nothing in a CSV file says how it is split, nor which columns hold the faces. "I
 
 - "Name" is the name of the file without its extension. When a group already bears it, the import asks for another as for a [group file](12-group-files.md#import).
 - "Separator" is a comma, a semicolon, a tab or a vertical bar. The one that gives the same number of columns to the most rows is chosen at first. The comma loses a tie, since it is the one that also punctuates texts.
-- "The first line holds titles" is off at first. Once on, that line is no longer a card and names the columns.
+- "The first line holds titles" is on at first for a file named `.csv`, and off for any other, such as a `.txt` one: spreadsheets usually name their columns, a list typed by hand does not. Once on, that line is no longer a card and names the columns. A `.csv` file without titles needs it switched off, or its first card is left out.
 - "Front" and "Back" are the first two columns at first. Each opens the list of the columns with their first text. Choosing the column of the other face swaps the two. The other columns are left out: in an export of Flashcards World, they are the wrong answers of a multiple choice.
 
 Each row makes a card. One whose front or back is empty is skipped and counted, on the screen then after the import; one without any content is not even counted. A cell keeps its line breaks. The texts are taken as they are, HTML included.
@@ -78,7 +78,8 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 - [x] The images are imported, scaled down to 1600 px; one that cannot be read leaves its card with its text, or skips it when it has none.
 - [x] The number of cards skipped is shown for each deck, then after the import.
 - [x] "Import groups" lists the formats and the apps before the picker opens; leaving that list creates nothing.
-- [x] A `.txt` file with a front and a back on each line is imported like a `.csv` one.
+- [x] A `.txt` file with a front and a back on each line is imported like a `.csv` one, its first line being a card.
+- [x] The first line of a `.csv` file is taken for titles until the user switches it off.
 - [x] A CSV file split by a comma, a semicolon, a tab or a vertical bar opens a preview with its separator found, and its first cards.
 - [x] The separator, the columns of the front and of the back, the name of the group and whether the first line holds titles can be changed before the import; the preview follows.
 - [x] The rows of a CSV file without a front or a back are skipped, and their number is shown.

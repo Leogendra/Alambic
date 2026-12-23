@@ -331,8 +331,14 @@ void main() {
       await openCsv(tester, spanish);
       expect(find.text('Animals'), findsOneWidget);
       expect(find.text(l10n.csvSeparatorComma), findsOneWidget);
-      expect(find.text(l10n.csvColumn(1)), findsOneWidget);
+      expect(find.text('word'), findsOneWidget);
       expect(find.text(l10n.csvSkippedRows(1)), findsOneWidget);
+      expect(find.text(l10n.csvImportButton(2)), findsOneWidget);
+
+      // Without titles, the first line is a card too.
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.csvColumn(1)), findsOneWidget);
       expect(find.text(l10n.csvImportButton(3)), findsOneWidget);
 
       await tester.tap(find.byType(Switch));
@@ -369,6 +375,7 @@ void main() {
         name: 'Questions.txt',
       );
       expect(find.text('Questions'), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
       expect(find.text(l10n.csvSeparatorSemicolon), findsOneWidget);
       await tester.tap(find.text(l10n.csvImportButton(2)));
       await settle(tester, until: () => shown(GroupDetailScreen));
@@ -387,8 +394,6 @@ void main() {
       tester,
     ) async {
       await openCsv(tester, spanish);
-      await tester.tap(find.byType(Switch));
-      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.cardFront));
       await tester.pumpAndSettle();
 
@@ -405,7 +410,7 @@ void main() {
     });
 
     testScreen('reads a CSV file again with another separator', (tester) async {
-      await openCsv(tester, 'a;b,c\nd;e,f');
+      await openCsv(tester, 'a;b,c\nd;e,f', name: 'Animals.txt');
       expect(find.text(l10n.csvSeparatorSemicolon), findsOneWidget);
       expect(find.text('b,c'), findsOneWidget);
 
@@ -427,7 +432,7 @@ void main() {
     testScreen('a CSV file whose name is taken asks for another one', (
       tester,
     ) async {
-      await openCsv(tester, 'Paris,France', name: 'Capitals.csv');
+      await openCsv(tester, 'city,country\nParis,France', name: 'Capitals.csv');
       await tester.tap(find.text(l10n.csvImportButton(1)));
       await settle(tester, until: () => shown(AlertDialog));
 

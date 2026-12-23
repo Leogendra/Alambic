@@ -236,7 +236,9 @@ void main() {
     test('makes a group named after it, in the order of its rows', () async {
       drive
         ..pickedName = 'French words.csv'
-        ..picked = utf8.encode('hello,bonjour\nno back,\n"yes, sir",oui');
+        ..picked = utf8.encode(
+          'english,french\nhello,bonjour\nno back,\n"yes, sir",oui',
+        );
 
       final source = (await target.imports.pick())!;
       expect(drive.pickedFolder!.existsSync(), isFalse);
@@ -251,6 +253,26 @@ void main() {
       ]);
       expect(cards.every((card) => card.isPending), isTrue);
     });
+
+    const names = {
+      'Words.csv': true,
+      'WORDS.CSV': true,
+      'Words.txt': false,
+      'Words': false,
+    };
+    for (final MapEntry(key: name, value: hasTitles) in names.entries) {
+      test('has ${hasTitles ? '' : 'no '}titles at first when it is named '
+          '"$name"', () async {
+        drive
+          ..pickedName = name
+          ..picked = utf8.encode('question 1;réponse 1\nquestion 2;réponse 2');
+
+        final source = (await target.imports.pick())! as CsvSource;
+
+        expect(source.layout.hasTitles, hasTitles);
+        expect(source.groups.single.cards, hasLength(hasTitles ? 1 : 2));
+      });
+    }
 
     test('is refused when its text has no columns', () async {
       drive.picked = utf8.encode('A note.\nAnother line.');

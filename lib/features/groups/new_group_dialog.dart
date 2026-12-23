@@ -4,11 +4,11 @@ import '../../app/widgets/choice_tile.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// What "New" creates: an empty group, named afterwards, a ready-to-use group,
-/// picked afterwards among the ready-to-use groups, or a group read from a
+/// picked afterwards among the ready-to-use groups, or the groups read from a
 /// file.
 enum NewGroupChoice { empty, readyGroup, import }
 
-/// Asks what "New" creates: an empty group, a ready-to-use group, or a group
+/// Asks what "New" creates: an empty group, a ready-to-use group, or groups
 /// imported from a file. Returns `null` when the dialog is dismissed.
 Future<NewGroupChoice?> showNewGroupDialog(BuildContext context) =>
     showDialog<NewGroupChoice>(

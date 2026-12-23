@@ -16,7 +16,7 @@ The tab shows a search field, then the groups in alphabetical order, one row eac
 
 - "Empty group" asks for a name, then creates the group.
 - "Ready-to-use group", with "Browse by theme", opens the "Ready-to-use groups" page: the [ready-to-use themes](../lexicon.md#ready-to-use-theme) in the language of the cards of the user's choice. Touching one opens the choice of its variant, then creates the [ready-to-use group](../lexicon.md#ready-to-use-group) and opens its page in place of "Ready-to-use groups", or opens the group already bearing its name ([Feature 11](11-ready-groups.md#choosing-a-ready-to-use-group)).
-- "Import a group", with "From a .zip file", picks a [group file](../lexicon.md#group-file), creates the group it holds and opens its page ([Feature 12](12-group-files.md#import)).
+- "Import groups", with "From Alambic (.zip) or Anki (.apkg, .colpkg)", picks a [group file](../lexicon.md#group-file) or an [Anki package](../lexicon.md#anki-package). A single group is created and its page opens ([Feature 12](12-group-files.md#import)); a file that holds several lets the user choose among them first ([Feature 14](14-import-other-apps.md#choosing-the-groups)).
 
 "New" gives way to the search results like the list. The search finds the cards whose front or back holds the typed text, whatever the case and the accents: "chisinau" finds "Chișinău", "Égypte" finds "egypte", "coeur" finds "cœur". It shows the first 100 cards found, in creation order.
 
@@ -97,7 +97,7 @@ The sections of a group page are split by `GroupSections` from the cards of the 
 - [x] The group page lists lead with the back when the group asks the back, with the front when it asks the front or at random; "Hide the back" then leaves the leading face alone.
 - [x] "Hide the back" on a group page hides the second line of every card of its lists, and "Show the back" brings it back; the card sheet, the search and the sessions are unchanged.
 - [x] A group is created, renamed, changes review schedule; a new group follows the global review schedule of the moment.
-- [x] "New" creates an empty group named by the user, offers the ready-to-use groups ([Feature 11](11-ready-groups.md)), or imports a group from a file ([Feature 12](12-group-files.md)).
+- [x] "New" creates an empty group named by the user, offers the ready-to-use groups ([Feature 11](11-ready-groups.md)), or imports groups from a file ([Feature 12](12-group-files.md), [Feature 14](14-import-other-apps.md)).
 - [x] Deleting a group deletes its cards and their history.
 - [x] A group whose distillation is paused is shown as such in the tab.
 - [x] A new group is learned after the last step, with a remanence of 6 months ready to choose, and without typed answer.

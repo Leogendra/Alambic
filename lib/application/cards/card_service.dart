@@ -38,14 +38,20 @@ class CardService {
     final frontImage = await _store(draft.frontImage);
     final backImage = await _store(draft.backImage);
     final cardId = await _cards.transaction(
-      () => _insert(draft, frontImage: frontImage, backImage: backImage),
+      () async => _insert(
+        draft,
+        frontImage: frontImage,
+        backImage: backImage,
+        queuePosition: await _queueEnd(draft.groupId),
+      ),
     );
     await _scheduleChangeListener.onSchedulesChanged();
     return cardId;
   }
 
-  /// Several cards at once, for the bulk add and the import of a group,
-  /// joining the queue in their order; returns how many were stored.
+  /// Several cards at once, of one group or more, for the bulk add and the
+  /// import of groups. Each joins the queue of its group in their order;
+  /// returns how many were stored.
   Future<int> createAll(List<CardDraft> drafts) async {
     drafts.forEach(_checkComplete);
     final images = [
@@ -53,9 +59,18 @@ class CardService {
         (await _store(draft.frontImage), await _store(draft.backImage)),
     ];
     await _cards.transaction(() async {
+      final queueEnds = <int, int>{};
       for (final (index, draft) in drafts.indexed) {
         final (frontImage, backImage) = images[index];
-        await _insert(draft, frontImage: frontImage, backImage: backImage);
+        final position =
+            queueEnds[draft.groupId] ?? await _queueEnd(draft.groupId);
+        await _insert(
+          draft,
+          frontImage: frontImage,
+          backImage: backImage,
+          queuePosition: position,
+        );
+        queueEnds[draft.groupId] = position + 1;
       }
     });
     await _scheduleChangeListener.onSchedulesChanged();
@@ -143,14 +158,15 @@ class CardService {
     CardDraft draft, {
     required String? frontImage,
     required String? backImage,
-  }) async => _cards.insertCard(
+    required int queuePosition,
+  }) => _cards.insertCard(
     groupId: draft.groupId,
     frontText: _textOf(draft.frontText),
     frontImagePath: frontImage,
     backText: _textOf(draft.backText),
     backImagePath: backImage,
     createdAt: _clock(),
-    queuePosition: await _queueEnd(draft.groupId),
+    queuePosition: queuePosition,
   );
 
   Future<int> _queueEnd(int groupId) async =>

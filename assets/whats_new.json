@@ -1,4 +1,12 @@
 {
+    "1.5.0": {
+        "en": [
+            "Coming from Anki? Import your decks: \"New\", then \"Import groups\"."
+        ],
+        "fr": [
+            "Vous venez d'Anki ? Importez vos paquets : \"Nouveau\", puis \"Importer des groupes\"."
+        ]
+    },
     "1.4.0": {
         "en": [
             "\"Review\" on the home screen: review all of today's cards in one go.",

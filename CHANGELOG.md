@@ -2,7 +2,17 @@
 
 All visible changes to Alambic are listed here. Format: [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Alambic follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.4.0] - To be released
+## [1.5.0] - To be released
+
+### Added
+
+- Decks from Anki can now be imported, with their images: "New" in the Groups tab, then "Import groups", takes the `.apkg` and `.colpkg` files of Anki and AnkiDroid. A file exported with "Support older Anki versions" is refused: export it again without that option. When a file holds several decks, a screen lets you choose which ones to import, and under which names. Sounds, formatting and progress are not imported, and a card and its reverse make one card.
+
+### Changed
+
+- "Import a group" is now "Import groups", and the file picker shows every file, not only the `.zip` ones.
+
+## [1.4.0] - 2026-12-23
 
 ### Added
 

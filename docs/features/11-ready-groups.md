@@ -89,7 +89,7 @@ A ready-to-use group follows the global review schedule of the moment, its back 
 
 ## Acceptance criteria
 
-- [x] "New" offers "Empty group", "Ready-to-use group" and "Import a group"; "Ready-to-use group" opens the "Ready-to-use groups" page, which lists the themes written in the language of the cards, under their category.
+- [x] "New" offers "Empty group", "Ready-to-use group" and "Import groups"; "Ready-to-use group" opens the "Ready-to-use groups" page, which lists the themes written in the language of the cards, under their category.
 - [x] The page opens on the language of the app; the pill of the title bar offers each language of the catalog, the app's first, with its number of groups, and the list follows the language picked.
 - [x] The sheet of a theme offers the world and each continent, and no choice of language: its cards are in the language of the page.
 - [x] The sheet opens on the world and shows the name of the group, its number of cards and its first three cards, updated at each choice.
@@ -123,7 +123,7 @@ A ready-to-use group follows the global review schedule of the moment, its back 
 - `lib/application/groups/ready_group_service.dart` — the group of an edition, read from its files, and its creation through the group file import.
 - `lib/domain/text/folded_text.dart` — the order whatever the case and the accents, shared with the typed answer.
 - `lib/app/formatting/ready_group_labels.dart` — a text of the catalog in the language of the app, or else in that of the cards.
-- `lib/features/groups/new_group_dialog.dart` — "Empty group", "Ready-to-use group" or "Import a group".
+- `lib/features/groups/new_group_dialog.dart` — "Empty group", "Ready-to-use group" or "Import groups".
 - `lib/features/groups/ready_groups_screen.dart` — "Ready-to-use groups": the language of the cards, then the choice of a theme.
 - `lib/features/groups/ready_group_sheet.dart` — the choice of a variant, and the preview of the group.
 

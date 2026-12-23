@@ -42,7 +42,19 @@ A group created from the cards of a [ready-to-use theme](#ready-to-use-theme) ra
 
 ### Group file
 
-A zip file that holds one [group](#group): its name and its cards in order, with their images, and nothing of their progression nor of its settings (`GroupFile`). It is how a group is given to someone else, saved or shared, and imported as a new group.
+A zip file that holds one [group](#group): its name and its cards in order, with their images, and nothing of their progression nor of its settings (`GroupFile`). It is how a group is given to someone else, saved or shared, and imported as a new group. The files of other apps are not group files.
+
+### Anki package
+
+A file that Anki or AnkiDroid exports: `.apkg` for some decks, `.colpkg` for the whole collection (`AnkiPackage`). Its layout is described in [Anki package](external/anki-package.md).
+
+### Deck
+
+A list of cards in Anki. Decks can be nested ("Lang::Spanish"). Each one that has cards of its own is imported as one [group](#group).
+
+### Note
+
+What an Anki user writes: a list of fields, such as a word and its translation (`AnkiNote`). Anki makes one card or more out of a note, through the templates of its note type (`AnkiNoteType`). Alambic has no such notion: only the cards are imported.
 
 ### Review schedule
 

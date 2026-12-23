@@ -3,11 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:alambic/application/groups/group_file_service.dart';
+import 'package:alambic/application/groups/group_import_service.dart';
 import 'package:alambic/application/groups/ready_group_service.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/group_file/group_file.dart';
 import 'package:alambic/data/group_file/group_file_archive.dart';
+import 'package:alambic/data/group_import/import_source_reader.dart';
 import 'package:alambic/data/images/image_downscaler.dart';
 import 'package:alambic/data/repositories/card_repository.dart';
 import 'package:alambic/data/repositories/distillation_repository.dart';
@@ -47,14 +48,15 @@ void main() {
     loadPart,
   ) => ReadyGroupService(
     groups: services.groups,
-    groupFiles: GroupFileService(
+    imports: GroupImportService(
       groups: services.groups,
-      groupRepository: GroupRepository(services.database),
       cardRepository: CardRepository(services.database),
       cards: services.cards,
       images: services.images,
-      archive: const GroupFileArchive(),
-      downscaler: const ImageDownscaler(),
+      reader: const ImportSourceReader(
+        archive: GroupFileArchive(),
+        downscaler: ImageDownscaler(),
+      ),
       files: FakeGroupFiles(),
     ),
     archive: const GroupFileArchive(),

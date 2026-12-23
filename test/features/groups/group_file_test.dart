@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/groups/group_settings_screen.dart';
 import 'package:alambic/features/groups/groups_screen.dart';
+import 'package:alambic/features/groups/import_groups_screen.dart';
 
 import '../../support/fake_group_files.dart';
 import '../../support/fixed_clock.dart';
@@ -150,11 +152,124 @@ void main() {
       expect(find.byType(GroupDetailScreen), findsNothing);
     });
 
+    /// The decks of the Anki fixture: "Anatomy" has no card to import.
+    Uint8List ankiPackage() =>
+        File('test/support/fixtures/anki/decks.apkg').readAsBytesSync();
+
+    Future<void> openChoice(WidgetTester tester) async {
+      await importFile(tester, ankiPackage());
+      await settle(tester, until: () => shown(ImportGroupsScreen));
+    }
+
+    bool? isTicked(WidgetTester tester, String title) => tester
+        .widget<Checkbox>(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(title),
+              matching: find.byType(MergeSemantics),
+            ),
+            matching: find.byType(Checkbox),
+          ),
+        )
+        .value;
+
+    testScreen('lists the groups of a file that has several, all ticked but '
+        'the one without any card', (tester) async {
+      await openChoice(tester);
+
+      expect(isTicked(tester, 'History'), isTrue);
+      expect(isTicked(tester, 'Lang / Spanish'), isTrue);
+      expect(isTicked(tester, 'Anatomy'), isFalse);
+      expect(isTicked(tester, l10n.groupImportSelectAll), isTrue);
+      expect(find.text('5 cards · 1 skipped'), findsOneWidget);
+      expect(find.text('no card · 1 skipped'), findsOneWidget);
+      expect(find.text(l10n.groupImportButton(3)), findsOneWidget);
+      await captureShot(tester, find.byType(Scaffold).last, 'groups_import');
+      await expectNoOverflow(tester);
+
+      await tester.tap(find.text('Anatomy'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.groupImportButton(3)), findsOneWidget);
+    });
+
+    testScreen('creates the groups left ticked, renamed, and says how many', (
+      tester,
+    ) async {
+      await openChoice(tester);
+      await tester.tap(find.text('Lang / Spanish / Verbs'));
+      await tester.pumpAndSettle();
+      expect(isTicked(tester, l10n.groupImportSelectAll), isNull);
+
+      // "History" is renamed after a group that exists.
+      await tester.tap(find.byTooltip(l10n.groupImportRename).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'Capitals',
+      );
+      await tester.tap(find.text(l10n.commonOk));
+      await settle(
+        tester,
+        until: () => find.text('Capitals (1)').evaluate().isNotEmpty,
+      );
+      await tester.tap(find.text(l10n.groupImportButton(2)));
+      // "drawn" is skipped when the file is read, "lost" when its image is.
+      final message = l10n.groupImportDoneSkipped(l10n.groupImportDone(2), 2);
+      await settle(
+        tester,
+        until: () => find.text(message).evaluate().isNotEmpty,
+      );
+
+      expect(find.text(message), findsOneWidget);
+      expect(find.byType(GroupDetailScreen), findsNothing);
+      final ids = await groupIds(tester);
+      expect(ids.keys, containsAll(['Capitals (1)', 'Lang / Spanish']));
+      expect(ids, hasLength(5));
+      expect(await cardFronts(tester, ids['Capitals (1)']!), hasLength(3));
+    });
+
+    testScreen('unticks then ticks every group at once', (tester) async {
+      await openChoice(tester);
+
+      await tester.tap(find.text(l10n.groupImportSelectAll));
+      await tester.pumpAndSettle();
+      expect(isTicked(tester, 'History'), isFalse);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, l10n.groupImportButton(0)),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(find.text(l10n.groupImportSelectAll));
+      await tester.pumpAndSettle();
+      expect(isTicked(tester, 'History'), isTrue);
+      expect(isTicked(tester, 'Anatomy'), isFalse);
+    });
+
+    testScreen('creates nothing when the choice is left', (tester) async {
+      await openChoice(tester);
+      await tester.pageBack();
+      await settle(tester, until: () => !files.pickedFolder!.existsSync());
+
+      expect(find.byType(ImportGroupsScreen), findsNothing);
+      expect(await groupIds(tester), hasLength(3));
+      expect(files.pickedFolder!.existsSync(), isFalse);
+    });
+
     testScreen('refuses a file that is not a group, with a message', (
       tester,
     ) async {
       await importFile(tester, Uint8List.fromList([1, 2, 3]));
-      await settle(tester);
+      await settle(
+        tester,
+        until: () => find.text(l10n.groupFileNotAGroup).evaluate().isNotEmpty,
+      );
 
       expect(find.text(l10n.groupFileNotAGroup), findsOneWidget);
       expect(find.byType(GroupDetailScreen), findsNothing);

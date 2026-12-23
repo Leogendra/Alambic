@@ -96,6 +96,23 @@ void main() {
     expect(positions, [0, 1, 2]);
   });
 
+  test('cards of several groups added at once each join their queue', () async {
+    await service.create(draft());
+    await service.createAll([
+      draft(front: 'Laos'),
+      draft(front: 'eat', inGroup: otherGroupId),
+      draft(front: 'Peru'),
+      draft(front: 'drink', inGroup: otherGroupId),
+    ]);
+
+    Future<List<(String?, int?)>> queue(int groupId) async => [
+      for (final card in await cards.getCardsOfGroup(groupId))
+        (card.frontText, card.queuePosition),
+    ];
+    expect(await queue(groupId), [('Mongolia', 0), ('Laos', 1), ('Peru', 2)]);
+    expect(await queue(otherGroupId), [('eat', 0), ('drink', 1)]);
+  });
+
   group('moving a card to another group', () {
     test('puts a pending card at the end of the new queue', () async {
       await service.create(draft(inGroup: otherGroupId));

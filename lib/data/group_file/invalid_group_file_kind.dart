@@ -1,14 +1,18 @@
-/// Why a file cannot be imported as a group.
+/// Why a file cannot be imported.
 enum InvalidGroupFileKind {
-  /// Not a zip file, or a zip file that Alambic did not write.
+  /// Neither a group of Alambic nor a package of Anki.
   notAGroupFile,
 
-  /// Written by a version of the app whose format this one cannot read.
+  /// Written by a version of Alambic or Anki whose format this app cannot
+  /// read.
   incompatibleVersion,
 
-  /// A group file of Alambic whose content is damaged or incomplete.
+  /// A known format whose content is damaged or incomplete.
   corrupted,
 
-  /// A group file that would take too much memory to read.
+  /// A file that would take too much memory or space to read.
   tooLarge,
+
+  /// A package of Anki without any card that Alambic can show.
+  noCard,
 }

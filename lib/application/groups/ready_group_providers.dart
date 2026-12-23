@@ -18,7 +18,7 @@ final readyGroupCatalogProvider = Provider<ReadyGroupCatalog>(
 final readyGroupServiceProvider = Provider(
   (ref) => ReadyGroupService(
     groups: ref.watch(groupServiceProvider),
-    groupFiles: ref.watch(groupFileServiceProvider),
+    imports: ref.watch(groupImportServiceProvider),
     archive: const GroupFileArchive(),
     loadPart: (theme, part, languageCode) => theme.load(part, languageCode),
   ),

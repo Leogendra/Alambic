@@ -3,12 +3,13 @@ import 'dart:typed_data';
 
 import '../../data/group_file/group_file.dart';
 import '../../data/group_file/group_file_archive.dart';
+import '../../data/group_import/group_file_source.dart';
 import '../../data/ready_groups/ready_group_edition.dart';
 import '../../data/ready_groups/ready_group_part.dart';
 import '../../data/ready_groups/ready_group_theme.dart';
 import '../../domain/cards/bulk/bulk_card_parser.dart';
 import '../../domain/text/folded_text.dart';
-import 'group_file_service.dart';
+import 'group_import_service.dart';
 import 'group_service.dart';
 
 /// Creates the groups of example cards shipped with the app, from "New" in
@@ -16,13 +17,13 @@ import 'group_service.dart';
 class ReadyGroupService {
   const ReadyGroupService({
     required this._groups,
-    required this._groupFiles,
+    required this._imports,
     required this._archive,
     required this._loadPart,
   });
 
   final GroupService _groups;
-  final GroupFileService _groupFiles;
+  final GroupImportService _imports;
   final GroupFileArchive _archive;
 
   /// The bytes of the file of a part of a theme in a language.
@@ -101,6 +102,10 @@ class ReadyGroupService {
     if (existingId != null) {
       return existingId;
     }
-    return _groupFiles.import(await load(edition), name: name);
+    final source = GroupFileSource(await load(edition));
+    final report = await _imports.import(source, [
+      (group: source.groups.single, name: name),
+    ]);
+    return report.groupIds.single;
   }
 }

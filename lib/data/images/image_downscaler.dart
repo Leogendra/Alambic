@@ -28,10 +28,12 @@ class ImageDownscaler {
   ///
   /// Throws an [UnreadableImageException] for bytes no decoder reads, and an
   /// [ImageTooLargeException] for an image of more than [maxPixels] pixels.
-  Future<Uint8List> downscale(Uint8List bytes) {
-    final maxPixels = this.maxPixels;
-    return Isolate.run(() => _downscale(bytes, maxPixels));
-  }
+  Future<Uint8List> downscale(Uint8List bytes) =>
+      Isolate.run(() => downscaleSync(bytes));
+
+  /// [downscale] in the current isolate, for a caller that already left the
+  /// one of the screen.
+  Uint8List downscaleSync(Uint8List bytes) => _downscale(bytes, maxPixels);
 
   /// The extension of the format of [bytes], such as `.jpg`; empty when no
   /// decoder reads them.

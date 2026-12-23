@@ -7,18 +7,21 @@ import '../../app/widgets/spotlight_route.dart';
 import '../../app/widgets/surface_panel.dart';
 import '../../app/widgets/text_input_dialog.dart';
 import '../../application/cards/card_providers.dart';
+import '../../application/groups/chosen_group.dart';
 import '../../application/groups/group_file_providers.dart';
+import '../../application/groups/group_import_report.dart';
 import '../../application/groups/group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
-import '../../data/group_file/group_file.dart';
 import '../../data/group_file/invalid_group_file_exception.dart';
 import '../../data/group_file/invalid_group_file_kind.dart';
+import '../../data/group_import/import_source.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
 import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
+import 'import_groups_screen.dart';
 import 'new_group_dialog.dart';
 import 'ready_groups_screen.dart';
 
@@ -195,7 +198,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
           ),
         );
       case NewGroupChoice.import:
-        await _importGroup();
+        await _importGroups();
     }
   }
 
@@ -211,24 +214,35 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     }
   }
 
-  /// Reads a group file, asks for another name when the group's is taken,
-  /// creates the group and opens it. A refused file creates nothing.
-  Future<void> _importGroup() async {
+  /// Reads a file, lets the user choose among its groups when it has several,
+  /// and creates them. A single group is opened. A refused file creates
+  /// nothing.
+  Future<void> _importGroups() async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final service = ref.read(groupFileServiceProvider);
+    final service = ref.read(groupImportServiceProvider);
+    ImportSource? source;
     try {
-      final file = await whileBusy(context, service.pick);
-      if (file == null || !mounted) {
+      source = await whileBusy(context, service.pick);
+      if (source == null || !mounted) {
         return;
       }
-      final name = await _chooseName(file);
-      if (name == null || !mounted) {
+      final chosen = await _chooseGroups(source);
+      if (chosen == null || !mounted) {
         return;
       }
-      final groupId = await service.import(file, name: name);
-      if (mounted) {
-        _openGroup(groupId);
+      final picked = source;
+      final report = await whileBusy(
+        context,
+        () => service.import(picked, chosen),
+      );
+      if (source.groups.length > 1 || report.skippedCards > 0) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(_reportMessage(strings, report))),
+        );
+      }
+      if (source.groups.length == 1 && mounted) {
+        _openGroup(report.groupIds.single);
       }
     } on InvalidGroupFileException catch (error) {
       messenger.showSnackBar(
@@ -236,20 +250,43 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
       );
     } on Exception {
       messenger.showSnackBar(SnackBar(content: Text(strings.groupFileFailed)));
+    } finally {
+      await source?.close();
     }
   }
 
-  /// The name of the file when it is free; else asks, starting from the
-  /// first free "name (1)", until the name is free. `null` when cancelled.
-  Future<String?> _chooseName(GroupFile file) async {
+  /// The groups of [source] to create, under free names. `null` when
+  /// cancelled.
+  Future<List<ChosenGroup>?> _chooseGroups(ImportSource source) async {
+    if (source.groups.length == 1) {
+      final group = source.groups.single;
+      final name = await _chooseName(group.name);
+      return name == null ? null : [(group: group, name: name)];
+    }
+    final proposals = await ref
+        .read(groupImportServiceProvider)
+        .proposals(source);
+    if (!mounted) {
+      return null;
+    }
+    return Navigator.of(context).push(
+      MaterialPageRoute<List<ChosenGroup>>(
+        builder: (context) => ImportGroupsScreen(proposals: proposals),
+      ),
+    );
+  }
+
+  /// [fileName] when it is free; else asks, starting from the first free
+  /// "name (1)", until the name is free. `null` when cancelled.
+  Future<String?> _chooseName(String fileName) async {
     final strings = AppLocalizations.of(context);
-    final service = ref.read(groupFileServiceProvider);
-    var name = file.name;
+    final service = ref.read(groupImportServiceProvider);
+    var name = fileName;
     while (await service.isNameTaken(name)) {
       if (!mounted) {
         return null;
       }
-      final suggestion = await service.freeName(file.name);
+      final suggestion = await service.freeName(fileName);
       if (!mounted) {
         return null;
       }
@@ -267,6 +304,13 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     return name;
   }
 
+  String _reportMessage(AppLocalizations strings, GroupImportReport report) {
+    final groups = strings.groupImportDone(report.groupIds.length);
+    return report.skippedCards == 0
+        ? groups
+        : strings.groupImportDoneSkipped(groups, report.skippedCards);
+  }
+
   String _fileMessage(AppLocalizations strings, InvalidGroupFileKind kind) =>
       switch (kind) {
         InvalidGroupFileKind.notAGroupFile => strings.groupFileNotAGroup,
@@ -274,5 +318,6 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
           strings.groupFileIncompatibleVersion,
         InvalidGroupFileKind.corrupted => strings.groupFileCorrupted,
         InvalidGroupFileKind.tooLarge => strings.groupFileTooLarge,
+        InvalidGroupFileKind.noCard => strings.groupFileNoCard,
       };
 }

@@ -1,6 +1,6 @@
 # Feature 12 — Group files
 
-Status: implemented (2026-12-13)
+Status: implemented (2026-12-23)
 
 ## Goal
 
@@ -32,7 +32,7 @@ A face whose image file is gone from the phone is exported with its text alone; 
 
 ### Import
 
-"New", in the Groups tab, offers "Import a group" after "Empty group" and "Ready-to-use group" ([Feature 4](4-groups.md#groups-tab)). The user picks a zip file; it is read and checked completely before anything is created: it must be an Alambic group file of a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read. A refused file says why ("not an Alambic group", "from a version this one cannot read", "damaged or incomplete", "too large to import") and nothing is created.
+"New", in the Groups tab, offers "Import groups" after "Empty group" and "Ready-to-use group" ([Feature 4](4-groups.md#groups-tab)). It takes a group file and the packages of other apps through the same choice: the format is told by the content of the picked file, and [Feature 14](14-import-other-apps.md) describes the others. A group file is read and checked completely before anything is created: it must have a layout this version can read, whose cards all have a front and a back, and whose images all exist and can be read. A spinner covers the screen while the file is read, then while the group is created. A refused file says why ("neither an Alambic group nor an Anki deck", "from a version that this app cannot read", "damaged or incomplete", "too large to import") and nothing is created.
 
 The group is then created with the name of the file, and its page opens. When a group already bears that name, a dialog asks for another, already filled with the first free "name (1)", "name (2)", and asks again while the name is taken. Cancelling it creates nothing.
 
@@ -43,7 +43,7 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - [x] "Export the group" saves a zip file named after the group, with its cards and their images in order.
 - [x] "Share the group" opens the share sheet with the same file.
 - [x] The file lists the introduced cards by creation, then the waiting cards in queue order, acquired cards included.
-- [x] "New" offers "Import a group"; picking a group file creates the group with its cards waiting in the order of the file, and opens it.
+- [x] "New" offers "Import groups"; picking a group file creates the group with its cards waiting in the order of the file, and opens it.
 - [x] The imported cards carry no step, no due date and no history.
 - [x] A group whose name is taken is not created at once: a dialog asks for the name, starting from "name (1)", and cancelling creates nothing.
 - [x] A file that is not a group file, comes from a later layout or is damaged is refused with a message, and nothing is created.
@@ -57,14 +57,14 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - A group file is imported if its layout version is the one of this version or an earlier one. A later layout is refused rather than guessed at. A change of the layout raises that version, and the reading of the earlier ones stays.
 - An image name inside the file never contains a path, so that a crafted file cannot write outside the image folder. The extension of a stored image comes from its format, not from its name in the file.
 - Nothing is written before the whole file has been read and checked.
-- The whole file is read into memory, so it is capped twice. The picker stops reading a zip file at 50 MB. The sizes the entries declare are added up before any is read, and refused over 100 MB. The decoder does not inflate an entry past the size it declares, so an entry that declares less than it holds fails as damaged instead of filling the memory. Only group files have these caps: the backup import is unchanged.
+- The whole file is read into memory, so it is capped twice. A zip file over 50 MB is refused before it is read. The sizes the entries declare are added up before any is read, and refused over 100 MB. The decoder does not inflate an entry past the size it declares, so an entry that declares less than it holds fails as damaged instead of filling the memory. These caps are the ones of a group file: the backup has none, and an Anki package has its own ([Feature 14](14-import-other-apps.md#constraints)).
 - An image is refused over 50 million pixels, from its header, before it is decoded: decoding takes 4 bytes per pixel. On a recent phone, scaling down a 50 MP image took 3.3 s and about 100 MB, a 100 MP one 6.5 s and 570 MB. The images are scaled one after the other, in another isolate.
 
 ## Test strategy
 
 - The zip layout is tested on its own, without a database: round trip of the name, the order, the texts and the images, a group with no card, and each kind of refused file, including a name with a path, and the size caps: the zip file, the sum of the declared sizes, a zero-filled image, and an entry that declares less than it holds.
 - The order of the cards is tested as pure logic.
-- Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file, a file over the size cap, a large image scaled down and stored as a JPEG, an image that cannot be read or has too many pixels, and a failed insertion that leaves nothing.
+- Export and import are tested between two real in-memory databases with their own image folders, filled through the services: the order, the absence of progression, the images copied under new names, a missing image file, the free name, a refused file, a file over the size cap, a large image scaled down and stored as a JPEG, an image that cannot be read or has too many pixels, no temporary file left, and a failed insertion that leaves nothing.
 - The scaling down is tested on its own, on images made in the test: landscape and portrait, a small image kept byte for byte, transparency kept in PNG, an opaque PNG turned into a JPEG, an animated image, the EXIF orientation, bytes that are not an image and the pixel cap.
 - The screens are driven with an in-memory replacement of the system dialogs: the import from "New" (the dialog captured), the name already taken, a refused file, a file that is too large, and the export rows of the settings.
 
@@ -74,8 +74,10 @@ The imported group is an ordinary group: its cards wait in its queue in the orde
 - `lib/data/images/image_downscaler.dart` — the scaling down of an image, to the bounds of `image_bounds.dart` shared with the gallery picker.
 - `lib/app/widgets/busy_dialog.dart` — the spinner while the file is read.
 - `lib/domain/groups/group_file_order.dart` — the order of the cards of a file.
-- `lib/application/groups/group_file_service.dart` — export, reading and creation of a group from a file.
-- `lib/features/groups/` — the "Import a group" choice (`new_group_dialog.dart`, `groups_screen.dart`) and the export rows (`group_settings_screen.dart`).
+- `lib/data/group_import/` — recognition of the format of a picked file, and reading of a group file; the other formats are mapped in [Feature 14](14-import-other-apps.md#file-mapping).
+- `lib/application/groups/group_file_service.dart` — export of a group.
+- `lib/application/groups/group_import_service.dart` — pick of a file and creation of its groups.
+- `lib/features/groups/` — the "Import groups" choice (`new_group_dialog.dart`, `groups_screen.dart`) and the export rows (`group_settings_screen.dart`).
 
 ## Technical details
 

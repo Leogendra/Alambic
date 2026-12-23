@@ -22,6 +22,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'group_field.dart';
 
 /// Pastes "front ; back" lines to create many cards in a group at once. The
+/// separator follows the pasted text until the user types their own. The
 /// group is the one the user came from, if any, and can be chosen, changed or
 /// created here. The batch joins the end of the queue of the group, in the
 /// order of the list or shuffled; the card that will come first is shown.
@@ -41,6 +42,7 @@ class _BulkAddScreenState extends ConsumerState<BulkAddScreen> {
   );
   late int? _groupId = widget.initialGroupId;
   BulkOrder _order = const BulkOrder.listed();
+  bool _isSeparatorTyped = false;
 
   @override
   void dispose() {
@@ -49,13 +51,28 @@ class _BulkAddScreenState extends ConsumerState<BulkAddScreen> {
     super.dispose();
   }
 
-  BulkParseResult get _result =>
-      BulkCardParser.parse(_textController.text, _separatorController.text);
+  /// Cards of the pasted text. A tab is invisible, so its field shows its name.
+  BulkParseResult _read(AppLocalizations strings) {
+    final separator = _separatorController.text;
+    return BulkCardParser.parse(
+      _textController.text,
+      separator == strings.csvSeparatorTab ? BulkCardParser.tab : separator,
+    );
+  }
+
+  void _followText(AppLocalizations strings, String text) => setState(() {
+    if (!_isSeparatorTyped) {
+      final separator = BulkCardParser.separatorOf(text);
+      _separatorController.text = separator == BulkCardParser.tab
+          ? strings.csvSeparatorTab
+          : separator;
+    }
+  });
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final result = _result;
+    final result = _read(strings);
     final batch = _order.apply(result.drafts);
     return Scaffold(
       appBar: AppBar(title: Text(strings.bulkTitle)),
@@ -73,7 +90,7 @@ class _BulkAddScreenState extends ConsumerState<BulkAddScreen> {
                   minLines: 8,
                   maxLines: 16,
                   decoration: InputDecoration(hintText: strings.bulkTextHint),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (text) => _followText(strings, text),
                 ),
                 const SizedBox(height: 12),
                 _report(strings, result),
@@ -113,7 +130,7 @@ class _BulkAddScreenState extends ConsumerState<BulkAddScreen> {
             controller: _separatorController,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() => _isSeparatorTyped = true),
           ),
         ),
       ),

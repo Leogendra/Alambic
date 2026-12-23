@@ -21,6 +21,7 @@ Versions are pinned exactly in `pubspec.yaml` (no `^`) and in `pubspec.lock`, so
 - `archive`: reads and writes the zip file of a backup and of a group file, and reads the zip and zstd layers of an Anki package.
 - `sqlite3`: reads the collection of an Anki package, a SQLite file that is not the database of the app. drift already brought it in; it is a direct dependency because the code imports it.
 - `html`: turns the fields of the Anki cards into plain text, in pure Dart.
+- `csv`: splits a CSV file into rows and cells, quotes included. It can guess the separator but does not say which one it took, so the app finds it itself, to show it.
 - `file_picker`: the system dialogs that save a backup or a group file and pick a file to import.
 - `share_plus`: the share sheet that sends a group file to another app.
 - `package_info_plus`: the version of the installed app, shown in Settings.

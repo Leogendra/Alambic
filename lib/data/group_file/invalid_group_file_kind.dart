@@ -1,6 +1,6 @@
 /// Why a file cannot be imported.
 enum InvalidGroupFileKind {
-  /// Neither a group of Alambic nor a package of Anki.
+  /// Neither a group of Alambic, a package of Anki nor a CSV file.
   notAGroupFile,
 
   /// Written by a version of Alambic or Anki whose format this app cannot

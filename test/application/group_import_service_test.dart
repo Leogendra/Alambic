@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -12,6 +13,7 @@ import 'package:alambic/data/group_file/group_file.dart';
 import 'package:alambic/data/group_file/group_file_archive.dart';
 import 'package:alambic/data/group_file/invalid_group_file_exception.dart';
 import 'package:alambic/data/group_file/invalid_group_file_kind.dart';
+import 'package:alambic/data/group_import/csv/csv_source.dart';
 import 'package:alambic/data/group_import/import_source.dart';
 import 'package:alambic/data/group_import/imported_group.dart';
 import 'package:alambic/data/images/image_downscaler.dart';
@@ -227,6 +229,40 @@ void main() {
       );
 
       await expectRefused(target, InvalidGroupFileKind.notAGroupFile);
+    });
+  });
+
+  group('a CSV file', () {
+    test('makes a group named after it, in the order of its rows', () async {
+      drive
+        ..pickedName = 'French words.csv'
+        ..picked = utf8.encode('hello,bonjour\nno back,\n"yes, sir",oui');
+
+      final source = (await target.imports.pick())!;
+      expect(drive.pickedFolder!.existsSync(), isFalse);
+      final report = await importAll(source);
+
+      expect(await target.groupNames(), ['French words']);
+      expect(report.skippedCards, 1);
+      final cards = await target.cards(report.groupIds.single);
+      expect(cards.map((card) => (card.frontText, card.backText)), [
+        ('hello', 'bonjour'),
+        ('yes, sir', 'oui'),
+      ]);
+      expect(cards.every((card) => card.isPending), isTrue);
+    });
+
+    test('is refused when its text has no columns', () async {
+      drive.picked = utf8.encode('A note.\nAnother line.');
+
+      await expectRefused(target, InvalidGroupFileKind.notAGroupFile);
+    });
+
+    test('is refused when it is too large', () async {
+      drive.picked = Uint8List(CsvSource.maxFileBytes + 1)
+        ..fillRange(0, CsvSource.maxFileBytes + 1, 0x61);
+
+      await expectRefused(target, InvalidGroupFileKind.tooLarge);
     });
   });
 

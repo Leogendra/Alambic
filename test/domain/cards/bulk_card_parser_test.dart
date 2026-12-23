@@ -34,6 +34,17 @@ void main() {
     expect(result.errors.single.lineNumber, 4);
   });
 
+  test('finds the tab of a table pasted from another app', () {
+    String separatorOf(String text) => BulkCardParser.separatorOf(text);
+
+    expect(separatorOf('to be; to exist\têtre\nhouse\tmaison'), '\t');
+    // A line typed under the pasted ones.
+    expect(separatorOf('house\tmaison\ncat\tchat\ndog'), '\t');
+    expect(separatorOf('a ; b\nc\t ; d\ne ; f'), ';');
+    expect(separatorOf('a ; b'), ';');
+    expect(separatorOf(''), ';');
+  });
+
   test('accepts a custom multi-character separator', () {
     final result = BulkCardParser.parse('ls -la => list ; detailed', '=>');
     expect(result.drafts.single.front, 'ls -la');

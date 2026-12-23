@@ -10,6 +10,7 @@ import '../backup/file_picker_backup_files.dart';
 import 'group_files.dart';
 import 'invalid_group_file_exception.dart';
 import 'invalid_group_file_kind.dart';
+import 'picked_group_file.dart';
 
 /// The system dialogs, through the file_picker and share_plus plugins.
 class PlatformGroupFiles implements GroupFiles {
@@ -28,7 +29,7 @@ class PlatformGroupFiles implements GroupFiles {
   /// Every file is offered: Android knows no type for the Anki ones, so a
   /// filter would grey them out.
   @override
-  Future<File?> pick() async {
+  Future<PickedGroupFile?> pick() async {
     final picked = await FilePicker.pickFile();
     if (picked == null) {
       return null;
@@ -37,7 +38,7 @@ class PlatformGroupFiles implements GroupFiles {
     try {
       final copy = File(p.join(folder.path, 'picked'));
       await _copy(picked.readAsByteStream(), copy);
-      return copy;
+      return (file: copy, name: picked.name);
     } on Object {
       await folder.delete(recursive: true);
       rethrow;

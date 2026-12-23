@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:alambic/data/group_file/group_files.dart';
+import 'package:alambic/data/group_file/picked_group_file.dart';
 
 /// The dialogs and the share sheet in memory: what the user saves or shares
 /// is what they pick next.
@@ -15,6 +16,9 @@ class FakeGroupFiles implements GroupFiles {
   /// The content of the file the next [pick] returns; `null` simulates a
   /// cancelled dialog.
   Uint8List? picked;
+
+  /// The name of that file.
+  String pickedName = 'picked';
 
   /// The temporary folder of the last picked file.
   Directory? pickedFolder;
@@ -36,7 +40,7 @@ class FakeGroupFiles implements GroupFiles {
   }
 
   @override
-  Future<File?> pick() async {
+  Future<PickedGroupFile?> pick() async {
     final failure = pickFailure;
     final bytes = picked;
     if (failure != null) {
@@ -46,7 +50,8 @@ class FakeGroupFiles implements GroupFiles {
     } else {
       final folder = Directory.systemTemp.createTempSync('alambic_import_');
       pickedFolder = folder;
-      return File(p.join(folder.path, 'picked'))..writeAsBytesSync(bytes);
+      final file = File(p.join(folder.path, 'picked'))..writeAsBytesSync(bytes);
+      return (file: file, name: pickedName);
     }
   }
 

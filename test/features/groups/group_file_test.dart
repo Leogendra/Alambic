@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:alambic/app/widgets/choice_tile.dart';
 import 'package:alambic/application/groups/group_file_providers.dart';
 import 'package:alambic/data/database/alambic_database.dart';
 import 'package:alambic/data/group_file/group_file.dart';
@@ -14,6 +16,7 @@ import 'package:alambic/data/repositories/group_repository.dart';
 import 'package:alambic/features/groups/group_detail_screen.dart';
 import 'package:alambic/features/groups/group_settings_screen.dart';
 import 'package:alambic/features/groups/groups_screen.dart';
+import 'package:alambic/features/groups/import_csv_screen.dart';
 import 'package:alambic/features/groups/import_groups_screen.dart';
 
 import '../../support/fake_group_files.dart';
@@ -260,6 +263,127 @@ void main() {
       expect(find.byType(ImportGroupsScreen), findsNothing);
       expect(await groupIds(tester), hasLength(3));
       expect(files.pickedFolder!.existsSync(), isFalse);
+    });
+
+    /// Picks the file [name] that holds [text], up to its preview.
+    Future<void> openCsv(
+      WidgetTester tester,
+      String text, {
+      String name = 'Animals.csv',
+    }) async {
+      files.pickedName = name;
+      await importFile(tester, utf8.encode(text));
+      await settle(tester, until: () => shown(ImportCsvScreen));
+    }
+
+    const spanish =
+        'word,example,meaning\n'
+        'casa,La casa es grande.,house\n'
+        'perro,,dog\n'
+        'gato,El gato duerme.,cat';
+
+    /// Opens the choice of [row] and touches [option].
+    Future<void> choose(WidgetTester tester, String row, String option) async {
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceTile, option));
+      await tester.pumpAndSettle();
+    }
+
+    testScreen('shows the first cards of a CSV file, then creates its group '
+        'with the columns chosen', (tester) async {
+      await openCsv(tester, spanish);
+      expect(find.text('Animals'), findsOneWidget);
+      expect(find.text(l10n.csvSeparatorComma), findsOneWidget);
+      expect(find.text(l10n.csvColumn(1)), findsOneWidget);
+      expect(find.text(l10n.csvSkippedRows(1)), findsOneWidget);
+      expect(find.text(l10n.csvImportButton(3)), findsOneWidget);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await choose(tester, l10n.cardBack, 'meaning');
+      expect(find.text('dog'), findsOneWidget);
+      expect(find.text(l10n.csvImportButton(3)), findsOneWidget);
+      expect(find.textContaining('skipped'), findsNothing);
+      await captureShot(
+        tester,
+        find.byType(ImportCsvScreen),
+        'groups_import_csv',
+      );
+      await expectNoOverflow(tester);
+
+      await tester.tap(find.text(l10n.groupNameLabel));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Pets');
+      await tester.tap(find.text(l10n.commonOk));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.csvImportButton(3)));
+      await settle(tester, until: () => shown(GroupDetailScreen));
+      expect(find.byType(GroupDetailScreen), findsOneWidget);
+      final ids = await groupIds(tester);
+      expect(await cardFronts(tester, ids['Pets']!), ['casa', 'perro', 'gato']);
+    });
+
+    testScreen('lists the columns of a CSV file with their first text', (
+      tester,
+    ) async {
+      await openCsv(tester, spanish);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.cardFront));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ChoiceTile), findsNWidgets(3));
+      expect(
+        find.widgetWithText(ChoiceTile, 'La casa es grande.'),
+        findsOneWidget,
+      );
+      await captureShot(
+        tester,
+        find.byType(BottomSheet),
+        'groups_import_csv_column',
+      );
+    });
+
+    testScreen('reads a CSV file again with another separator', (tester) async {
+      await openCsv(tester, 'a;b,c\nd;e,f');
+      expect(find.text(l10n.csvSeparatorSemicolon), findsOneWidget);
+      expect(find.text('b,c'), findsOneWidget);
+
+      await choose(tester, l10n.bulkSeparator, l10n.csvSeparatorComma);
+      expect(find.text('a;b'), findsOneWidget);
+
+      await choose(tester, l10n.bulkSeparator, l10n.csvSeparatorTab);
+      expect(find.text(l10n.csvSkippedRows(2)), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, l10n.csvImportButton(0)),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testScreen('a CSV file whose name is taken asks for another one', (
+      tester,
+    ) async {
+      await openCsv(tester, 'Paris,France', name: 'Capitals.csv');
+      await tester.tap(find.text(l10n.csvImportButton(1)));
+      await settle(tester, until: () => shown(AlertDialog));
+
+      expect(find.widgetWithText(TextField, 'Capitals (1)'), findsOneWidget);
+    });
+
+    testScreen('creates nothing when the preview of a CSV file is left', (
+      tester,
+    ) async {
+      await openCsv(tester, spanish);
+      await tester.pageBack();
+      await settle(tester);
+
+      expect(find.byType(ImportCsvScreen), findsNothing);
+      expect(await groupIds(tester), hasLength(3));
     });
 
     testScreen('refuses a file that is not a group, with a message', (

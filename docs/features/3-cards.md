@@ -30,7 +30,7 @@ Moving a card to another group keeps the progression of an introduced card; a pe
 
 ### Bulk add
 
-"Add several cards", from the same "+" button, opens the bulk add: the user pastes one card per line, front and back split by a separator. The separator is a free field pre-filled with `;`, and may be several characters long. The group row, with the same "+" button as the editor, starts on the group the user came from, or on none chosen yet when the "+" of the navigation opened it; adding with no group is not accepted either, with a message, as in the editor.
+"Add several cards", from the same "+" button, opens the bulk add: the user pastes one card per line, front and back split by a separator. The separator is a free field pre-filled with `;`, and may be several characters long. It turns to a tab, shown as "Tab", when the text holds one on at least as many lines as a `;`: a text copied from Quizlet or from a spreadsheet is split by tabs, which a phone keyboard cannot type. Once the user types a separator, it no longer follows the text. The group row, with the same "+" button as the editor, starts on the group the user came from, or on none chosen yet when the "+" of the navigation opened it; adding with no group is not accepted either, with a message, as in the editor.
 
 Reading the lines is a domain rule (`BulkCardParser`), rerun at each keystroke:
 
@@ -90,6 +90,7 @@ Every operation that touches due dates or the queue notifies the notification pl
 - [x] Bulk add creates one card per valid line and reports the skipped lines by number.
 - [x] The batch joins the end of the queue in the order of the list, or in a shuffled order drawn when "Shuffle" is chosen and drawn again at each touch; a line edited after the draw keeps its place. The "First" box shows its first card and the cards already waiting.
 - [x] The bulk-add separator is editable; changing it rereads every line.
+- [x] A text pasted with tabs is split at its tabs, unless the user typed a separator.
 - [x] The step sheet puts a card at any step of its review schedule, at the end of its sequence, or back at the end of its queue after a confirmation; a step counts from now, a pending card chosen a step is introduced, and no history entry is written.
 - [x] Lists show the time left in days, months or years, in accent, or "waiting", "learned": no status and no step.
 - [x] The card sheet leads with the face its group asks (the front, unless the back is asked) and hides the other until "Reveal", says when the card comes back or why it does not, shows the track of its steps with the remanence as a dot, and its "Last correct" and "Last missed".

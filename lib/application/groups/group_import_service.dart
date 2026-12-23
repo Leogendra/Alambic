@@ -11,8 +11,8 @@ import 'chosen_group.dart';
 import 'group_import_report.dart';
 import 'group_service.dart';
 
-/// Creates groups from a file: a group exported by Alambic, or the decks of
-/// another flashcard app.
+/// Creates groups from a file: a group exported by Alambic, the decks of
+/// another flashcard app, or the rows of a CSV file.
 ///
 /// Importing is done in steps so that the caller can ask which groups to
 /// create, and under which names, before creating anything: [pick] reads and
@@ -41,8 +41,10 @@ class GroupImportService {
   /// Throws an `InvalidGroupFileException` for a file that cannot be
   /// imported.
   Future<ImportSource?> pick() async {
-    final file = await _files.pick();
-    return file == null ? null : _reader.read(file);
+    final picked = await _files.pick();
+    return picked == null
+        ? null
+        : _reader.read(picked.file, fileName: picked.name);
   }
 
   /// Whether a group already bears [name].

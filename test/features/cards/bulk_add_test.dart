@@ -84,6 +84,44 @@ void main() {
     expect(find.text(l10n.bulkFirst.toUpperCase()), findsNothing);
   });
 
+  String shownSeparator(WidgetTester tester) =>
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text;
+
+  testScreen('a table pasted from another app is split at its tabs', (
+    tester,
+  ) async {
+    await pumpBulkAdd(tester);
+    await tester.enterText(
+      find.byType(TextField).last,
+      'to be; to exist\têtre\nhouse\tmaison\nalone',
+    );
+    await tester.pumpAndSettle();
+
+    expect(shownSeparator(tester), l10n.csvSeparatorTab);
+    expect(find.text('2 cards ready'.toUpperCase()), findsOneWidget);
+    expect(find.text('to be; to exist → être'), findsOneWidget);
+    expect(find.text('Line 3 skipped: no "Tab"'), findsOneWidget);
+    await captureShot(tester, find.byType(BulkAddScreen), 'bulk_add_tab');
+    await expectNoOverflow(tester);
+
+    await tester.enterText(find.byType(TextField).last, pastedLines);
+    await tester.pumpAndSettle();
+    expect(shownSeparator(tester), ';');
+    expect(find.text('3 cards ready'.toUpperCase()), findsOneWidget);
+  });
+
+  testScreen('a separator typed by the user stays when tabs are pasted', (
+    tester,
+  ) async {
+    await pumpBulkAdd(tester);
+    await tester.enterText(find.byType(TextField).first, '=');
+    await tester.enterText(find.byType(TextField).last, 'a\tb = c');
+    await tester.pumpAndSettle();
+
+    expect(shownSeparator(tester), '=');
+    expect(find.text('1 card ready'.toUpperCase()), findsOneWidget);
+  });
+
   testScreen('adds the valid lines at the end of the queue, in order', (
     tester,
   ) async {

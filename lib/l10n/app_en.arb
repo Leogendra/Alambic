@@ -246,7 +246,7 @@
   "newGroupReady": "Ready-to-use group",
   "newGroupReadyHint": "Browse by theme",
   "newGroupImport": "Import groups",
-  "newGroupImportHint": "From Alambic (.zip) or Anki (.apkg, .colpkg)",
+  "newGroupImportHint": "From Alambic (.zip), Anki (.apkg, .colpkg) or a .csv file",
   "groupImportNameTakenTitle": "Name already used",
   "groupImportTitle": "Import groups",
   "groupImportNote": "Texts and images are imported, without sounds or progress. A card and its reverse make one card: the \"Asked side\" of the group decides which face is shown.",
@@ -292,7 +292,40 @@
       }
     }
   },
-  "groupFileNotAGroup": "This file is neither an Alambic group nor an Anki deck.",
+  "csvImportTitle": "Import a CSV file",
+  "csvSeparatorComma": "Comma",
+  "csvSeparatorSemicolon": "Semicolon",
+  "csvSeparatorTab": "Tab",
+  "@csvSeparatorTab": {
+    "description": "Also shown in the separator field of the bulk add, which is three or four letters wide."
+  },
+  "csvSeparatorVerticalBar": "Vertical bar",
+  "csvTitleRow": "The first line holds titles",
+  "csvColumn": "Column {number}",
+  "@csvColumn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "csvSkippedRows": "{count, plural, =1{1 line skipped: empty front or back} other{{count} lines skipped: empty front or back}}",
+  "@csvSkippedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportButton": "{count, plural, =0{Import} =1{Import 1 card} other{Import {count} cards}}",
+  "@csvImportButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupFileNotAGroup": "This file is not an Alambic group, an Anki deck or a CSV file.",
   "groupFileIncompatibleVersion": "This file comes from a version of Alambic or Anki that this app cannot read.",
   "groupFileCorrupted": "This file is damaged or incomplete.",
   "groupFileTooLarge": "This file is too large to import.",

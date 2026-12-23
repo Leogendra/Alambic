@@ -14,13 +14,16 @@ import '../../application/groups/group_providers.dart';
 import '../../application/onboarding/onboarding_providers.dart';
 import '../../data/group_file/invalid_group_file_exception.dart';
 import '../../data/group_file/invalid_group_file_kind.dart';
+import '../../data/group_import/csv/csv_source.dart';
 import '../../data/group_import/import_source.dart';
+import '../../data/group_import/imported_group.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cards/card_list_tile.dart';
 import '../cards/card_navigation.dart';
 import '../cards/card_status_formatter_provider.dart';
 import 'group_detail_screen.dart';
 import 'group_summary_tile.dart';
+import 'import_csv_screen.dart';
 import 'import_groups_screen.dart';
 import 'new_group_dialog.dart';
 import 'ready_groups_screen.dart';
@@ -215,8 +218,8 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   }
 
   /// Reads a file, lets the user choose among its groups when it has several,
-  /// and creates them. A single group is opened. A refused file creates
-  /// nothing.
+  /// or the columns of a CSV file, and creates them. A single group is opened.
+  /// A refused file creates nothing.
   Future<void> _importGroups() async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -258,10 +261,15 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   /// The groups of [source] to create, under free names. `null` when
   /// cancelled.
   Future<List<ChosenGroup>?> _chooseGroups(ImportSource source) async {
-    if (source.groups.length == 1) {
-      final group = source.groups.single;
-      final name = await _chooseName(group.name);
-      return name == null ? null : [(group: group, name: name)];
+    if (source is CsvSource) {
+      final group = await Navigator.of(context).push(
+        MaterialPageRoute<ImportedGroup>(
+          builder: (context) => ImportCsvScreen(source: source),
+        ),
+      );
+      return group == null || !mounted ? null : _nameSingle(group);
+    } else if (source.groups.length == 1) {
+      return _nameSingle(source.groups.single);
     }
     final proposals = await ref
         .read(groupImportServiceProvider)
@@ -274,6 +282,11 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
         builder: (context) => ImportGroupsScreen(proposals: proposals),
       ),
     );
+  }
+
+  Future<List<ChosenGroup>?> _nameSingle(ImportedGroup group) async {
+    final name = await _chooseName(group.name);
+    return name == null ? null : [(group: group, name: name)];
   }
 
   /// [fileName] when it is free; else asks, starting from the first free

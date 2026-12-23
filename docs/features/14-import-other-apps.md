@@ -4,13 +4,13 @@ Status: implemented (2026-12-23)
 
 ## Goal
 
-Let a user who comes from another flashcard app bring their cards with them, instead of typing them again. The app reads the [Anki packages](../lexicon.md#anki-package) that Anki and AnkiDroid export, in their current layout, and creates one [group](../lexicon.md#group) per [deck](../lexicon.md#deck).
+Let a user who comes from another flashcard app bring their cards with them, instead of typing them again. The app reads the [Anki packages](../lexicon.md#anki-package) that Anki and AnkiDroid export, in their current layout, and creates one [group](../lexicon.md#group) per [deck](../lexicon.md#deck). It also reads a CSV file, which many other apps and every spreadsheet can write, as one group.
 
-Out of scope: the packages in an older layout of Anki; the progression made in the other app, since an Anki interval says nothing of a [step](../lexicon.md#step) of a review schedule; the sounds; the formatting of the texts; the cards that hide areas of an image (Image Occlusion); opening a package from another app rather than from Alambic. Importing never merges into an existing group.
+Out of scope: the packages in an older layout of Anki; the Excel files and the own formats of the other apps, whose cards have to be saved as CSV first; the text exports of Anki, whose packages say more; the progression made in the other app, since an Anki interval says nothing of a [step](../lexicon.md#step) of a review schedule; the sounds; the formatting of the texts; the cards that hide areas of an image (Image Occlusion); opening a package from another app rather than from Alambic. Importing never merges into an existing group.
 
 ## Implementation overview
 
-"Import groups", under "New" in the Groups tab, takes every format through one choice. The file is recognised by its content, not by its name, and the picker shows every file, since Android knows no type for the Anki ones. The rest of the flow is the one of a [group file](12-group-files.md#import): a spinner while the file is read, a message that says why a file is refused, and nothing created before the user has chosen.
+"Import groups", under "New" in the Groups tab, takes every format through one choice. The file is recognised by its content, not by its name, and the picker shows every file, since Android knows no type for the Anki ones. A text with at least half of its lines split into columns by a separator is taken for a CSV file: the preview shows what it gives before anything is created. The rest of the flow is the one of a [group file](12-group-files.md#import): a spinner while the file is read, a message that says why a file is refused, and nothing created before the user has chosen.
 
 ### Choosing the groups
 
@@ -19,6 +19,19 @@ A file with a single deck creates its group and opens it, as a group file does. 
 A nested deck becomes a group of its own, named after its levels: "Lang::Spanish::Verbs" gives "Lang / Spanish / Verbs", since groups are not nested. A deck that only holds other decks gives no group. The pencil of a row renames the group. A name already used, by a group or by another row, gets the first free number, "Capitals (1)", without a question.
 
 A row says how many cards of the deck cannot be imported ("5 cards · 1 skipped"). A deck without any card to import stays in the list, greyed, so that the user knows what became of it. Once the groups are created, a message gives their number and the number of cards skipped.
+
+### Choosing the columns of a CSV file
+
+Nothing in a CSV file says how it is split, nor which columns hold the faces. "Import a CSV file" shows a guess that the user can correct, and the first three cards it gives:
+
+- "Name" is the name of the file without its extension. When a group already bears it, the import asks for another as for a [group file](12-group-files.md#import).
+- "Separator" is a comma, a semicolon, a tab or a vertical bar. The one that gives the same number of columns to the most rows is chosen at first. The comma loses a tie, since it is the one that also punctuates texts.
+- "The first line holds titles" is off at first. Once on, that line is no longer a card and names the columns.
+- "Front" and "Back" are the first two columns at first. Each opens the list of the columns with their first text. Choosing the column of the other face swaps the two. The other columns are left out: in an export of Flashcards World, they are the wrong answers of a multiple choice.
+
+Each row makes a card. One whose front or back is empty is skipped and counted, on the screen then after the import; one without any content is not even counted. A cell keeps its line breaks. The texts are taken as they are, HTML included.
+
+The file is read as UTF-8, or as Windows-1252 when it is not valid UTF-8, because Excel still saves its plain "CSV" that way on a Windows in French.
 
 ### From an Anki card to a card
 
@@ -52,6 +65,11 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 - [x] A cloze note gives a card per gap, and two cards that mirror each other give one.
 - [x] The images are imported, scaled down to 1600 px; one that cannot be read leaves its card with its text, or skips it when it has none.
 - [x] The number of cards skipped is shown for each deck, then after the import.
+- [x] A CSV file split by a comma, a semicolon, a tab or a vertical bar opens a preview with its separator found, and its first cards.
+- [x] The separator, the columns of the front and of the back, the name of the group and whether the first line holds titles can be changed before the import; the preview follows.
+- [x] The rows of a CSV file without a front or a back are skipped, and their number is shown.
+- [x] A CSV file saved by Excel in Windows-1252 keeps its accents.
+- [x] A text without columns is refused as a file that cannot be imported.
 - [x] The imported cards carry no step, no due date and no history.
 - [x] A damaged package, one in an earlier or later layout, one too large and one without any card to import are refused, each with its message, and nothing is created.
 - [x] An import that fails leaves neither a group nor an image, and no import leaves a temporary file.
@@ -60,6 +78,7 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 
 - Only the current layout of Anki is read. A package in another one, earlier or later, is refused as coming from a version of Anki that the app cannot read, and not as an unknown file.
 - A package stays on the disk: only the texts of its cards are held in memory, and its images are read one at a time, once the groups are chosen. The caps follow from this: 1 GB for the file, 300 MB for the inflated collection, 50 MB for the inflated list of the media files and 25 MB for an inflated image. An image over its cap, or over 50 million pixels, counts as unreadable.
+- A CSV file is held in memory, so it is refused over 10 MB. One of that size, about 110,000 rows, opens in 0.2 s on a PC. It was not measured on a phone.
 - Nothing of a name from the file reaches the file system: the temporary files are named by rank and the stored images get a new name.
 - The file is copied to a temporary folder of the app, always the same one. It is emptied after each import and before the next, so that an import cut short by the system leaves nothing for long.
 - The groups and their cards are written in one transaction.
@@ -69,8 +88,9 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 
 - The conversion is tested as pure logic: the templates and their sections, the filters, the gaps (nested, shared, unclosed), the mirrored cards, and the HTML with its lists, tables, exponents, sounds and broken markup.
 - The reader is tested on a real package, written by the official Anki library and versioned with the script that makes it. The damaged, too large, earlier and later packages are made from it in the tests.
+- The reading of a CSV file is tested as pure logic: the quoted cells, the separator found in texts that hold other ones, the columns and their titles, the encodings.
 - The creation of the groups is tested on an in-memory database: the chosen groups and their names, the queue of each, the images scaled down, the cards skipped, the temporary files and a failure halfway.
-- The choice is driven on its screen, down to the database: the boxes, "Select all", a renamed group whose name is taken, and leaving the screen.
+- The choice is driven on its screen, down to the database: the boxes, "Select all", a renamed group whose name is taken, and leaving the screen. The preview of a CSV file is driven the same way: another separator, other columns, another name.
 - The picker itself, and a package exported by AnkiDroid, are checked on a device.
 
 ## File mapping
@@ -78,8 +98,10 @@ The groups are ordinary groups, as with a [group file](12-group-files.md#import)
 - `lib/domain/anki/`: from an Anki note to the faces of its cards, in pure Dart.
 - `lib/data/group_import/`: the interface of a file to import, the recognition of its format, and the group file behind that interface.
 - `lib/data/group_import/anki/`: the Anki package, from the zip file to its groups.
+- `lib/data/group_import/csv/`: the CSV file, from its bytes to its group.
 - `lib/application/groups/group_import_service.dart`: pick of a file, free names and creation of the groups.
 - `lib/features/groups/import_groups_screen.dart`: the choice of the groups.
+- `lib/features/groups/import_csv_screen.dart`: the preview of a CSV file and the choice of its columns.
 - `test/support/fixtures/anki/`: the package of the tests and the script that makes it.
 
 ## Technical details
